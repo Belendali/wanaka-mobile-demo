@@ -85,7 +85,7 @@ function chatPage(opt={}){
       const bar=$('.bar i',n), st=$$('.st',n), t0=performance.now(); let k=-1;
       const card=$('.bc',n); WK.spring(0,1,p=>{ card.style.transform=`scale(${.92+.08*p})`; },{response:.4,damping:.8}); down();
       await new Promise(res=>{ const tick=()=>{ const t=clamp((performance.now()-t0)/ms,0,1), q=1-Math.pow(1-t,1.35); bar.style.width=(q*100).toFixed(1)+'%'; const j=Math.min(steps.length-1,Math.floor(q*steps.length*1.0001)); if(j!==k||t>=1){ k=j; st.forEach((e,i)=>{ e.classList.toggle('d',i<k||t>=1); e.classList.toggle('a',i===k&&t<1); }); } if(t>=1) return res(); setTimeout(tick,40); }; tick(); });
-      await wait(420); await WK.tween(220,p=>{ n.style.opacity=1-p; n.style.transform=`translateY(${-10*p}px)`; }); n.remove(); C.busy=false; cmp.ta.placeholder='Ask for a change…'; done(); },
+      await wait(420); await WK.tween(220,p=>{ n.style.opacity=1-p; n.style.transform=`translateY(${-10*p}px)`; }); n.remove(); C.busy=false; cmp.ta.placeholder='Ask for a change…'; done(); if(C.q&&C.q.length){ const q=C.q.shift(); setTimeout(()=>C.change(q),900); } },
     ready(line,v){ const n=add(wana(`${line}<div class="rc"><div class="im">${WK.vid('dark','cv')}<b>Dark Room</b><span>v${v} · made just now</span></div><button type="button" class="btn w pb1" style="left:8px">${WK.ic('play',18)}Play</button><button type="button" class="btn g pb2" style="left:167px">Publish</button></div>`));
       const rc=$('.rc',n); WK.spring(0,1,p=>{ rc.style.transform=`scale(${.9+.1*p})`; },{response:.5,damping:.72}).done.then(()=>rc.style.transform='');
       $('.pb1',n).addEventListener('click',()=>playGame($('.im',n),v)); $('.im',n).addEventListener('click',()=>playGame($('.im',n),v)); $('.pb2',n).addEventListener('click',()=>WK.publishGame($('.im',n)));
@@ -152,7 +152,11 @@ function playGame(from,v){
   inp.addEventListener('input',()=>{ if(edit) edit.nt.innerHTML=`${esc(inp.value)||'&nbsp;'}<em>Typing…</em>`; });
   WK.kb.bind(inp,{ret:'done',onReturn:finish,onHide:()=>{ if(edit) finish(); }});
   $('.ok',cin).addEventListener('click',finish); $('.rd',cin).addEventListener('click',()=>{});
-  snd.addEventListener('click',async()=>{ if(!notes.length) return; const ns=notes.slice(); await nav.pop(); await wait(120); S.chat&&S.chat.change(ns); });
+  /* Send: Wana starts on it in the chat, the game goes on; back goes to the chat */
+  let sent=false;
+  snd.addEventListener('click',()=>{ if(edit) finish(); if(!notes.length) return; const ns=notes.slice(), C=S.chat; notes=[]; sent=true; layer.querySelectorAll('.pin,.nt').forEach(n=>n.remove()); label(); pause(false);
+    if(!C) return; WK.toast(`${WK.ic('check',16)}Got it. Making V${S.ver+1} with your ${ns.length===1?'note':ns.length+' notes'}.`,{top:120,ms:2400}); if(C.busy) (C.q=C.q||[]).push(ns); else C.change(ns); });
+  pg.onBack=()=>{ if(!sent) return; nav.pop({as:'up'}); return false; };
   nav.push(pg,{as:'pop',spring:{response:.46,damping:.92}});
 }
 

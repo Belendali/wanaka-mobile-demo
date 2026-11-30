@@ -4,7 +4,7 @@ const WK=window.WK, {$,$$,h}=WK, nav=WK.nav, app=$('#app'), W=393, H=852;
 WK.rootKey=()=>'foryou';
 /* guide */
 const FLOWS=[
- ['AI 做游戏','点输入框会自动打字（自己敲键盘就换成你打的）→ 发送 → 制作 → Play 真能玩 → Pause 点画面写评论 → Send 做 V2 → Publish。',()=>{ WK.cs.left=WK.cs.built=false; WK.cs.first='game'; return WK.openCreate(0,{as:'none'}); }],
+ ['AI 做游戏','点输入框会自动打字（自己敲键盘就换成你打的）→ 发送 → 制作 → Play 真能玩 → Pause 点画面写评论 → Send 后可以继续玩，点左上角返回对话看 V2 → Publish。',()=>{ WK.cs.left=WK.cs.built=false; WK.cs.first='game'; return WK.openCreate(0,{as:'none'}); }],
  ['AI 做 3D 模型','点输入框会自动打字 → 发送 → 出 4 张图 → 点一张 → Make it 3D → 做好后拖着转、点一下它会动 → View 放大看，双指缩放。',()=>{ WK.cs.left=WK.cs.built=false; WK.cs.first='asset'; return WK.openCreate(0,{as:'none'}); }],
  ['发游戏','选 Dark Room，左右滑 Game / Video / Pictures → Next → Post。选 Deep Feast 可以现场 Make a video。',()=>WK.openCreate(1,{as:'none'})],
  ['发视频','点 0:15 那格 → Sound、Text、Trim 都能用，文字可以拖 → Next → Post。',()=>WK.openCreate(2,{as:'none'})],
