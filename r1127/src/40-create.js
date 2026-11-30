@@ -9,7 +9,7 @@ WK.composer=(o)=>{ // {ph,left:'plus'|'x',onSend(text,att),onType(on),auto}
   const el=h(`<div class="cmp"><div class="att" hidden></div><div class="row"><button type="button" class="pl ${o.left==='x'?'x':''}" aria-label="More">${WK.ic('plus',22)}</button><textarea rows="1" placeholder="${esc(o.ph)}"></textarea><button type="button" class="mc tap" aria-label="Voice typing">${WK.ic('mic',22)}</button><button type="button" class="go" aria-label="Send"><span class="wv"><i style="height:8px"></i><i style="height:14px"></i><i style="height:20px"></i><i style="height:14px"></i><i style="height:8px"></i></span><span class="sn">${WK.ic('up',20)}</span></button></div></div>`);
   const ta=$('textarea',el), att=$('.att',el); let at=null, auto=null;
   const fit=()=>{ const tall=el.classList.contains('tall'); el.classList.remove('tall'); ta.style.height='22px'; let sh=ta.scrollHeight; if(sh>46){ el.classList.add('tall'); ta.style.height='22px'; sh=ta.scrollHeight; } ta.style.height=Math.min(88,Math.max(22,sh))+'px';
-    el.classList.toggle('has-t',!!ta.value.trim()); if(/@/.test(ta.value)&&!at) attach(); };
+    el.classList.toggle('has-t',!!ta.value.trim()); if(/@/.test(ta.value)&&!at&&!o.noAt) attach(); };
   const attach=()=>{ at='mochi'; att.hidden=false; att.innerHTML=`<div class="attc"><img src="${I}c-mochi.webp" alt=""><div><b>Mochi</b><span>3D character</span></div></div>`; WK.spring(0,1,p=>{ att.style.height=60*clamp(p,0,1)+'px'; att.firstChild.style.transform=`scale(${.8+.2*p})`; att.style.opacity=clamp(p,0,1); },{response:.32}); };
   ta.addEventListener('input',fit);
   const send=()=>{ const t=ta.value.trim(); if(!t) return; if(auto) auto.stop(); const r=WK.rect(el); ta.value=''; att.hidden=true; const a=at; at=null; fit(); WK.kb.hide(); ta.blur(); o.onSend(t,a,r); };
@@ -25,15 +25,15 @@ WK.composer=(o)=>{ // {ph,left:'plus'|'x',onSend(text,att),onType(on),auto}
 /* ---------- Create ---------- */
 let cr=null;
 const moreBtn=`<button type="button" class="rd" data-more style="left:337px;top:50px" aria-label="More">${WK.ic('more',20)}</button>`;
-function moreMenu(){ WK.menu([{t:'Talk to',right:`<span class="rt">${WK.CAT(20)}Wana ${WK.ic('right',12)}</span>`},{t:'Make a team'}],{x:166,y:100,w:211,origin:'92% 0',key:'aiMenu'}); }
+function moreMenu(){ WK.menu([{t:'Talk to',right:`<span class="rt">${WK.CAT(20)}Wana ${WK.ic('right',12)}</span>`,fn:()=>WK.talkTo&&WK.talkTo()},{t:'Make a team',fn:()=>WK.makeTeam&&WK.makeTeam()}],{x:166,y:100,w:211,origin:'92% 0',key:'aiMenu'}); }
 app.addEventListener('click',e=>{ if(e.target.closest('[data-more]')) moreMenu(); });
 
 WK.openCreate=(i=0,o={})=>{
   const pg=WK.page('aiStart',`<div class="panes"><div class="pane p0"></div><div class="pane p1"></div><div class="pane p2"></div></div>
    <div class="cr-seg abs" style="left:0;top:0;width:393px;height:0"></div>
-   <div class="cr-bar"><button type="button" class="rd" data-back style="left:16px;top:50px" aria-label="Close">${WK.ic('close',18)}</button>
+   <div class="cr-bar"><button type="button" class="rd" data-back style="left:16px;top:50px" aria-label="Close">${WK.ic(o.chat?'arrow':'close',18)}</button>${o.chat?`<button type="button" class="who-p fit tap">${WK.CAT(24)}<span>Wana</span>${WK.ic('down',12)}</button>`:''}
    <div class="cr-tabs"><button type="button" style="left:146px">Game</button><button type="button" style="left:206px">Post</button><i></i></div>${moreBtn}</div><div class="tray"></div>`);
-  const el=pg.el, has=S.left||S.built;
+  const el=pg.el, has=(S.left||S.built)&&!o.chat; if(o.chat){ el.classList.add('nc'); $('.cr-bar .who-p',el).addEventListener('click',e=>WK.talkTo({pill:e.currentTarget})); }
   /* pane 0: game */
   const p0=$('.p0',el);
   p0.innerHTML=`<div class="glow"></div>
@@ -59,7 +59,7 @@ WK.openCreate=(i=0,o={})=>{
   const seg=WK.seg(['Games','Media'],{x:16,y:106,w:361,h:44,i:i===2?1:0,linked:true,change:k=>pager.go(1+k),drag:q=>pager.set(1+clamp(q,0,1))}); segw.appendChild(seg.el);
   const keys=['aiStart','postGames','postMedia'];
   const on=p=>{ const t=clamp(p,0,1); line.style.transform=`translateX(${t*53}px) scaleX(${1+Math.sin(t*Math.PI)*.9})`; tabs[0].style.opacity=lerp(.95,.38,t); tabs[1].style.opacity=lerp(.38,.95,t); segw.style.transform=`translateX(${(1-Math.min(1,p))*393}px)`; if(seg) seg.set(clamp(p-1,0,1)); post.at(p); };
-  const pager=WK.pager(el,$('.panes',el),{n:3,i,on,can:s=>!WK.kb.open&&!s.target.closest('.seg,.cmp,.tray'),change:k=>{ pg.key=keys[k]; WK.kb.hide(); WK.at(keys[k]); post.cur(k); }});
+  const pager=WK.pager(el,$('.panes',el),{n:3,i,on,can:s=>!o.chat&&!WK.kb.open&&!s.target.closest('.seg,.cmp,.tray'),change:k=>{ pg.key=keys[k]; WK.kb.hide(); WK.at(keys[k]); post.cur(k); }});
   tabs[0].addEventListener('click',()=>pager.go(0)); tabs[1].addEventListener('click',()=>{ if(pager.i===0) pager.go(1); });
   pg.key=keys[i]; post.cur(i); cr={pg,pager};
   pg.onGone=()=>{ if(cr&&cr.pg===pg) cr=null; };
@@ -70,22 +70,22 @@ WK.createPager=()=>cr&&cr.pager;
 /* ---------- chat with Wana ---------- */
 const STEPS1=['Rules & goal','Dungeon map','Hero & torch','Sounds'];
 function chatPage(opt={}){
-  const pg=WK.page('aiBuilding',`<div class="scroll msgs"><div class="in"></div></div><div class="ch-h"><button type="button" class="rd" data-back style="left:15px;top:50px" aria-label="Back">${WK.ic('arrow',18)}</button><button type="button" class="who-p tap">${WK.CAT(24)}Wana${WK.ic('down',12)}</button><button type="button" class="rd" data-more style="left:336px;top:50px" aria-label="More">${WK.ic('more',20)}</button></div>`);
+  const pg=WK.page(opt.key||'aiBuilding',`<div class="scroll msgs"><div class="in"></div></div><div class="ch-h"><button type="button" class="rd" data-back style="left:15px;top:50px" aria-label="Back">${WK.ic('arrow',18)}</button><button type="button" class="who-p fit tap">${opt.head||WK.CAT(24)+'<span>Wana</span>'}${opt.nodown?'':WK.ic('down',12)}</button><button type="button" class="rd" ${opt.menu?'data-m2':'data-more'} style="left:336px;top:50px" aria-label="More">${WK.ic('more',20)}</button></div>`);
   const sc=$('.msgs',pg.el), box=$('.in',sc);
   const down=()=>{ if(C.pin) return C.pin(); const t=sc.scrollHeight-sc.clientHeight, f=sc.scrollTop; if(t>f) WK.tween(320,p=>sc.scrollTop=f+(t-f)*p); };
   const pad=()=>{ box.style.paddingBottom=(110+(parseFloat(app.style.getPropertyValue('--kb'))||0)*.92)+'px'; };
   new MutationObserver(()=>{ if(sc.isConnected) pad(); }).observe(app,{attributes:true,attributeFilter:['style']}); pad();
   const add=(n,kind)=>{ box.insertBefore(n,C.tail||null); WK.spring(0,1,p=>{ n.style.transform=kind==='me'?`translateY(${(1-p)*60}px) scale(${.86+.14*p})`:`translateY(${(1-p)*18}px)`; n.style.opacity=clamp(p*1.5,0,1); },{response:.42,damping:.85}).done.then(()=>{ n.style.transform=''; }); down(); return n; };
-  const wana=html=>h(`<div class="wm"><div class="av">${WK.CAT(28)}</div><div class="bd">${html}</div></div>`);
+  const wana=html=>h(`<div class="wm"><div class="av">${opt.av||WK.CAT(28)}</div><div class="bd">${html}</div></div>`);
   const C={pg,sc,box,add,down,busy:false,
     me:t=>add(h(`<div class="ub">${esc(t)}</div>`),'me'),
     async say(html,ms=850){ const n=add(wana('<div class="dots"><i></i><i></i><i></i></div>')); await wait(ms); const b=$('.bd',n); b.innerHTML=html; WK.tween(240,p=>b.style.opacity=p); down(); return n; },
-    async build({line,title,sub,steps,ms,done,foot}){ C.busy=true; cmp.ta.placeholder='Ask Wana anything…';
-      const n=await C.say(`${line}<div class="bc"><h4>${title}</h4><p>${sub}</p><div class="bar"><i style="width:0"></i></div>${steps.map((s,i)=>`<div class="st"><em>${WK.ic('check',10)}</em>${s}</div>`).join('')}</div><div class="lv">You can leave. Wana will let you know when it’s ready.</div>`);
+    async build({line,title,sub,steps,ms,done,foot}){ C.busy=true; cmp.ta.placeholder=opt.ph||'Ask Wana anything…';
+      const n=await C.say(`${line}<div class="bc"><h4>${title}</h4><p>${sub}</p><div class="bar"><i style="width:0"></i></div>${steps.map((s,i)=>`<div class="st"><em>${WK.ic('check',10)}</em>${s}</div>`).join('')}</div><div class="lv" ${foot?'style="white-space:normal"':''}>${foot||'You can leave. Wana will let you know when it’s ready.'}</div>`);
       const bar=$('.bar i',n), st=$$('.st',n), t0=performance.now(); let k=-1;
       const card=$('.bc',n); WK.spring(0,1,p=>{ card.style.transform=`scale(${.92+.08*p})`; },{response:.4,damping:.8}); down();
       await new Promise(res=>{ const tick=()=>{ const t=clamp((performance.now()-t0)/ms,0,1), q=1-Math.pow(1-t,1.35); bar.style.width=(q*100).toFixed(1)+'%'; const j=Math.min(steps.length-1,Math.floor(q*steps.length*1.0001)); if(j!==k||t>=1){ k=j; st.forEach((e,i)=>{ e.classList.toggle('d',i<k||t>=1); e.classList.toggle('a',i===k&&t<1); }); } if(t>=1) return res(); setTimeout(tick,40); }; tick(); });
-      await wait(420); await WK.tween(220,p=>{ n.style.opacity=1-p; n.style.transform=`translateY(${-10*p}px)`; }); n.remove(); C.busy=false; cmp.ta.placeholder='Ask for a change…'; done(); if(C.q&&C.q.length){ const q=C.q.shift(); setTimeout(()=>C.change(q),900); } },
+      await wait(420); await WK.tween(220,p=>{ n.style.opacity=1-p; n.style.transform=`translateY(${-10*p}px)`; }); n.remove(); C.busy=false; cmp.ta.placeholder=opt.ph||'Ask for a change…'; done(); if(C.q&&C.q.length){ const q=C.q.shift(); setTimeout(()=>C.change(q),900); } },
     ready(line,v){ const n=add(wana(`${line}<div class="rc"><div class="im">${WK.vid('dark','cv')}<b>Dark Room</b><span>v${v} · made just now</span></div><button type="button" class="btn w pb1" style="left:8px">${WK.ic('play',18)}Play</button><button type="button" class="btn g pb2" style="left:167px">Publish</button></div>`));
       const rc=$('.rc',n); WK.spring(0,1,p=>{ rc.style.transform=`scale(${.9+.1*p})`; },{response:.5,damping:.72}).done.then(()=>rc.style.transform='');
       $('.pb1',n).addEventListener('click',()=>playGame($('.im',n),v)); $('.im',n).addEventListener('click',()=>playGame($('.im',n),v)); $('.pb2',n).addEventListener('click',()=>WK.publishGame($('.im',n)));
@@ -99,11 +99,11 @@ function chatPage(opt={}){
       C.build({line:notes?`Got it. Making V${nv} with your ${n===1?'note':n+' notes'}.`:`Got it. Making V${nv}.`,title:'Dark Room',sub:`Building v${nv} · about 1 min`,steps:(notes||[text]).map(short),ms:5200,done:()=>{ S.ver=nv; C.ready(notes?`V${nv} is ready. ${n===1?'Your note is in.':n===2?'Both notes are in.':'All '+n+' notes are in.'}`:`V${nv} is ready.`,nv); }}); }
   };
   const short=t=>t.length>30?t.slice(0,29).trim()+'…':t;
-  const cmp=WK.composer({ph:'Ask Wana anything…',auto:opt.auto||(()=>'Brighter torch, I can barely see'),onType:on=>{ if(on) setTimeout(down,380); },onSend:opt.onSend||(t=>{ if(C.busy){ C.me(t); return; } C.change(null,t); })});
+  const cmp=WK.composer({ph:opt.ph||'Ask Wana anything…',noAt:opt.noAt,auto:opt.auto||(()=>'Brighter torch, I can barely see'),onType:on=>{ if(on) setTimeout(down,380); },onSend:opt.onSend||(t=>{ if(C.busy){ C.me(t); return; } C.change(null,t); })});
   pg.el.appendChild(cmp.el); C.cmp=cmp;
-  $('.who-p',pg.el).addEventListener('click',()=>{});
+  $('.who-p',pg.el).addEventListener('click',e=>{ if(opt.onHead) opt.onHead(); else if(!opt.nodown) WK.talkTo({pill:e.currentTarget}); }); if(opt.menu) $('[data-m2]',pg.el).addEventListener('click',()=>opt.menu(C));
   pg.onShow=()=>{ WK.at(pg.key); };
-  pg.onGone=()=>{ S.left=true; };
+  pg.onGone=()=>{ if(!opt.key) S.left=true; };
   return C;
 }
 WK.chatPage=chatPage;
