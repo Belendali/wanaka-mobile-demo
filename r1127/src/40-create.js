@@ -42,13 +42,13 @@ WK.openCreate=(i=0,o={})=>{
    <div class="chips" style="top:710px"><button type="button" class="tap">${WK.ic('cam',22)}</button><button type="button" class="tap">${WK.ic('photos',22)}</button><button type="button" class="tap lg">${WK.ic('snap',22)}3D Snap</button></div>`;
   WK.glow($('.glow',p0),pg); p0.classList.toggle('has',has);
   const chips=$('.chips',p0);
-  const cmp=WK.composer({ph:'Ask, plan, build anything…',left:'x',auto:PROMPT,
+  const cmp=WK.composer({ph:'Ask, plan, build anything…',left:'x',auto:()=>S.first==='asset'?WK.ASSET:PROMPT,
     onType:(on,txt)=>{ p0.classList.toggle('typing',on||!!txt); chips.classList.toggle('no',on||!!txt||!open); },
     onPlus:x=>{ open=x; chips.classList.toggle('no',!x); },
     onSend:(t,a,r)=>{ p0.classList.remove('typing'); chips.classList.toggle('no',!open); openChat({text:t,att:a}); }});
   let open=true;
   p0.appendChild(cmp.el);
-  $('.wr',p0).addEventListener('click',()=>cmp.fill(PROMPT));
+  let pi=S.first==='asset'?1:0; $('.wr',p0).addEventListener('click',()=>cmp.fill(pi++%2?WK.ASSET:PROMPT));
   const cb=$$('.chips button',p0); cb[1].addEventListener('click',()=>cmp.attach()); cb[2].addEventListener('click',()=>cmp.attach()); cb[0].addEventListener('click',()=>cmp.attach());
   if(has) $('.retc .btn',p0).addEventListener('click',()=>openChat({resume:true}));
   p0.addEventListener('click',e=>{ if(e.target.closest('.cmp,button')) return; if(WK.kb.open) WK.kb.hide(); });
@@ -69,13 +69,13 @@ WK.createPager=()=>cr&&cr.pager;
 
 /* ---------- chat with Wana ---------- */
 const STEPS1=['Rules & goal','Dungeon map','Hero & torch','Sounds'];
-function chatPage(){
+function chatPage(opt={}){
   const pg=WK.page('aiBuilding',`<div class="scroll msgs"><div class="in"></div></div><div class="ch-h"><button type="button" class="rd" data-back style="left:15px;top:50px" aria-label="Back">${WK.ic('arrow',18)}</button><button type="button" class="who-p tap">${WK.CAT(24)}Wana${WK.ic('down',12)}</button><button type="button" class="rd" data-more style="left:336px;top:50px" aria-label="More">${WK.ic('more',20)}</button></div>`);
   const sc=$('.msgs',pg.el), box=$('.in',sc);
-  const down=()=>{ const t=sc.scrollHeight-sc.clientHeight, f=sc.scrollTop; if(t>f) WK.tween(320,p=>sc.scrollTop=f+(t-f)*p); };
+  const down=()=>{ if(C.pin) return C.pin(); const t=sc.scrollHeight-sc.clientHeight, f=sc.scrollTop; if(t>f) WK.tween(320,p=>sc.scrollTop=f+(t-f)*p); };
   const pad=()=>{ box.style.paddingBottom=(110+(parseFloat(app.style.getPropertyValue('--kb'))||0)*.92)+'px'; };
   new MutationObserver(()=>{ if(sc.isConnected) pad(); }).observe(app,{attributes:true,attributeFilter:['style']}); pad();
-  const add=(n,kind)=>{ box.appendChild(n); WK.spring(0,1,p=>{ n.style.transform=kind==='me'?`translateY(${(1-p)*60}px) scale(${.86+.14*p})`:`translateY(${(1-p)*18}px)`; n.style.opacity=clamp(p*1.5,0,1); },{response:.42,damping:.85}).done.then(()=>{ n.style.transform=''; }); down(); return n; };
+  const add=(n,kind)=>{ box.insertBefore(n,C.tail||null); WK.spring(0,1,p=>{ n.style.transform=kind==='me'?`translateY(${(1-p)*60}px) scale(${.86+.14*p})`:`translateY(${(1-p)*18}px)`; n.style.opacity=clamp(p*1.5,0,1); },{response:.42,damping:.85}).done.then(()=>{ n.style.transform=''; }); down(); return n; };
   const wana=html=>h(`<div class="wm"><div class="av">${WK.CAT(28)}</div><div class="bd">${html}</div></div>`);
   const C={pg,sc,box,add,down,busy:false,
     me:t=>add(h(`<div class="ub">${esc(t)}</div>`),'me'),
@@ -99,14 +99,16 @@ function chatPage(){
       C.build({line:notes?`Got it. Making V${nv} with your ${n===1?'note':n+' notes'}.`:`Got it. Making V${nv}.`,title:'Dark Room',sub:`Building v${nv} · about 1 min`,steps:(notes||[text]).map(short),ms:5200,done:()=>{ S.ver=nv; C.ready(notes?`V${nv} is ready. ${n===1?'Your note is in.':n===2?'Both notes are in.':'All '+n+' notes are in.'}`:`V${nv} is ready.`,nv); }}); }
   };
   const short=t=>t.length>30?t.slice(0,29).trim()+'…':t;
-  const cmp=WK.composer({ph:'Ask Wana anything…',auto:()=>'Brighter torch, I can barely see',onType:on=>{ if(on) setTimeout(down,380); },onSend:t=>{ if(C.busy){ C.me(t); return; } C.change(null,t); }});
+  const cmp=WK.composer({ph:'Ask Wana anything…',auto:opt.auto||(()=>'Brighter torch, I can barely see'),onType:on=>{ if(on) setTimeout(down,380); },onSend:opt.onSend||(t=>{ if(C.busy){ C.me(t); return; } C.change(null,t); })});
   pg.el.appendChild(cmp.el); C.cmp=cmp;
   $('.who-p',pg.el).addEventListener('click',()=>{});
   pg.onShow=()=>{ WK.at(pg.key); };
   pg.onGone=()=>{ S.left=true; };
   return C;
 }
+WK.chatPage=chatPage;
 function openChat({text,att,resume,as}={}){
+  if(text&&WK.isAsset&&WK.isAsset(text)) return WK.openAsset({text,att,as});
   if(resume&&S.chat){ const C=S.chat; C.pg.el.classList.remove('off'); return nav.push(C.pg,{as:as||'push'}); }
   const C=S.chat=chatPage(); S.ver=1; S.built=false;
   if(resume){ C.me(PROMPT); C.ready('Your game is ready. Play it, then tell me what to change.',1); C.cmp.ta.placeholder='Ask for a change…'; return nav.push(C.pg,{as:as||'push'}); }
@@ -191,6 +193,7 @@ WK.livePage=({key,title,sub,media,btn2,view,from,share})=>{
   function float(){ let t0=performance.now(); const f=n=>{ if(!card.isConnected) return; const t=(n-t0)/1000; if(!grab) card.style.transform=`translateY(${Math.sin(t*1.3)*4}px) rotate(${3+Math.sin(t*.9)*.8}deg)`; requestAnimationFrame(f); }; requestAnimationFrame(f); }
   let grab=false; WK.track(card,{axis:'xy',over:true,start:()=>{ grab=true; },move:s=>{ card.style.transform=`translate(${WK.rubber(s.dx,200)*.5}px,${WK.rubber(s.dy,200)*.5}px) rotate(${3+s.dx*.06}deg)`; },end:s=>{ const dx=WK.rubber(s.dx,200)*.5, dy=WK.rubber(s.dy,200)*.5, r0=s.dx*.06; WK.spring(1,0,p=>{ card.style.transform=`translate(${dx*p}px,${dy*p}px) rotate(${3+r0*p}deg)`; },{response:.5,damping:.55}).done.then(()=>grab=false); }});
 };
-function shareSheet(name){ const s=WK.sheet(`<div class="abs" style="left:20px;top:34px;font-size:16px;line-height:24px;font-weight:600">${esc(name)}</div><button type="button" class="abs btn w a" style="left:20px;top:72px;width:353px;height:54px;font-size:16px">Copy link</button><button type="button" class="abs btn w b" style="left:20px;top:138px;width:353px;height:54px;font-size:16px">Share to another app</button><button type="button" class="abs btn g c" style="left:20px;top:204px;width:353px;height:54px;font-size:16px">Cancel</button>`,{h:292,dim:.45,key:'a7'});
-  $('.a',s.el).addEventListener('click',()=>{ s.close(); setTimeout(()=>WK.toast(WK.ic('check',16)+'Link copied',{top:634}),220); }); $('.b',s.el).addEventListener('click',()=>s.close()); $('.c',s.el).addEventListener('click',()=>s.close()); }
+function shareSheet(name,copied){ const s=WK.sheet(`<div class="abs" style="left:20px;top:34px;font-size:16px;line-height:24px;font-weight:600">${esc(name)}</div><button type="button" class="abs btn w a" style="left:20px;top:72px;width:353px;height:54px;font-size:16px">Copy link</button><button type="button" class="abs btn w b" style="left:20px;top:138px;width:353px;height:54px;font-size:16px">Share to another app</button><button type="button" class="abs btn g c" style="left:20px;top:204px;width:353px;height:54px;font-size:16px">Cancel</button>`,{h:292,dim:.45,key:'a7'});
+  $('.a',s.el).addEventListener('click',()=>{ s.close(); setTimeout(()=>copied?copied():WK.toast(WK.ic('check',16)+'Link copied',{top:634}),220); }); $('.b',s.el).addEventListener('click',()=>s.close()); $('.c',s.el).addEventListener('click',()=>s.close()); }
+WK.shareSheet=shareSheet;
 })();
