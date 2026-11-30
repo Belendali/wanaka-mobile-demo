@@ -27,7 +27,7 @@ page() {
 HEAD
   case "$1" in chat*|1105) printf "<script>window.WK_VER='chat'</script>\n" ;; esac
   case "$1" in *onb) printf "<script>window.WK_ONB=1</script>\n" ;; esac
-  case "$1" in 1105) cat app-1105.html ;; 1110) cat app-1110.html ;; me) cat app-me.html ;; play) cat app-play.html ;; me1119) cat app-me1119.html ;; 1122) cat app-1122.html ;; 1127) cat app-1127.html ;; *) cat app.html ;; esac
+  case "$1" in 1105) cat app-1105.html ;; 1110) cat app-1110.html ;; me) cat app-me.html ;; play) cat app-play.html ;; me1119) cat app-me1119.html ;; 1122) cat app-1122.html ;; 1127) cat app-1127.html ;; create) cat app-create.html ;; *) cat app.html ;; esac
   printf '\n</html>\n'
 }
 page > index.html
@@ -49,4 +49,6 @@ page me1119 > me1119.html
 page 1122 > 1122.html
 # 1127.html — latest version; #foryou #aiStart #p1 #chats … open a screen. Status bar is in the frames, so the phone keeps its own (not translucent)
 page 1127 | sed 's/content="black-translucent"/content="black"/' > 1127.html
+# create.html — interactive Create (real gestures, keyboard, video), from app-create.html + r1127/
+page create | sed 's/content="black-translucent"/content="black"/' > create.html
 echo "built index.html + chat.html + onboarding.html + chat-onboarding.html + 1105.html + 1110.html + me.html + play.html + me1119.html + 1122.html + 1127.html"
