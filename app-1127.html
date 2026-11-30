@@ -1,0 +1,752 @@
+<title>Wanaka Mobile · 最新版 1127</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="apple-mobile-web-app-title" content="Wanaka">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="media/me1119/touch-icon.png">
+<link rel="manifest" href="media/1127/manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap">
+<style>
+/* Wanaka mobile, latest version 1127 — Figma section "1122 1124 1127 V0.0" (50623:59931).
+   Every screen is the board frame exported at 3x (media/1127/), with hotspots and transitions on top. */
+:root{
+  --ink:#140E10; --lime:#C0F000;
+  --stage:#0C0809; --stage-line:#2A2225; --guide-fg:#E9E2E4; --guide-dim:#9D9295;
+  --font:"Poppins",ui-sans-serif,system-ui,-apple-system,"PingFang SC","Segoe UI",sans-serif;
+  color-scheme:dark;
+}
+html,body{height:100%}
+body{margin:0;background:var(--stage);color:#fff;font-family:var(--font);-webkit-font-smoothing:antialiased;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+
+/* ---------- stage + guide ---------- */
+.stage{height:100%;display:flex;align-items:center;justify-content:center;gap:56px;box-sizing:border-box;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px}
+.guide{width:340px;flex:none;color:var(--guide-fg);display:flex;flex-direction:column;gap:20px;max-height:100%;overflow:auto;scrollbar-width:none}
+.guide::-webkit-scrollbar{display:none}
+.guide h1{font-size:22px;font-weight:600;margin:0;letter-spacing:-.01em;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.tag{font-size:12px;font-weight:600;line-height:1;padding:6px 10px;border-radius:999px;background:var(--lime);color:#141a00;letter-spacing:0}
+.guide .sub{margin:8px 0 0;font-size:13px;color:var(--guide-dim);line-height:1.6}
+.guide h2{font-size:11px;letter-spacing:.08em;color:var(--guide-dim);font-weight:500;margin:0 0 10px}
+.flows{display:flex;flex-wrap:wrap;gap:8px}
+.flows button{font-size:13px;line-height:1.3;padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.07);color:#fff;transition:background .15s}
+.flows button:hover{background:rgba(255,255,255,.13)}
+.flows button.on{background:var(--lime);color:#141a00;font-weight:500}
+.say{margin:10px 0 0;font-size:13px;line-height:1.65;color:var(--guide-fg);min-height:43px}
+.jump{display:flex;flex-direction:column}
+.jump details{border-top:1px solid var(--stage-line)}
+.jump details:last-child{border-bottom:1px solid var(--stage-line)}
+.jump summary{list-style:none;cursor:pointer;padding:10px 4px;font-size:13.5px;display:flex;justify-content:space-between;color:var(--guide-fg)}
+.jump summary::-webkit-details-marker{display:none}
+.jump summary i{font-style:normal;color:var(--guide-dim);font-size:12px}
+.jump .list{display:flex;flex-direction:column;gap:1px;padding:0 0 10px}
+.jump button{text-align:left;padding:6px 10px;border-radius:10px;font-size:13px;line-height:1.4;color:var(--guide-dim)}
+.jump button:hover{background:rgba(255,255,255,.05)}
+.jump button.on{background:rgba(192,240,0,.07);box-shadow:inset 0 0 0 1px rgba(192,240,0,.5);color:var(--lime);font-weight:500}
+.mini{display:none;align-items:center;gap:8px;width:100%;max-width:420px;box-sizing:border-box;font-size:12.5px;line-height:1.4;color:var(--guide-dim);min-height:22px}
+.mini b{color:var(--lime);font-weight:600;flex:none}
+
+/* ---------- device ---------- */
+/* as wide as the turned phone, so the guide stays put when the phone rotates */
+.slot{flex:0 1 872px;min-width:0;display:flex;justify-content:center;align-items:center}
+.devwrap{flex:none;position:relative;transition:width .5s cubic-bezier(.3,.8,.3,1),height .5s cubic-bezier(.3,.8,.3,1)}
+.device{position:relative;width:max-content;border-radius:62px;padding:10px;box-sizing:content-box;background:#1D1719;transform-origin:top left;
+  transition:transform .5s cubic-bezier(.3,.8,.3,1);box-shadow:0 0 0 1px #2c2427,0 40px 80px -30px rgba(0,0,0,.8)}
+html.still .devwrap,html.still .device{transition:none}
+.app{width:393px;height:852px;border-radius:52px;overflow:hidden;overflow:clip;position:relative;background:var(--ink);isolation:isolate;
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+.app img{-webkit-user-drag:none;user-select:none;display:block;max-width:none}
+#screens{position:absolute;inset:0;z-index:1}
+.scr{position:absolute;inset:0;overflow:hidden;background:var(--ink)}
+.full{position:absolute;left:0;top:0;width:393px;height:852px}
+.hot{position:absolute;border-radius:14px;z-index:8;transition:background .12s}
+.hot:active{background:rgba(255,255,255,.1)}
+.hot.nofb:active{background:none}
+html.dbg .hot{background:rgba(192,240,0,.22);box-shadow:inset 0 0 0 1px var(--lime)}
+/* tap on nothing: show where you can tap */
+.hint .hot:not(.nofb){animation:hintk .7s ease}
+@keyframes hintk{0%,100%{background:rgba(255,255,255,0)}35%{background:rgba(255,255,255,.14)}}
+
+/* landscape frames: 852x393 turned on its side inside the portrait app */
+.land{position:absolute;left:0;top:0;width:852px;height:393px;transform-origin:0 0;transform:translateX(393px) rotate(90deg)}
+.land img{width:852px;height:393px}
+
+/* transitions */
+.a-fade{animation:fadein .2s ease both}
+.a-slow{animation:fadein .42s ease both}
+.a-fadeout{animation:fadeout .24s ease both}
+.a-push{animation:pushin .32s cubic-bezier(.2,.9,.3,1) both}
+.a-pop{animation:pushout .26s cubic-bezier(.4,0,.6,1) both}
+.a-up{animation:upin .36s cubic-bezier(.2,.9,.3,1) both}
+.a-drop{animation:dropout .28s cubic-bezier(.4,0,.6,1) both}
+.a-menu{animation:fadein .14s ease both}
+.a-door{animation:door .62s cubic-bezier(.5,0,.15,1) both}
+.sheetin{animation:sheetin .34s cubic-bezier(.2,.9,.3,1) both}
+.sheetout{animation:sheetout .26s cubic-bezier(.4,0,.6,1) both}
+@keyframes fadein{from{opacity:0}}
+@keyframes fadeout{to{opacity:0}}
+@keyframes pushin{from{transform:translateX(100%)}}
+@keyframes pushout{to{transform:translateX(100%)}}
+@keyframes upin{from{transform:translateY(100%)}}
+@keyframes dropout{to{transform:translateY(100%)}}
+@keyframes sheetin{from{transform:translateY(var(--d))}}
+@keyframes sheetout{to{transform:translateY(var(--d))}}
+@keyframes door{from{clip-path:inset(182px 48px 254px 48px round 70px)}to{clip-path:inset(0 0 0 0 round 0)}}
+
+/* scrolling pages: content layer + the board's own scrims and bars on top */
+.scroll{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;background:var(--ink);touch-action:pan-y;cursor:grab}
+.scroll.drag{cursor:grabbing}
+.scroll::-webkit-scrollbar{display:none}
+.tall{position:relative;width:393px}
+.tall>img{position:absolute}
+.lay{position:absolute;pointer-events:none;z-index:4}
+.edge-t{box-shadow:0 -3px 0 var(--ink)}
+.pin{-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}
+.foot{-webkit-mask-image:linear-gradient(transparent,#000 16px);mask-image:linear-gradient(transparent,#000 16px)}
+.cap{position:absolute;left:0;width:393px;height:3px;z-index:5;background:var(--ink);pointer-events:none}
+.cover{position:absolute;left:0;top:0;width:393px;z-index:3;pointer-events:none;background:linear-gradient(var(--ink) 84%,transparent)}
+.barblur{position:absolute;left:26.5px;top:776px;width:340px;height:50px;border-radius:999px;z-index:3;pointer-events:none;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.hb{position:absolute;left:129.7px;top:842px;width:133.5px;height:4.8px;border-radius:3px;background:#fff;z-index:6;pointer-events:none}
+
+/* For you: one game per swipe. Full layout = frame "For you", slim layout = "For you · scrolled" */
+.reel{position:absolute;inset:0;overflow:hidden;background:var(--ink)}
+.rtrack{position:absolute;inset:0;transition:transform .36s cubic-bezier(.2,.9,.3,1);will-change:transform}
+.rtrack.hold{transition:none}
+.ritem{position:absolute;left:0;top:0;width:393px;height:852px}
+.rvid{position:absolute;left:8px;top:80px;width:377px;height:609px;object-fit:cover;border-radius:40px;transition:top .22s ease,height .22s ease}
+.rinfo{position:absolute;left:16px;top:701px;width:361px;height:59px;transition:top .22s ease}
+.rinfo>img.base{position:absolute;left:0;top:0;width:361px;height:59px}
+.rinfo .ic{position:absolute;left:166px;top:0;width:195px;height:34px}
+.rinfo .av{position:absolute;left:0;top:0;width:32px;height:36px}
+.rinfo b{position:absolute;left:38px;top:-2px;font:500 15px/24px var(--font);white-space:nowrap}
+.rinfo em{position:absolute;left:38px;top:18px;font:400 13px/22px var(--font);white-space:nowrap}
+.rinfo p{position:absolute;left:0;top:39px;margin:0;font:400 12.6px/20px var(--font);color:#D2C0B8;white-space:nowrap}
+.st{position:absolute;top:0;width:36px;height:30px;background-size:36px 30px;display:none}
+.st.like{left:162px;background-image:url(media/1127/p_like.webp)}
+.st.star{left:277px;background-image:url(media/1127/p_star.webp)}
+.rinfo[data-like] .st.like,.rinfo[data-save] .st.star{display:block;clip-path:inset(9.4px 7.4px .4px 7.4px)}
+.st.burst{clip-path:none!important;animation:burst .7s cubic-bezier(.3,1.5,.5,1)}
+@keyframes burst{0%{transform:scale(.5);opacity:0}40%{transform:scale(1.12);opacity:1}100%{transform:none}}
+.pill{position:absolute;left:233px;top:641px;width:140px;height:36px;border-radius:18px;overflow:hidden;z-index:2;transition:top .22s ease;animation:fadein .25s ease both}
+.pill img{width:140px;height:36px}
+.scr[data-slim] .pill{top:651px}
+.scr[data-slim] .rvid{top:76px;height:623px}
+.scr[data-slim] .rinfo{top:711px}
+.rbar{position:absolute;left:0;width:393px;z-index:3;pointer-events:none;transition:opacity .2s}
+.rbar.ft{top:0}.rbar.fb{top:762px}.rbar.st0{top:0;opacity:0}.rbar.sb{top:772px;opacity:0}
+.scr[data-slim] .rbar.ft,.scr[data-slim] .rbar.fb{opacity:0}
+.scr[data-slim] .rbar.st0,.scr[data-slim] .rbar.sb{opacity:1}
+
+/* sheet over whatever is on screen */
+.over{background:transparent}
+.over .under{position:absolute;inset:0;pointer-events:none;isolation:isolate}
+.over .scrim{position:absolute;inset:0;background:#000}
+.over img.sheet{position:absolute;left:0;top:0;width:393px;height:852px}
+.toast{position:absolute;top:634px;height:48px;border-radius:24px;overflow:hidden;z-index:7;animation:toastin .28s cubic-bezier(.2,.9,.3,1) both}
+.toast.out{animation:fadeout .24s ease both}
+.toast img{height:48px}
+@keyframes toastin{from{opacity:0;transform:translateY(14px)}}
+
+@media (max-width:820px){
+  .guide{display:none}
+  .stage{flex-direction:column;gap:10px}
+  .slot{flex:none}
+  .mini{display:flex}
+}
+
+/* real phone: the app is the whole screen */
+html.phone,html.phone body{background:var(--ink)}
+html.phone .stage{position:fixed;top:0;left:0;right:0;height:100vh;height:100dvh;display:block;padding:0;overflow:hidden}
+html.phone .guide,html.phone .mini{display:none}
+html.phone .slot{display:block}
+html.phone .devwrap{position:absolute;left:0;top:0;overflow:hidden;transition:none}
+html.phone .device{padding:0;border-radius:0;background:none;box-shadow:none;transition:none}
+html.phone .app{border-radius:0}
+html.bars,html.bars body{height:auto;overflow:auto;overscroll-behavior:auto}
+html.bars body{min-height:calc(100lvh + 320px)}
+.gate{position:fixed;inset:0;z-index:20;background:var(--ink);display:none;align-items:center;justify-content:center}
+.gate.show{display:flex}
+.gate-in{display:flex;flex-direction:column;align-items:center;gap:8px;color:#fff;text-align:center}
+.gate-in img{width:76px;height:76px;border-radius:20px;margin-bottom:6px}
+.gate-in b{font-size:20px;font-weight:600}
+.gate-in span{font-size:13px;color:var(--guide-dim)}
+.gate-in svg{width:26px;height:26px;margin-top:10px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;animation:nudge 1.2s ease-in-out infinite}
+@keyframes nudge{0%,100%{transform:translateY(4px);opacity:.5}50%{transform:translateY(-4px);opacity:1}}
+@media (prefers-reduced-motion:reduce){
+  .a-fade,.a-slow,.a-fadeout,.a-push,.a-pop,.a-up,.a-drop,.a-menu,.a-door,.sheetin,.sheetout,.toast,.st.burst{animation-duration:.01s}
+}
+</style>
+<div class="stage">
+  <aside class="guide" aria-label="Demo guide">
+    <div>
+      <h1>Wanaka Mobile <span class="tag">最新版 1127</span></h1>
+      <p class="sub">画面全部来自 Figma 1127 版面，按版面流程可点。点空白处会提示哪里能点。</p>
+    </div>
+    <div>
+      <h2>演示路线</h2>
+      <div class="flows" id="flows"></div>
+      <p class="say" id="say"></p>
+    </div>
+    <div>
+      <h2>所有画面</h2>
+      <div class="jump" id="jump"></div>
+    </div>
+  </aside>
+  <div class="mini" id="mini"><b id="mname"></b></div>
+  <div class="slot"><div class="devwrap" id="devwrap">
+    <div class="device" id="device"><div class="app" id="app"><div id="screens"></div></div></div>
+  </div></div>
+</div>
+<div class="gate" id="gate"><div class="gate-in"><img src="media/app-icon.webp" alt=""><b>Wanaka</b><span>Swipe up to start</span><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></div></div>
+<script>
+(()=>{
+const $=s=>document.querySelector(s), M='media/1127/', W=393, H=852;
+
+/* ---------- every key is one frame on the board ---------- */
+const GROUPS=[
+ ['冷启动',{w1:'打开',w2:'Logo',w3:'门打开'}],
+ ['新用户',{o1:'欢迎页',o2:'上滑引导',o3:'Sign in to play',o4:'Email',o5:'验证码',o7:'登录完成'}],
+ ['Home',{foryou:'For you',foryouS:'For you · 上滑收起',top:'Top',rooms:'Rooms',roomsE:'Rooms · 空'}],
+ ['Home · 互动',{a1:'点赞',a2:'收藏',a3:'评论',a4:'评论 · 空',a7:'分享',a8:'Link copied',a9:'Play full game',a10:'加载',a11:'全屏游戏'}],
+ ['Top → 玩游戏',{f1:'游戏详情',f2:'下载中',f3:'转手机',f4:'横屏加载',f5:'横屏游戏'}],
+ ['Rooms → 加入房间',{r1:'房间详情',r2:'加入中',r3:'等人齐'}],
+ ['Library',{libInstalled:'Games · Installed',libSaved:'Games · Saved',libHistory:'Games · History',libUpdates:'Games · Updates',libMedia:'Media',libSearch:'Search',libGamesE:'Games · 空',libUpdatesE:'Updates · 空',libMediaE:'Media · 空'}],
+ ['Create · AI',{aiStart:'开始',aiReturn:'回来继续',aiMenu:'更多菜单',aiAt:'@ 素材',aiAt2:'@ 游戏',aiBrain:'一起想点子',aiBuilding:'制作中',aiReady:'做好了',asTakes:'素材 · 4 选 1',asPicked:'素材 · 选好',asMaking:'素材 · 转 3D',asReady:'素材 · 3D 好了',asViewer:'素材 · 3D 查看',goPC:'去电脑做'}],
+ ['Create · 改游戏',{p1:'试玩 V1',p2:'暂停 · 选中',p3:'语音评论',p3b:'键盘评论',p4:'两条评论',p4b:'改 / 删评论',p5:'继续玩',p6:'三条评论',p7:'已发给 Wana',p8:'制作 V2',p9:'V2 好了',p10:'试玩 V2',c2:'聊天 · 制作中',c3:'聊天 · V2 好了',c4:'聊天 · 旧版本',c5menu:'聊天 · 菜单'}],
+ ['Create · 发布游戏',{aiPublish:'Publish',aiPublished:'已发布'}],
+ ['Create · Post',{postGames:'Post · Games',postMedia:'Post · Media',postPhotos:'选照片',edVideo:'编辑视频',edSound:'Sound',edTrim:'Trim',edText:'Text',edVideo2:'编辑完',edPhotos:'编辑照片',publish:'Publish',publishNo:'Publish · 无游戏',addGame:'Add game',posted:'已发布'}],
+ ['Create · 分享游戏',{shGame:'Game',shVideoE:'Video · 未做',shMaking:'Video · 制作中',shVideo:'Video',shPicE:'Pictures · 未做',shPics:'Pictures',shPublish:'Publish',shPosted:'已发布'}],
+ ['Chats',{chats:'Chats',chatsB:'筛选',chatsA:'AI Assistants',cf1:'＋ 菜单',cf2:'邀请好友',cf3:'建群 · 没好友',cf4:'建群',cf5:'群聊',cf6:'System messages',cf7:'新聊天',cf8:'切换助手',m2:'群聊菜单'}],
+ ['Chats · AI 助手',{b1:'新建助手',b2:'助手聊天',b3:'助手菜单',b4:'助手资料',b5:'编辑助手',b6:'换头像',b7:'建团队',b8:'团队聊天',b9:'团队干活',b10:'团队做好了',b11:'@ 成员',b12:'团队资料',m1:'团队菜单'}],
+ ['Me',{mePost:'Post',meGames:'My games',meGamesN:'My games · 未绑定',meSaved:'Saved',mePlayed:'Played'}],
+ ['别人看我',{otPost:'Post',otGames:'Games',otPlayed:'Played'}],
+ ['Avatar',{av1:'没有形象',av2:'开始',av3:'自拍',av4:'用这张',av5:'生成中',av6:'完成'}],
+ ['Rewards',{earnT:'Earn · Tasks',earnP:'Earn · Playtime',earnC:'Earn · Challenges',earnS:'签到成功',exch:'Exchange',exched:'兑换成功',chall:'Challenges',stick:'Stickers',newStick:'新贴纸'}],
+];
+const NAMES={}; GROUPS.forEach(g=>Object.assign(NAMES,g[1]));
+
+/* ---------- state ---------- */
+let cur=null, el=null, stack=[], token=0, autoT=0;
+let signed=false, linked=false, claimed=false, slim=false, direct=false;
+const pos={}, last={home:'foryou',library:'libInstalled',chats:'chats',me:'mePost',create:'aiStart'};
+const REEL=[{id:'dark'},{id:'neon',name:'Wanaka Neon',by:'Wanaka',d:'A neon castle RPG. Clear every hall before dawn.'},{id:'still',name:'Stillwater Garden',by:'Wanaka',d:'Wander a quiet harbor town and grow your garden.'}], STEP=776;
+let reelPos=0, pillOn=false; const liked={}, saved={};
+const game=()=>REEL[reelPos%REEL.length].id;
+
+/* ---------- actions: 'mode key' ---------- */
+const REV={push:'pop',up:'drop',sheet:'sheetdown',menu:'menu',fade:'fade'};
+const back=()=>{ const e=stack.pop(); if(e) show(e[0],REV[e[1]]); else show(last.home,'fade'); };
+const A={
+  push:k=>{ stack.push([cur,'push']); show(k,'push'); },
+  up:k=>{ stack.push([cur,'up']); show(k,'up'); },
+  sheet:k=>{ stack.push([cur,'sheet']); show(k,'sheet'); },
+  menu:k=>{ stack.push([cur,'menu']); show(k,'menu'); },
+  fade:k=>{ stack.push([cur,'fade']); show(k,'fade'); },
+  swap:k=>show(k,'fade'), slow:k=>show(k,'slow'), tab:k=>{ stack=[]; show(k,'fade'); },
+  // leave the menu / sheet you are on and open k from the page under it
+  rpush:k=>{ rep('push'); show(k,'push'); }, rsheet:k=>{ rep('sheet'); show(k,'sheet'); }, rup:k=>{ rep('up'); show(k,'up'); },
+  close:k=>{ stack.pop(); show(k,'sheetdown'); },
+  // modal finished: drop it and land on k
+  done:k=>{ stack=[]; show(k,'drop'); },
+  back, f:n=>F[n](),
+};
+const rep=m=>{ if(stack.length) stack[stack.length-1][1]=m; else stack.push([last.home,m]); };
+const run=a=>{ const i=a.indexOf(' '); i<0?A[a]():A[a.slice(0,i)](a.slice(i+1)); };
+
+const F={
+  boot(){ show(seen()?'w3':'o1','slow'); },
+  door(){ stack=[]; signed=true; show('foryou','door'); },
+  start(){ try{ localStorage.wk1127='1'; }catch(_){} show('o2','slow'); },
+  o2(){ slim=false; show('foryou','fade'); },
+  signed(){ signed=true; stack=[]; pillOn=false; reelPos=0; show('foryou','drop'); },
+  game(){ if(!signed) return A.sheet('o3'); if(game()==='dark'&&!pillOn){ pillOn=true; drawPill(); rehot(); } },
+  like(){ const g=game(); liked[g]=!liked[g]; stat('like',liked[g]); },
+  save(){ const g=game(); saved[g]=!saved[g]; stat('save',saved[g]); if(saved[g]&&g==='dark') toast('p_toastSave',83,227,()=>A.tab('libSaved')); },
+  copy(){ back(); setTimeout(()=>toast('p_toastCopy',126,142),260); },
+  games(){ show(linked?'meGames':'meGamesN','fade'); },
+  link(){ linked=true; show('meGames','fade'); },
+  claim(){ claimed=true; A.sheet('earnS'); },
+  afterClaim(){ A.close('earnT'); },
+  toProfile(){ stack=[]; show('mePost','drop'); },
+};
+const seen=()=>{ try{ return !!localStorage.wk1127; }catch(_){ return false; } };
+
+/* ---------- hotspots: [x,y,w,h,action,label,class] in board px ---------- */
+const TABS=[[34,768,54,62,'tab @home','Home'],[98,768,54,62,'tab @library','Library'],[162,760,70,70,'up @create','Create'],[242,768,54,62,'tab @chats','Chats'],[306,768,54,62,'tab @me','Me']];
+const TABC=[[73,782,44,46,'tab @home','Home'],[121,782,44,46,'tab @library','Library'],[169,770,56,58,'up @create','Create'],[229,782,44,46,'tab @chats','Chats'],[277,782,44,46,'tab @me','Me']];
+const HOME=[[108,44,40,36,'swap top','Top'],[150,44,62,36,'swap foryou','For you'],[216,44,62,36,'swap rooms','Rooms'],[345,44,36,36,'push earnT','Rewards'],[12,44,38,36,'fade libSearch','Search']];
+const HOMEC=[[120,44,34,30,'swap top','Top'],[158,44,52,30,'swap foryou','For you'],[216,44,52,30,'swap rooms','Rooms'],[349,44,32,30,'push earnT','Rewards'],[12,44,34,30,'fade libSearch','Search']];
+const X=[12,50,48,48,'back','Close'], BK=[8,46,48,48,'back','Back'];
+const PILL=[[130,50,131,40,'sheet cf8','Switch assistant']];
+const AIH=[BK,...PILL,[333,48,48,44,'menu c5menu','More']], TEAMH=[BK,[94,50,206,40,'sheet cf8','Switch assistant'],[333,48,48,44,'menu m1','More']];
+const PL=(y,a)=>[313,y-22,68,44,a,'Play'];
+const LIB=[[140,44,56,36,'swap libInstalled','Games'],[200,44,58,36,'swap libMedia','Media'],[12,44,38,36,'fade libSearch','Search']];
+const CHIPS=[[16,90,86,36,'swap libInstalled','Installed'],[108,90,72,36,'swap libSaved','Saved'],[185,90,75,36,'swap libHistory','History'],[263,90,102,36,'swap libUpdates','Updates']];
+// comments, share and the creator page are drawn for Dark Room only
+const FYI=dy=>[[180,702+dy,56,32,'f like','Like'],[294,702+dy,52,32,'f save','Save'],...(game()==='dark'?[[242,702+dy,48,32,'sheet a3','Comments'],[350,702+dy,30,32,'sheet a7','Share'],[16,698+dy,132,46,'push otPost','Creator']]:[])];
+const ME=[[20,460,88,50,'swap mePost','Post'],[108,460,88,50,'f games','My games'],[197,460,88,50,'swap meSaved','Saved'],[285,460,88,50,'swap mePlayed','Played'],[289,52,40,40,'push cf6','Notifications'],[66,407,132,42,'push stick','Edit stickers'],[202,407,126,42,'push av2','Edit avatar']];
+const OT=[[16,52,40,40,'back','Back'],[20,460,118,50,'swap otPost','Post'],[138,460,118,50,'swap otGames','Games'],[256,460,118,50,'swap otPlayed','Played']];
+const REW=[[14,48,40,40,'back','Back'],[136,48,48,40,'swap earnT','Earn'],[186,48,70,40,'swap stick','Stickers']];
+const EARN=[...REW], EARNTABS=[[28,524,112,42,'swap earnT','Tasks'],[142,524,110,42,'swap earnP','Playtime'],[254,524,114,42,'swap earnC','Challenges'],[266,120,94,42,'sheet exch','Exchange'],[36,350,320,44,'f claim','Claim']];
+const CREATE=[X,[204,50,46,38,'swap postGames','Post'],[144,50,58,38,'swap @create','Game']];
+const SEG=[[14,104,182,48,'swap postGames','Games'],[197,104,182,48,'swap postMedia','Media']];
+const SHSEG=(v,p)=>[[14,102,122,48,'swap shGame','Game'],[137,102,120,48,'swap '+v,'Video'],[258,102,121,48,'swap '+p,'Pictures']];
+const DIS=y=>[0,0,393,y,'back','Close','nofb'];
+const OUT=[0,0,393,852,'back','Close menu','nofb'];
+
+const S={
+  /* cold start, onboarding */
+  w1:{auto:[900,'slow w2'],hot:[[0,0,393,852,'slow w2','Next','nofb']]},
+  w2:{auto:[1500,'f boot'],hot:[[0,0,393,852,'f boot','Next','nofb']]},
+  w3:{auto:[750,'f door'],hot:[[0,0,393,852,'f door','Next','nofb']]},
+  o1:{hot:[[16,704,361,54,'f start','Start now'],[110,764,173,44,'push o4','Create an account']]},
+  o2:{swipe:1,hot:[[0,0,393,852,'f o2','Swipe up','nofb']]},
+  o3:{sheet:507,over:.45,hot:[DIS(507),[16,626,361,54,'swap o7','Continue with Apple'],[16,692,361,54,'rpush o4','Continue with email']]},
+  o4:{hot:[[8,46,52,52,'back','Back'],[16,284,361,54,'push o5','Send code']]},
+  o5:{hot:[[8,46,52,52,'back','Back'],[0,545,393,280,'swap o7','Enter code','nofb'],[12,182,369,54,'swap o7','Code']]},
+  o7:{hot:[[8,48,60,60,'f signed','Close']]},
+  /* Home */
+  foryou:{tab:'home',reel:1,hot:()=>{ const dy=slim?10:0, p=pillOn&&game()==='dark'?[[233,641+dy,140,36,'up a10','Play full game']]:[];
+    return slim?[...HOMEC,[8,76,377,623,'f game','Play','nofb'],...p,...FYI(10),...TABC]:[...HOME,[8,80,377,609,'f game','Play','nofb'],...p,...FYI(0),...TABS]; }},
+  foryouS:{alias:'foryou'},
+  top:{tab:'home',tall:1226+124,img:[['x_topFeed',16,86,361,1140]],lay:[['x_tscrim',0,0,393,90],['l_barTop',0,46,393,32],['x_bscrim',0,716,393,136],['l_tabHome',0,746,393,106]],blur:1,
+    shot:[[16,86,361,276,'push f1','Slingshot Menace'],[16,374,361,276,'push r1','WANA: Fire']],hot:[...HOME,...TABS]},
+  rooms:{tab:'home',tall:1014+124,img:[['x_roomsFeed',16,94,383,920]],lay:[['x_tscrim',0,0,393,90],['l_barRooms',0,46,393,32],['x_bscrim',0,716,393,136],['l_tabHome',0,746,393,106]],blur:1,
+    shot:[[16,180,176,190,'push r1','WANA: Fire'],[199,424,176,188,'push f1','Slingshot Menace'],[16,822,176,188,'push r1','WANA: Fire']],hot:[...HOME,...TABS]},
+  roomsE:{tab:'home',tall:893+124,img:[['x_roomsE',16,94,383,799]],lay:[['x_tscrim',0,0,393,90],['l_barRooms',0,46,393,32],['x_bscrim',0,716,393,136],['l_tabHome',0,746,393,106]],blur:1,hot:[...HOME,...TABS]},
+  a1:{tab0:1,hot:[...HOME,[8,80,377,609,'swap foryou','Back','nofb'],...TABS]},
+  a2:{tab0:1,hot:[...HOME,[8,80,377,540,'swap foryou','Back','nofb'],[244,634,66,48,'tab libSaved','View'],...TABS]},
+  a3:{sheet:304,hot:[DIS(304)]},
+  a4:{sheet:304,hot:[DIS(304)]},
+  a7:{sheet:560,over:.45,hot:[DIS(560),[20,632,353,54,'f copy','Copy link'],[20,698,353,54,'back','Share to another app'],[20,764,353,54,'back','Cancel']]},
+  a8:{tab0:1,hot:[...HOME,[8,80,377,609,'swap foryou','Back','nofb'],...TABS]},
+  a9:{tab0:1,hot:[...HOME,[8,80,377,555,'swap foryou','Back','nofb'],[233,641,140,36,'up a10','Play full game'],...TABS]},
+  a10:{auto:[1900,'slow a11'],hot:[[276,53,101,38,'back','Leave']]},
+  a11:{hot:[[276,53,101,38,'back','Leave']]},
+  /* Top -> play, Rooms -> join */
+  f1:{hot:[[8,48,56,56,'back','Back'],[82,770,295,54,'swap f2','Play']]},
+  f2:{auto:[2400,'slow f3'],hot:[[8,48,56,56,'back','Back'],[331,773,48,48,'swap f1','Cancel download']]},
+  f3:{auto:[1700,'slow f4'],hot:[[0,0,393,852,'slow f4','Turn','nofb']]},
+  f4:{land:1,auto:[2000,'slow f5'],hot:[[687,16,104,44,'f leave','Leave']]},
+  f5:{land:1,hot:[[687,16,104,44,'f leave','Leave']]},
+  r1:{hot:[[8,48,56,56,'back','Back'],[82,770,295,54,'swap r2','Join room']]},
+  r2:{auto:[2400,'slow r3'],hot:[[8,48,56,56,'back','Back'],[331,773,48,48,'swap r1','Cancel']]},
+  r3:{land:1,hot:[[687,16,104,44,'swap r1','Leave']]},
+  /* Library */
+  libInstalled:{tab:'library',hot:[...LIB,...CHIPS,PL(200,'f playLib'),PL(352,'push r1'),...TABS]},
+  libSaved:{tab:'library',hot:[...LIB,...CHIPS,PL(170,'up a10'),...TABS]},
+  libHistory:{tab:'library',hot:[...LIB,...CHIPS,PL(200,'up a10'),PL(394,'f playLib'),PL(470,'push r1'),...TABS]},
+  libUpdates:{tab:'library',hot:[...LIB,...CHIPS,[305,130,76,38,'swap libUpdatesE','Update all'],...TABS]},
+  libUpdatesE:{tab0:1,hot:[...LIB,...CHIPS,...TABS]},
+  libGamesE:{tab0:1,hot:[...LIB,...CHIPS,[105,517,185,62,'tab top','Explore games'],...TABS]},
+  libMedia:{tab:'library',tall:1289+124,img:[['x_media',16,86,361,1203]],lay:[['x_tscrim',0,0,393,90],['l_libBar',0,46,393,32],['x_bscrim',0,716,393,136],['l_tabLib',0,745,393,107]],blur:1,hot:[...LIB,...TABS]},
+  libMediaE:{tab0:1,hot:[...LIB,[105,517,185,62,'tab foryou','Explore'],...TABS]},
+  libSearch:{hot:[[320,42,64,42,'back','Cancel'],PL(233,'push r1')]},
+  /* Create: AI */
+  aiStart:{hot:[...CREATE,[333,48,48,44,'menu aiMenu','More'],[105,502,183,42,'push aiBrain','Write one for me'],[70,708,48,44,'push asTakes','Image'],[122,708,126,44,'push asTakes','3D Snap'],[16,764,361,62,'swap aiAt','Type']]},
+  aiReturn:{hot:[...CREATE,[333,48,48,44,'menu aiMenu','More'],[105,459,183,42,'push aiBrain','Write one for me'],[244,539,106,47,'push c3','Continue'],[70,708,48,44,'push asTakes','Image'],[122,708,126,44,'push asTakes','3D Snap'],[16,764,361,62,'swap aiAt','Type']]},
+  aiMenu:{hot:[OUT,[166,106,211,44,'rsheet cf8','Talk to'],[166,150,211,44,'rsheet b7','Make a team']]},
+  aiAt:{hot:[...CREATE,[333,48,48,44,'menu aiMenu','More'],[322,766,52,52,'f build','Send'],[16,700,300,120,'swap aiAt2','Type more','nofb']]},
+  aiAt2:{hot:[...CREATE,[333,48,48,44,'menu aiMenu','More'],[322,766,52,52,'f build','Send']]},
+  aiBrain:{hot:[...AIH,[48,446,94,38,'swap aiBuilding','Pick'],[143,446,102,38,'swap aiBuilding','Pick'],[247,446,102,38,'swap aiBuilding','Pick']]},
+  aiBuilding:{auto:[2600,'slow aiReady'],hot:[...AIH]},
+  aiReady:{hot:[...AIH,[60,628,150,52,'up p1','Play'],[218,628,150,52,'push aiPublish','Publish']]},
+  asTakes:{hot:[...AIH,[60,249,150,148,'swap asPicked','Take 1'],[212,249,150,148,'swap asPicked','Take 2'],[60,400,150,148,'swap asPicked','Take 3'],[212,400,150,148,'swap asPicked','Take 4']]},
+  asPicked:{hot:[...AIH,[60,563,308,52,'swap asMaking','Make it 3D']]},
+  asMaking:{auto:[2400,'slow asReady'],hot:[...AIH]},
+  asReady:{hot:[...AIH,[293,584,80,48,'up asViewer','View']]},
+  asViewer:{hot:[X,[16,762,361,56,'back','Done']]},
+  goPC:{hot:[...CREATE]},
+  /* edit game: play, pause, comment, send */
+  p1:{hot:[X,[21,772,174,52,'swap p2','Pause'],[200,772,177,52,'swap p2','Comment']]},
+  p2:{hot:[X,[8,100,377,650,'swap p3','Pick the knight','nofb'],[16,768,170,56,'swap p1','Play']]},
+  p3:{hot:[X,[18,772,52,52,'swap p3b','Keyboard'],[323,772,54,52,'swap p4','Add'],[8,100,377,600,'swap p2','Cancel','nofb']]},
+  p3b:{hot:[X,[17,454,52,52,'swap p3','Voice'],[323,454,54,52,'swap p4','Add']]},
+  p4:{hot:[X,[14,770,130,56,'swap p5','Play'],[150,770,126,56,'swap p2','Comment'],[280,770,100,56,'f send','Send'],[314,160,54,54,'swap p4b','Comment 1']]},
+  p4b:{hot:[X,[323,454,54,52,'swap p4','Save'],[276,210,40,40,'swap p4','Delete'],[8,290,377,150,'swap p4','Back','nofb']]},
+  p5:{hot:[X,[14,770,126,56,'swap p6','Pause'],[145,770,120,56,'swap p6','Comment'],[278,770,104,56,'f send','Send']]},
+  p6:{hot:[X,[14,770,130,56,'swap p5','Play'],[150,770,126,56,'swap p2','Comment'],[278,770,104,56,'f send','Send']]},
+  p7:{auto:[2400,'slow p8'],hot:[[12,50,48,48,'f toC2','Close']]},
+  p8:{auto:[2600,'slow p9'],hot:[[12,50,48,48,'f toC2','Close']]},
+  p9:{hot:[[12,50,48,48,'f toC3','Close'],[256,112,117,48,'slow p10','Play V2']]},
+  p10:{hot:[[12,50,48,48,'f toC3','Close']]},
+  c2:{auto:[2800,'slow c3'],hot:[...AIH]},
+  c3:{tall:953,pin:92,foot:98,shot:[[300,112,72,42,'up p1','Play V1'],[50,100,240,64,'swap c4','V1'],[58,790,154,56,'up p10','Play V2'],[217,790,154,56,'push aiPublish','Publish']],hot:[...AIH]},
+  c4:{hot:[...AIH,[58,446,154,54,'up p1','Play'],[217,446,154,54,'push aiPublish','Publish']]},
+  c5menu:{hot:[OUT,[166,106,211,44,'rsheet b7','Make a team'],[166,150,211,44,'back','Pin chat'],[166,194,211,44,'back','Delete chat']]},
+  aiPublish:{hot:[BK,[20,768,353,54,'push aiPublished','Publish']]},
+  aiPublished:{hot:[[16,717,361,54,'f fin','Done'],[130,778,133,44,'f viewGame','View game']]},
+  /* Create: Post */
+  postGames:{hot:[...CREATE,...SEG,[16,232,116,180,'push shGame','Dark Room'],[138,232,116,180,'push shVideoE','Deep Feast']]},
+  postMedia:{hot:[...CREATE,...SEG,[138,204,117,155,'push edVideo','Video'],[16,204,117,155,'swap postPhotos','Photo'],[260,204,117,155,'swap postPhotos','Photo'],[16,362,361,470,'swap postPhotos','Photo','nofb']]},
+  postPhotos:{hot:[...CREATE,...SEG,[263,741,118,61,'push edPhotos','Next'],[16,204,361,470,'swap postMedia','Unpick','nofb']]},
+  edVideo:{hot:[[18,58,52,52,'back','Back'],[326,66,52,70,'sheet edSound','Sound'],[326,148,52,70,'fade edText','Text'],[326,229,52,70,'fade edTrim','Trim'],[16,764,361,54,'push publish','Next']]},
+  edSound:{sheet:292,hot:[DIS(292),[16,470,361,370,'back','Pick','nofb']]},
+  edTrim:{hot:[[12,50,52,52,'back','Cancel'],[16,764,361,54,'back','Done']]},
+  edText:{hot:[[317,52,66,48,'f text','Done']]},
+  edVideo2:{hot:[[18,58,52,52,'back','Back'],[326,66,52,70,'sheet edSound','Sound'],[326,148,52,70,'fade edText','Text'],[326,229,52,70,'fade edTrim','Trim'],[16,764,361,54,'push publish','Next']]},
+  edPhotos:{hot:[[18,58,52,52,'back','Back'],[16,764,361,54,'push publishNo','Next']]},
+  publish:{hot:[BK,[20,384,353,64,'sheet addGame','Game'],[20,768,353,54,'push posted','Post']]},
+  publishNo:{hot:[BK,[20,384,353,64,'sheet addGame','Game'],[20,768,353,54,'push posted','Post']]},
+  addGame:{sheet:212,hot:[DIS(212),[16,322,361,52,'close publishNo','No game'],[16,408,361,56,'close publish','Deep Feast']]},
+  posted:{hot:[[16,717,361,54,'f fin','Done'],[130,778,133,44,'done mePost','View post']]},
+  shGame:{hot:[[8,46,52,48,'back','Back'],...SHSEG('shVideoE','shPicE'),[16,762,361,62,'push shPublish','Next']]},
+  shVideoE:{hot:[[8,46,52,48,'back','Back'],...SHSEG('shVideoE','shPicE'),[109,456,175,55,'swap shMaking','Make a video']]},
+  shMaking:{auto:[2400,'slow shVideo'],hot:[[8,46,52,48,'back','Back'],...SHSEG('shMaking','shPicE')]},
+  shVideo:{hot:[[8,46,52,48,'back','Back'],...SHSEG('shVideo','shPicE'),[16,762,361,62,'push shPublish','Next']]},
+  shPicE:{hot:[[8,46,52,48,'back','Back'],...SHSEG('shVideoE','shPicE'),[109,456,175,55,'swap shPics','Make pictures']]},
+  shPics:{hot:[[8,46,52,48,'back','Back'],...SHSEG('shVideoE','shPics'),[16,762,361,62,'push shPublish','Next']]},
+  shPublish:{hot:[BK,[20,768,353,54,'push shPosted','Post']]},
+  shPosted:{hot:[[16,717,361,54,'f fin','Done'],[130,778,133,44,'done mePost','View post']]},
+  /* Chats */
+  chats:{tab:'chats',tall:938+100,img:[['x_chats',20,102,353,836]],lay:[['x_ltscrim',0,0,393,134],['p_chatHead',0,44,393,50],['x_chfade',0,702,393,150],['l_tabChats',0,746,393,106]],
+    shot:[[12,140,369,74,'push cf6','System messages'],[12,216,369,74,'push b8','Fishing trip'],[12,634,369,74,'push c3','Pup fishing at night'],[12,786,369,74,'push b2','Fishing buddy']],
+    hot:[[241,50,44,44,'menu chatsB','Filter'],[337,50,44,44,'menu cf1','New'],...TABS]},
+  chatsB:{hot:[OUT,[181,102,192,44,'f chAll','All'],[181,150,192,44,'f chAI','AI Assistants'],[181,194,192,50,'f chAll','Friends'],...TABS]},
+  chatsA:{tab0:1,hot:[[241,50,44,44,'menu chatsB','Filter'],[337,50,44,44,'menu cf1','New'],[103,55,120,36,'tab chats','Clear'],[12,140,369,74,'push b8','Fishing trip'],[12,330,369,74,'push c3','Wana'],[12,406,369,74,'push b2','Reel'],...TABS]},
+  b1:{sheet:244,hot:[DIS(244),[20,762,353,56,'rpush b2','Create']]},
+  b2:{hot:[BK,[333,48,48,44,'menu b3','More'],...PILL]},
+  b3:{hot:[OUT,[166,106,211,44,'rpush b4','Edit assistant'],[166,150,211,44,'rsheet b7','Make a team'],[166,194,211,44,'back','Pin'],[166,238,211,44,'back','Delete']]},
+  b4:{hot:[BK,[154,322,85,47,'push b5','Edit'],[16,512,361,58,'push b12','Team']]},
+  b5:{hot:[[8,46,56,48,'back','Cancel'],[297,46,84,46,'back','Done'],[16,366,361,60,'push b6','Avatar']]},
+  b6:{hot:[BK,[297,46,84,46,'back','Done']]},
+  b7:{sheet:200,hot:[DIS(200),[12,226,48,48,'back','Close'],[20,754,353,58,'rpush b8','Make team']]},
+  b8:{hot:[...TEAMH,[12,352,62,44,'swap b9','Cute'],[76,352,106,44,'swap b9','A little scary'],[16,764,361,62,'swap b9','Type']]},
+  b9:{auto:[2600,'slow b10'],hot:[...TEAMH]},
+  b10:{hot:[...TEAMH,[16,764,361,62,'swap b11','Type']]},
+  b11:{hot:[...TEAMH]},
+  b12:{hot:[BK,[16,480,361,54,'push b4','Reel']]},
+  m1:{hot:[OUT,[166,106,211,44,'rpush b12','Edit team'],[166,150,211,44,'back','Pin'],[166,194,211,44,'back','Delete']]},
+  m2:{hot:[OUT,[166,106,211,44,'back','Pin'],[166,150,211,44,'back','Delete']]},
+  cf1:{hot:[OUT,[161,108,211,46,'rpush cf7','New chat'],[161,154,211,46,'rsheet cf4','New group'],[161,200,211,46,'rsheet cf2','Invite friends'],...TABS]},
+  cf2:{sheet:241,hot:[DIS(241),[20,696,353,55,'back','Share invite link'],[20,761,353,55,'back','Copy link']]},
+  cf3:{sheet:200,hot:[DIS(200),[8,228,44,44,'back','Close'],[97,604,199,54,'rsheet cf2','Invite friends']]},
+  cf4:{sheet:148,hot:[DIS(148),[8,176,44,44,'back','Close'],[16,436,361,50,'rsheet cf2','Invite friends'],[20,754,353,58,'rpush cf5','Create group']]},
+  cf5:{hot:[BK,[333,48,48,44,'menu m2','More']]},
+  cf6:{hot:[BK,[80,526,120,44,'f viewGame','View game']]},
+  cf7:{hot:[...AIH,[105,502,183,42,'push aiBrain','Write one for me'],[122,708,126,44,'push asTakes','3D Snap'],[70,708,48,44,'push asTakes','Image']]},
+  cf8:{sheet:423,hot:[DIS(423),[16,506,361,48,'f wana','Wana'],[16,556,361,48,'close b2','Reel'],[16,758,361,50,'rsheet b1','New assistant']]},
+  /* Me */
+  mePost:{tab:'me',hot:[...ME,...TABS]}, meGames:{tab:'me',hot:[...ME,[148,594,40,40,'push shVideoE','Share Deep Feast'],...TABS]},
+  meGamesN:{tab:'me',hot:[...ME,[113,670,167,48,'f link','Link account'],...TABS]},
+  meSaved:{tab:'me',hot:[...ME,[20,522,172,168,'push f1','Slingshot Menace'],[201,522,172,168,'push r1','WANA: Fire'],...TABS]}, mePlayed:{tab:'me',hot:[...ME,...TABS]},
+  otPost:{hot:OT}, otGames:{hot:OT}, otPlayed:{hot:OT},
+  av1:{hot:[[114,348,165,49,'push av2','Make my avatar'],[130,407,132,42,'push stick','Edit stickers'],...TABS]},
+  av2:{hot:[X,[16,692,361,54,'push av3','Take a selfie'],[16,752,361,48,'push av4','Pick a photo']]},
+  av3:{hot:[X,[150,706,94,94,'swap av4','Shutter']]},
+  av4:{hot:[X,[14,743,180,58,'swap av3','Retake'],[200,743,180,58,'swap av5','Use this']]},
+  av5:{auto:[2400,'slow av6'],hot:[]},
+  av6:{hot:[[12,50,48,48,'f toProfile','Close'],[14,743,180,58,'swap av3','Retake'],[200,743,180,58,'f toProfile','Done']]},
+  /* Rewards */
+  earnT:{earn:1,tall:973,img:[['@earn',20,100,353,839]],lay:[['l_rewBar',0,46,393,44]],cover:96,shot:EARNTABS,hot:EARN},
+  earnP:{earn:1,tall:874,img:[['x_earnP',20,100,353,740]],lay:[['l_rewBar',0,46,393,44]],cover:96,shot:EARNTABS,hot:EARN},
+  earnC:{earn:1,tall:868,img:[['x_earnC',20,100,353,734]],lay:[['l_rewBar',0,46,393,44]],cover:96,shot:[...EARNTABS,[298,568,76,40,'push chall','See all']],hot:EARN},
+  earnS:{sheet:590,hot:[DIS(590),[20,780,353,58,'f afterClaim','Done']]},
+  exch:{sheet:521,over:.6,hot:[DIS(521),[20,758,353,54,'swap exched','Exchange 1,000 coins']]},
+  exched:{sheet:571,over:.6,hot:[DIS(571),[20,722,353,54,'rup goPC','Use in Studio'],[130,782,133,40,'back','Done']]},
+  chall:{hot:[BK]},
+  stick:{tall:1552,pin:92,shot:[[20,316,118,126,'up newStick','First like']],hot:REW},
+  newStick:{hot:[[20,698,353,56,'f toProfile','Add to profile'],[50,760,293,40,'back','Later']]},
+};
+Object.assign(F,{
+  send(){ show('p7','fade'); },
+  toC2(){ stack.pop(); show('c2','drop'); }, toC3(){ stack.pop(); show('c3','drop'); },
+  build(){ stack.push(['aiStart','push']); show('aiBuilding','push'); },
+  playLib(){ direct=true; A.push('f3'); },
+  leave(){ if(direct){ direct=false; back(); } else show('f1','fade'); },
+  fin(){ stack=[]; show(last.home,'drop'); },
+  viewGame(){ stack=[]; linked=true; show('meGames','drop'); },
+  wana(){ const e=stack[stack.length-1]; if(e&&/^b/.test(e[0])) A.close('cf7'); else back(); },
+  text(){ stack.pop(); show('edVideo2','fade'); },
+  chAll(){ stack=[]; show('chats','menu'); }, chAI(){ stack=[]; show('chatsA','menu'); },
+});
+
+/* ---------- render ---------- */
+const im=(f,x,y,w,h,c)=>`<img src="${M+f}.webp" alt="" ${c?`class="${c}" `:''}style="left:${x}px;top:${y}px;width:${w}px;height:${h}px">`;
+function addHot(box,a){
+  const b=document.createElement('button'); b.type='button'; b.className='hot'+(a[6]?' '+a[6]:'');
+  b.style.cssText=`left:${a[0]}px;top:${a[1]}px;width:${a[2]}px;height:${a[3]}px`;
+  if(a[6]) b.style.zIndex=7;
+  b.setAttribute('aria-label',a[5]); b.onclick=()=>run(a[4].replace(/@(\w+)$/,(_,t)=>last[t])); box.appendChild(b);
+}
+const hotsOf=k=>typeof S[k].hot==='function'?S[k].hot():S[k].hot;
+function mount(k){
+  const s=S[k], n=document.createElement('div'); n.className='scr'; n.dataset.k=k;
+  if(s.reel){
+    const r=(c,f)=>`<img class="rbar ${c}" src="${M+f}.webp" width="393" alt="">`;
+    n.innerHTML=`<div class="reel"><div class="rtrack"></div></div>`+r('ft','p_ft')+r('fb','p_fb')+r('st0','p_st')+r('sb','p_sb');
+    if(slim) n.dataset.slim='1';
+    syncReel(n);
+  } else if(s.img){
+    n.innerHTML=`<div class="scroll"><div class="tall" style="height:${s.tall}px">`+s.img.map(i=>im(i[0]==='@earn'?(claimed?'x_earnS':'x_earnT'):i[0],i[1],i[2],i[3],i[4])).join('')+(claimed&&(k==='earnP'||k==='earnC')?im('x_earnS',20,100,353,839).replace('style="','style="clip-path:inset(0 0 522px 0);'):'')+`</div></div>`
+      +(s.cover?`<div class="cover" style="height:${s.cover}px"></div>`:'')+(s.blur?'<div class="barblur"></div>':'')
+      +s.lay.map(l=>im(l[0],l[1],l[2],l[3],l[4],'lay')).join('')+im('p_status',0,0,393,44,'lay edge-t')+'<i class="hb"></i>';
+  } else if(s.tall){
+    n.innerHTML=`<div class="scroll"><div class="tall" style="height:${s.tall}px">${im(k,0,0,393,s.tall)}</div></div>`
+      +`<i class="cap" style="top:-2px"></i><i class="cap" style="top:851px"></i><div class="lay pin" style="left:0;top:0;width:393px;height:${s.pin}px;background:url(${M+k}.webp) 0 0/393px auto no-repeat"></div>`
+      +(s.foot?`<div class="lay foot" style="left:0;top:${H-s.foot}px;width:393px;height:${s.foot}px;background:url(${M+k}.webp) 0 ${s.foot-s.tall}px/393px auto no-repeat"></div>`:'');
+  } else if(s.land){
+    n.innerHTML=`<div class="land"><img src="${M+k}.webp" alt="${NAMES[k]}"></div>`;
+  } else n.innerHTML=`<img class="full" src="${M+k}.webp" alt="${NAMES[k]}">`;
+  (s.shot||[]).forEach(a=>addHot(n.querySelector('.tall'),a));
+  hotsOf(k).forEach(a=>addHot(s.land?n.querySelector('.land'):n,a));
+  return n;
+}
+const overOf=k=>{ const o=S[k].over; return typeof o==='function'?o():o; };
+function mountOver(k,o,old){ // the page you came from stays visible under the sheet
+  const n=document.createElement('div'); n.className='scr over'; n.dataset.k=k;
+  let u=null;
+  if(old&&old._under) u=old._under;
+  else { const b=old||mount(k[0]==='e'?'earnT':'foryou'); u=b.cloneNode(true); u.className='scr under'; u.querySelectorAll('.hot,.toast').forEach(x=>x.remove()); u._y=old&&old.querySelector('.scroll')?old.querySelector('.scroll').scrollTop:0; }
+  n._under=u; n.appendChild(u);
+  const d=document.createElement('div'); d.className='scrim'; d.style.opacity=o; n.appendChild(d);
+  n.insertAdjacentHTML('beforeend',`<img class="sheet" src="${M+k}.webp" alt="${NAMES[k]}" style="clip-path:inset(${S[k].sheet}px 0 0 0 round 32px 32px 0 0)">`);
+  hotsOf(k).forEach(a=>addHot(n,a));
+  return n;
+}
+function sheetParts(n,y){
+  if(n.classList.contains('over')){ const i=n.querySelector('img.sheet'); i.style.setProperty('--d',(H-y)+'px'); return {img:i,bd:n.querySelector('.scrim'),over:1}; }
+  const img=n.querySelector('img'), bd=img.cloneNode(); bd.classList.add('bd');
+  bd.style.clipPath=`inset(0 0 ${H-y-32}px 0)`; n.style.background='transparent'; n.insertBefore(bd,img);
+  img.style.clipPath=`inset(${y}px 0 0 0 round 32px 32px 0 0)`; img.style.setProperty('--d',(H-y)+'px');
+  return {img,bd};
+}
+
+/* ---------- For you reel ---------- */
+function syncReel(box){
+  const t=box&&box.querySelector('.rtrack'); if(!t) return;
+  t.style.transform=`translateY(${-reelPos*STEP}px)`;
+  const want=[]; for(let p=Math.max(0,reelPos-1);p<=reelPos+2;p++) want.push(p);
+  [...t.children].forEach(c=>{ if(!want.includes(+c.dataset.p)) c.remove(); });
+  want.forEach(p=>{ if(t.querySelector(`[data-p="${p}"]`)) return;
+    const g=REEL[p%REEL.length], d=document.createElement('div'); d.className='ritem'; d.dataset.p=p; d.style.transform=`translateY(${p*STEP}px)`;
+    d.innerHTML=`<img class="rvid" src="${M}p_${g.id}.webp" alt="${g.name||'Dark Room'}"><div class="rinfo" ${liked[g.id]?'data-like="1"':''} ${saved[g.id]?'data-save="1"':''}>`
+      +(g.name?`<img class="av" src="${M}p_avWanaka.webp" alt=""><b>${g.name}</b><em>${g.by}</em><img class="ic" src="${M}p_icons.webp" alt=""><p>${g.d}</p>`:`<img class="base" src="${M}p_info.webp" alt="">`)
+      +'<i class="st like"></i><i class="st star"></i></div>'; t.appendChild(d); });
+  if(box===el||!el) drawPill(box);
+}
+const item=()=>el&&el.querySelector(`.ritem[data-p="${reelPos}"]`);
+function drawPill(box){
+  const b=box||el; if(!b) return; b.querySelectorAll('.pill').forEach(p=>p.remove());
+  const it=b.querySelector(`.ritem[data-p="${reelPos}"]`);
+  if(pillOn&&it&&game()==='dark') it.insertAdjacentHTML('beforeend',`<div class="pill"><img src="${M}p_pill.webp" alt="Play full game"></div>`);
+}
+function stat(w,on){ const it=item(); if(!it) return; const r=it.querySelector('.rinfo'), s=r.querySelector(w==='like'?'.like':'.star');
+  if(on) r.dataset[w]='1'; else delete r.dataset[w];
+  s.classList.remove('burst'); if(on){ void s.offsetWidth; s.classList.add('burst'); setTimeout(()=>s.classList.remove('burst'),900); } }
+function toast(f,x,w,fn){
+  if(!el) return; el.querySelectorAll('.toast').forEach(t=>t.remove());
+  const b=document.createElement('button'); b.type='button'; b.className='toast'; b.style.cssText=`left:${x}px;width:${w}px;z-index:9`;
+  b.innerHTML=`<img src="${M+f}.webp" width="${w}" alt="">`; if(fn) b.onclick=fn; el.appendChild(b);
+  const pill=el.querySelector('.pill'); if(pill) pill.style.visibility='hidden';
+  setTimeout(()=>{ b.classList.add('out'); setTimeout(()=>{ b.remove(); if(pill) pill.style.visibility=''; },240); },fn?3200:2000);
+}
+function setSlim(on){ if(slim===on||!el||!S[cur].reel) { slim=on; return; } slim=on;
+  if(on) el.dataset.slim='1'; else delete el.dataset.slim;
+  rehot(); mark(); }
+function rehot(){ [...el.children].forEach(c=>{ if(c.classList.contains('hot')) c.remove(); }); hotsOf(cur).forEach(a=>addHot(el,a)); }
+function reelStep(dir){
+  if(dir>0){ reelPos++; setSlim(true); } else { if(reelPos>0) reelPos--; setSlim(false); }
+  pillOn=false; syncReel(el); rehot();
+}
+
+/* ---------- show ---------- */
+function show(k,mode){
+  if(S[k].alias){ if(k==='foryouS') slim=true; k=S[k].alias; }
+  else if(k==='foryou'&&mode!=='pop'&&mode!=='drop'&&mode!=='sheetdown'&&cur==='foryou') slim=false;
+  if(el&&k===cur&&!S[k].reel&&mode==='fade') return;
+  clearTimeout(autoT);
+  const box=$('#screens'), old=el, t=++token, s=S[k];
+  [...box.children].forEach(c=>{ if(c!==old) c.remove(); });
+  if(old){ const sc=old.querySelector('.scroll'); if(sc&&!old._under) pos[old.dataset.k]=sc.scrollTop;
+    old.className=old._under?'scr over':'scr'; if(!old._under) old.style.background=''; old.querySelectorAll('img.bd').forEach(i=>i.remove());
+    old.querySelectorAll(':scope>img.full').forEach(i=>{ i.style.clipPath=''; i.classList.remove('sheetin','sheetout'); }); }
+  const o=s.over&&overOf(k);
+  const n=o?mountOver(k,o,old):mount(k); let dur=200;
+  if(o){ const sc=n._under.querySelector('.scroll'); if(sc) requestAnimationFrame(()=>{ sc.scrollTop=n._under._y||0; }); }
+  const outgoing=mode==='pop'||mode==='drop'||mode==='sheetdown';
+  if(outgoing&&old){
+    box.insertBefore(n,old);
+    if(mode==='sheetdown'&&S[old.dataset.k].sheet){ const p=sheetParts(old,S[old.dataset.k].sheet); if(p.over) old._under.style.visibility='hidden';
+      p.bd.classList.add('a-fadeout'); p.img.classList.add('sheetout'); dur=270; }
+    else if(mode==='sheetdown'){ old.classList.add('a-fadeout'); dur=250; }
+    else { old.classList.add(mode==='pop'?'a-pop':'a-drop'); dur=mode==='pop'?270:290; }
+    old.style.pointerEvents='none';
+  } else {
+    box.appendChild(n);
+    if(!old) dur=0;
+    else if(mode==='sheet'&&s.sheet){ const p=sheetParts(n,s.sheet); p.bd.classList.add('a-fade'); p.img.classList.add('sheetin'); dur=350;
+      setTimeout(()=>{ if(t!==token) return; p.img.classList.remove('sheetin'); if(!p.over){ p.bd.remove(); p.img.style.clipPath=''; n.style.background=''; } },dur); }
+    else if(mode==='push'){ n.classList.add('a-push'); dur=330; }
+    else if(mode==='up'){ n.classList.add('a-up'); dur=370; }
+    else if(mode==='slow'){ n.classList.add('a-slow'); dur=430; }
+    else if(mode==='door'){ n.classList.add('a-door'); dur=640; }
+    else if(mode==='menu') n.classList.add('a-menu');
+    else n.classList.add('a-fade');
+  }
+  const sc=n.querySelector(':scope>.scroll');
+  if(sc){ if(s.earn&&old&&S[old.dataset.k].earn) sc.scrollTop=pos[old.dataset.k]||0;
+    else if(mode!=='push'&&mode!=='up'&&pos[k]) sc.scrollTop=pos[k];
+    else if(k==='c3') sc.scrollTop=s.tall; }
+  if(old) setTimeout(()=>{ if(old.parentNode&&el!==old) old.remove(); },dur+20);
+  el=n; cur=k;
+  if(s.tab) last[s.tab]=k;
+  if(k==='aiReady'||k==='c3') last.create='aiReturn';
+  if(s.auto) autoT=setTimeout(()=>{ if(t===token) run(s.auto[1]); },s.auto[0]);
+  const land=!!s.land; if(land!==$('#app').classList.contains('island')){ $('#app').classList.toggle('island',land); fit(); }
+  mark(); near(k);
+}
+function mark(){
+  const k=cur==='foryou'&&slim?'foryouS':cur;
+  document.querySelectorAll('#jump button').forEach(b=>{ const on=b.dataset.k===k; b.classList.toggle('on',on);
+    if(on){ const d=b.closest('details'); if(!d.open){ document.querySelectorAll('#jump details').forEach(x=>{ x.open=x===d; }); } } });
+  const g=GROUPS.find(x=>x[1][k]); $('#mname').textContent=(g?g[0]+' · ':'')+NAMES[k];
+  try{ history.replaceState(null,'','#'+k); }catch(_){}
+}
+
+/* ---------- preload: what the current screen can open first, the rest when idle ---------- */
+const got=new Set(); const load=f=>{ if(got.has(f)) return; got.add(f); const i=new Image(); i.src=M+f+'.webp'; };
+const files=k=>{ const s=S[k]; return s.alias?files(s.alias):s.reel?['p_dark','p_info','p_ft','p_fb','p_st','p_sb','p_neon','p_still','p_icons','p_avWanaka']:s.img?[...s.img.map(i=>i[0]==='@earn'?'x_earnT':i[0]),...s.lay.map(l=>l[0]),'p_status']:[k]; };
+function near(k){ const acts=[...hotsOf(k),...(S[k].shot||[])].map(a=>a[4]); if(S[k].auto) acts.push(S[k].auto[1]);
+  acts.forEach(a=>{ const t=a.split(' ')[1]; if(t&&S[t]) files(t).forEach(load); }); }
+function idle(){ const all=[...new Set([...Object.keys(S).flatMap(files),'x_earnS','p_like','p_star','p_toastSave','p_toastCopy','p_pill'])]; let i=0;
+  const step=()=>{ for(let n=0;n<4&&i<all.length;n++) load(all[i++]); if(i<all.length) setTimeout(step,260); }; step(); }
+
+/* ---------- swipe the reel ---------- */
+const app=$('#app'); let sy=null, sx=0, st=0, moved=false, wheelT=0, wheelL=0;
+const zoom=()=>app.getBoundingClientRect().height/H;
+const reelTrack=()=>cur&&S[cur].reel&&el?el.querySelector('.rtrack'):null;
+app.addEventListener('pointerdown',e=>{ if(!e.isPrimary) return; sy=e.clientY; sx=e.clientX; st=e.timeStamp; moved=false; },true);
+addEventListener('pointermove',e=>{ if(sy===null||!e.isPrimary) return; const d=e.clientY-sy;
+  if(Math.abs(d)>10) moved=true;
+  const t=reelTrack(); if(!t||!moved) return;
+  const y=d/zoom(), pull=reelPos===0&&y>0?y*.28:y;
+  t.classList.add('hold'); t.style.transform=`translateY(${-reelPos*STEP+pull}px)`; },true);
+addEventListener('pointerup',e=>{ if(sy===null||!e.isPrimary) return; const y=(e.clientY-sy)/zoom(), dt=e.timeStamp-st; sy=null;
+  if(cur&&S[cur].swipe&&y<-36){ F.o2(); setTimeout(()=>reelStep(1),30); return; }
+  const t=reelTrack(); if(!t) return; t.classList.remove('hold'); if(!moved) return;
+  if(Math.abs(y)>110||(Math.abs(y)>36&&dt<260)) reelStep(y<0?1:-1); else syncReel(el); },true);
+addEventListener('pointercancel',()=>{ sy=null; const t=reelTrack(); if(t){ t.classList.remove('hold'); syncReel(el); } },true);
+app.addEventListener('click',e=>{
+  if(moved&&cur&&(S[cur].reel||S[cur].tall||S[cur].swipe)){ e.stopPropagation(); e.preventDefault(); moved=false; return; }
+  moved=false;
+  if(!e.target.closest('button')&&el){ el.classList.remove('hint'); void el.offsetWidth; el.classList.add('hint'); } // missed: flash what is tappable
+},true);
+app.addEventListener('wheel',e=>{
+  cancelAnimationFrame(flick); if(!cur||!el) return;
+  if(S[cur].tall){ const sc=el.querySelector(':scope>.scroll'); if(sc&&!sc.contains(e.target)) sc.scrollTop+=e.deltaY; return; }
+  const now=Date.now(), fresh=now-wheelL>160; wheelL=now;
+  if((!fresh&&now<wheelT)||Math.abs(e.deltaY)<=12) return;
+  if(S[cur].swipe&&e.deltaY>0){ wheelT=now+900; F.o2(); setTimeout(()=>reelStep(1),30); return; }
+  if(!S[cur].reel) return;
+  reelStep(e.deltaY>0?1:-1); wheelT=now+900; },{passive:true});
+
+/* ---------- scrolling pages: mouse drag with a little momentum (touch scrolls natively) ---------- */
+let drag=null, flick=0;
+app.addEventListener('dragstart',e=>e.preventDefault());
+app.addEventListener('pointerdown',e=>{
+  cancelAnimationFrame(flick);
+  if(e.pointerType!=='mouse'||e.button||!el) return;
+  const sc=el.querySelector(':scope>.scroll'); if(!sc) return;
+  drag={sc,y:e.clientY,top:sc.scrollTop,k:app.getBoundingClientRect().height/H,ly:e.clientY,lt:e.timeStamp,v:0};
+},true);
+addEventListener('pointermove',e=>{ if(!drag) return;
+  const dy=(e.clientY-drag.y)/drag.k;
+  if(Math.abs(dy)>3) drag.sc.classList.add('drag');
+  drag.sc.scrollTop=drag.top-dy;
+  const dt=e.timeStamp-drag.lt;
+  if(dt>0){ drag.v=.7*(drag.ly-e.clientY)/drag.k/dt+.3*drag.v; drag.ly=e.clientY; drag.lt=e.timeStamp; }
+});
+const endDrag=e=>{ if(!drag) return;
+  const sc=drag.sc; let v=e.timeStamp-drag.lt>80?0:drag.v, p=sc.scrollTop, t=performance.now();
+  drag=null; sc.classList.remove('drag');
+  const step=n=>{ const dt=Math.min(32,n-t), max=sc.scrollHeight-sc.clientHeight; t=n; p+=v*dt;
+    if(p<=0||p>=max){ sc.scrollTop=Math.max(0,Math.min(p,max)); return; }
+    sc.scrollTop=p; v*=Math.pow(.995,dt);
+    if(Math.abs(v)>.02&&sc.isConnected) flick=requestAnimationFrame(step); };
+  if(Math.abs(v)>.05) flick=requestAnimationFrame(step);
+};
+addEventListener('pointerup',endDrag); addEventListener('pointercancel',endDrag);
+
+/* ---------- guide ---------- */
+const FLOWS=[
+ ['新用户','w1','打开 → 欢迎页 → 上滑刷游戏 → 点游戏才要求登录。',()=>{ signed=false; reelPos=0; slim=false; pillOn=false; try{ delete localStorage.wk1127; }catch(_){} }],
+ ['老用户打开','w1','Logo 之后门打开，直接进 For you。',()=>{ signed=true; reelPos=0; slim=false; pillOn=false; try{ localStorage.wk1127='1'; }catch(_){} }],
+ ['For you','foryou','上滑换游戏、导航收起。点画面出现 Play full game；点赞、评论、收藏、分享都能点。',()=>{ signed=true; reelPos=0; slim=false; pillOn=false; }],
+ ['横屏游戏','f1','Play → 下载 → 转手机 → 横屏游戏。右上角胶囊退出。'],
+ ['加入房间','r1','Join room → 等人齐 → 横屏。'],
+ ['AI 做游戏','aiStart','点输入框 → 发送 → 制作 → 试玩 / 发布。Write one for me、3D Snap 也能点。',()=>{ last.create='aiStart'; }],
+ ['改游戏','p1','Pause → 点角色 → 语音或打字评论 → Send → V2。'],
+ ['发视频','postMedia','中间那格是视频，其他是照片 → 编辑 → Publish。'],
+ ['分享游戏','postGames','选一个游戏 → Game / Video / Pictures → Publish。'],
+ ['AI 助手','chats','最后一行 Fishing buddy 进助手聊天；第二行 Fishing trip 是团队。'],
+ ['Me 和形象','mePost','Edit avatar 走自拍生成，Edit stickers 看贴纸。'],
+ ['Rewards','earnT','签到、三个 Tab、Exchange、Stickers。',()=>{ claimed=false; }],
+];
+const go=(k,pre)=>{ stack=[]; if(pre) pre(); if(k==='meGames') linked=true; if(k==='meGamesN') linked=false; if(k==='foryou'){ slim=false; } if(cur===k) cur=null; show(k,'fade'); };
+FLOWS.forEach(f=>{ const b=document.createElement('button'); b.type='button'; b.textContent=f[0];
+  b.onclick=()=>{ document.querySelectorAll('#flows button').forEach(x=>x.classList.toggle('on',x===b)); $('#say').textContent=f[2]; go(f[1],f[3]); }; $('#flows').appendChild(b); });
+const jump=$('#jump');
+GROUPS.forEach(([g,keys])=>{ const ks=Object.keys(keys), d=document.createElement('details');
+  d.innerHTML=`<summary>${g}<i>${ks.length}</i></summary><div class="list"></div>`;
+  ks.forEach(k=>{ const b=document.createElement('button'); b.type='button'; b.dataset.k=k; b.textContent=keys[k]; b.onclick=()=>go(k); d.lastChild.appendChild(b); });
+  jump.appendChild(d); });
+
+/* ---------- fit the phone to the window ---------- */
+const standalone=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches;
+const touchy='ontouchstart' in window;
+function fit(){
+  const R=document.documentElement, w=$('#devwrap'), d=$('#device'), side=innerWidth>innerHeight, land=app.classList.contains('island');
+  const phone=touchy?Math.min(innerWidth,innerHeight)<=560:innerWidth<=560;
+  R.classList.toggle('phone',phone); R.classList.toggle('pc',!phone);
+  app.style.clipPath='';
+  if(phone){
+    const sg=$('.stage'), SW=sg.clientWidth, SH=sg.clientHeight;
+    w.style.width=SW+'px'; w.style.height=SH+'px';
+    if(land&&side){ const s=Math.min(SW/H,SH/W); d.style.transform=`translate(${((SW-H*s)/2).toFixed(1)}px,${((SH+W*s)/2).toFixed(1)}px) rotate(-90deg) scale(${s.toFixed(4)})`; return; }
+    if(land||side){ const s=Math.min(SW/W,SH/H); d.style.transform=`translate(${((SW-W*s)/2).toFixed(1)}px,${((SH-H*s)/2).toFixed(1)}px) rotate(0deg) scale(${s.toFixed(4)})`; return; }
+    // the status bar and home bar are drawn in the frames: the phone shows its own
+    const top=document.fullscreenElement?0:46, bot=13;
+    const s=Math.min(SW/W,SH/(H-top-bot));
+    // sit on the bottom edge; any spare height stays plain above the page
+    app.style.clipPath=top?`inset(${top}px 0 0 0)`:'';
+    d.style.transform=`translate(${((SW-W*s)/2).toFixed(1)}px,${(SH-(H-bot)*s).toFixed(1)}px) rotate(0deg) scale(${s.toFixed(4)})`;
+    return;
+  }
+  const miniH=getComputedStyle($('#mini')).display==='none'?0:$('#mini').offsetHeight+10;
+  const gw=getComputedStyle($('.guide')).display==='none'?0:$('.guide').offsetWidth+56;
+  const bez=20, availH=innerHeight-48-miniH, availW=innerWidth-32-gw;
+  const dw=land?H+bez:W+bez, dh=land?W+bez:H+bez, s=Math.min(1,availH/dh,availW/dw);
+  d.style.transform=land?`translate(0px,${dh*s}px) rotate(-90deg) scale(${s})`:`translate(0px,0px) rotate(0deg) scale(${s})`;
+  w.style.width=dw*s+'px'; w.style.height=dh*s+'px';
+}
+let rz=0; const refit=()=>{ document.documentElement.classList.add('still'); fit(); clearTimeout(rz); rz=setTimeout(()=>document.documentElement.classList.remove('still'),120); };
+addEventListener('resize',refit);
+if(window.visualViewport) visualViewport.addEventListener('resize',refit);
+addEventListener('orientationchange',()=>setTimeout(refit,300));
+document.addEventListener('fullscreenchange',refit);
+if(document.fonts) document.fonts.ready.then(refit);
+addEventListener('load',()=>{ refit(); setTimeout(idle,600); });
+if(/[?&]dbg/.test(location.search)) document.documentElement.classList.add('dbg');
+window.WK={S,show:k=>go(k),run,get cur(){return cur},get stack(){return stack}};
+
+refit();
+function boot(){ const k=location.hash.slice(1); if(k==='meGames') linked=true; if(k&&k[0]!=='w'&&k[0]!=='o') signed=true; show(S[k]?k:'w1','fade'); }
+let top0=true; try{ top0=window.top===window; }catch(_){ top0=false; }
+if(touchy&&innerWidth<=560&&!standalone&&top0){
+  try{ history.scrollRestoration='manual'; }catch(_){}
+  document.documentElement.classList.add('bars'); $('#gate').classList.add('show'); scrollTo(0,0);
+  let started=false; const armed=Date.now()+400;
+  const begin=()=>{ if(started) return; started=true; $('#gate').classList.remove('show'); refit(); boot(); };
+  addEventListener('scroll',()=>{ if(Date.now()<armed){ scrollTo(0,0); return; } if(scrollY>40) begin(); },{passive:true});
+  addEventListener('pageshow',e=>{ if(e.persisted&&!started) scrollTo(0,0); });
+  $('#gate').addEventListener('click',()=>{ scrollBy({top:120,behavior:'smooth'}); setTimeout(begin,400); });
+} else boot();
+if(!standalone&&top0&&!/iPhone|iPad|iPod/.test(navigator.userAgent)&&innerWidth<=560){
+  const fs=()=>{ document.removeEventListener('click',fs,true); const r=document.documentElement; if(r.requestFullscreen) r.requestFullscreen().catch(()=>{}); };
+  document.addEventListener('click',fs,true);
+}
+})();
+</script>
