@@ -19,7 +19,7 @@ const item=(r,i)=>`<section class="fi" style="transform:translateY(${i*STEP}px)"
   <p>${esc(r.d)}</p></div></section>`;
 root.innerHTML=`<div class="feed"><div class="ftrack">${REEL.map(item).join('')}</div></div>
  <div class="htop"><button type="button" class="hs" aria-label="Search">${WK.ic('search',22)}</button><button type="button" class="ht">Top</button><button type="button" class="ht on">For you</button><button type="button" class="ht">Rooms</button><i class="hu"></i><i class="hd"></i><button type="button" class="hg" aria-label="Rewards">${WK.ic('gift',22)}</button></div>
- <div class="hbot"></div><div class="tbar"><i class="tshell"></i>${[['homeS','Home'],['libL','Library'],['chatL','Inbox'],['meL','Me']].map((x,k)=>`<button type="button" class="ti ${k?'':'on'}" aria-label="${x[1]}">${WK.ic(x[0],26)}</button>`).join('')}<button type="button" id="plus" aria-label="Create"><img src="${I}tabcat.webp" alt=""><span>${WK.ic('plus',19)}</span></button></div>`;
+ <div class="hbot"></div><div class="tbar"><i class="tshell"></i>${[['homeS','Home'],['libL','Library'],['chatL','Inbox'],['meL','Me']].map((x,k)=>`<button type="button" class="ti ${k?'':'on'}" aria-label="${x[1]}">${WK.ic(x[0],26)}</button>`).join('')}<button type="button" id="plus" aria-label="Create"><img src="${I}tabcat2.webp" alt=""><span>${WK.ic('plus',19)}</span></button></div>`;
 const feed=$('.feed',root), track=$('.ftrack',root), items=$$('.fi',root), vids=items.map(x=>$('video',x));
 
 /* ---- the bars: c = 0 normal, 1 compact ---- */

@@ -50,6 +50,6 @@ page 1122 > 1122.html
 # 1127.html — latest version; #foryou #aiStart #p1 #chats … open a screen. Status bar is in the frames, so the phone keeps its own (not translucent)
 page 1127 | sed 's/content="black-translucent"/content="black"/' > 1127.html
 # create.html — interactive Create (real gestures, keyboard, video), from app-create.html + r1127/
-V=3
+V=4
 page create | sed -E -e 's/content="black-translucent"/content="black"/' -e "s#(r1127/[a-z0-9/-]+\.(js|css))\"#\1?v=$V\"#g" > create.html
 echo "built index.html + chat.html + onboarding.html + chat-onboarding.html + 1105.html + 1110.html + me.html + play.html + me1119.html + 1122.html + 1127.html"
