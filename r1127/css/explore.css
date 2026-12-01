@@ -20,20 +20,20 @@
 .xend.on{opacity:1}.xend .xs{position:absolute;left:0;right:0;top:34%}.xend u{display:block;text-decoration:none;font-size:14px;line-height:21px;color:rgba(255,255,255,.75)}.xend b{display:block;font-size:54px;line-height:62px;font-weight:600;font-variant-numeric:tabular-nums}.xend b.t{font-size:30px;line-height:40px}
 .xag{position:absolute;left:50%;bottom:20px;width:140px;height:40px;margin-left:-70px;font-size:14px;font-weight:500;color:rgba(255,255,255,.8)}.xend.on .xag{pointer-events:auto}
 /* version 2: what this swipe will do */
-.xmk{position:absolute;left:146px;top:261px;width:100px;z-index:4;pointer-events:none;opacity:0;text-align:center}.xmk i{display:grid;place-items:center;width:100px;height:100px;border-radius:50%;background:rgba(20,14,16,.62);color:#fff;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:background-color .16s,color .16s}.xmk.hot i{background:var(--brand);color:var(--ink)}.xmk.hot.l i{background:#fff}
+.xmk{position:absolute;left:146px;top:293px;width:100px;z-index:4;pointer-events:none;opacity:0;text-align:center}.xmk i{display:grid;place-items:center;width:100px;height:100px;border-radius:50%;background:rgba(20,14,16,.62);color:#fff;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:background-color .16s,color .16s}.xmk.hot i{background:var(--brand);color:var(--ink)}.xmk.hot.l i{background:#fff}
 .xmk span{position:absolute;left:50%;top:110px;transform:translateX(-50%);font-size:15px;line-height:22px;font-weight:600;white-space:nowrap;text-shadow:0 1px 10px rgba(0,0,0,.6)}
 .xgh{position:absolute;z-index:7;overflow:hidden;background:#000;pointer-events:none;will-change:transform,opacity;box-shadow:0 18px 50px rgba(0,0,0,.45)}.xgh canvas{position:absolute;inset:0;width:100%;height:100%}
 /* version 2: the picture above is only for playing, everything below it is the app's */
-.xpad,.xsl{display:none}.xm2 .xpad,.xm2 .xsl{display:block}.xm2 .fcard{height:462px}.xm2 .hbot{top:764px;background:var(--ink)}.xm2 .fi.playing .finfo::before{display:none}
-.xpad{position:absolute;left:8px;top:550px;width:377px;height:212px;border-radius:40px;background:rgba(255,255,255,.055)}
-.xm2 .finfo{top:563px;left:8px;width:377px}.xm2 .finfo p,.xm2 .f-save{display:none!important}.xm2 .fi.top .finfo{opacity:1}
-.xsl{position:absolute;left:22px;top:618px;width:349px;height:130px;border-radius:65px;background:rgba(255,255,255,.075);z-index:4;touch-action:none;--l:1;--r:1}
-.xsl button{position:absolute;top:0;height:130px;width:118px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0;color:#fff;transition:color .2s}.xsl .l{left:0;padding-right:10px;opacity:var(--l)}.xsl .r{right:0;padding-left:10px;opacity:var(--r)}.xsl button span{font-size:15px;line-height:20px;font-weight:600}.xsl button svg{opacity:.9}.xsl.sv .r svg{color:#ECE290}
-.xsl .kn{position:absolute;left:120.5px;top:11px;width:108px;height:108px;border-radius:50%;background:#fff;color:var(--ink);box-shadow:0 8px 24px rgba(0,0,0,.35);pointer-events:none;will-change:transform;--q:0}.xsl .kn::before{content:"";position:absolute;inset:0;border-radius:50%;background:var(--brand);opacity:0}.xsl .kn.rr::before{opacity:var(--q)}
+.xpad,.xsl{display:none}.xm2 .xpad,.xm2 .xsl{display:block}.xm2 .fcard{height:529px}.xm2 .hbot{top:764px;background:var(--ink)}.xm2 .fi.playing .finfo::before{display:none}
+.xpad{position:absolute;left:8px;top:617px;width:377px;height:145px;border-radius:40px;background:rgba(255,255,255,.055)}
+.xm2 .finfo{top:630px;left:8px;width:377px}.xm2 .finfo p,.xm2 .f-save{display:none!important}.xm2 .fi.top .finfo{opacity:1}
+.xsl{position:absolute;left:22px;top:681px;width:349px;height:67px;border-radius:33.5px;background:rgba(255,255,255,.075);z-index:4;touch-action:none;--l:1;--r:1}
+.xsl button{position:absolute;top:0;height:67px;width:126px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0;color:#fff;transition:color .2s}.xsl .l{left:0;opacity:var(--l)}.xsl .r{right:0;opacity:var(--r)}.xsl button span{font-size:15px;line-height:20px;font-weight:600}.xsl button svg{opacity:.9}.xsl.sv .r svg{color:#ECE290}
+.xsl .kn{position:absolute;left:151.5px;top:10.5px;width:46px;height:46px;border-radius:23px;background:#fff;color:var(--ink);box-shadow:0 8px 24px rgba(0,0,0,.35);pointer-events:none;will-change:transform;--q:0}.xsl .kn::before{content:"";position:absolute;inset:0;border-radius:23px;background:var(--brand);opacity:0}.xsl .kn.rr::before{opacity:var(--q)}
 .xsl .kn em{position:absolute;inset:0;display:grid;place-items:center;transition:opacity .14s,transform .2s cubic-bezier(.25,1.5,.4,1)}.xsl .kn .a,.xsl .kn .b{opacity:0;transform:scale(.6)}.xsl .kn:is(.ll,.rr) .n{opacity:0}.xsl .kn.ll .a,.xsl .kn.rr .b{opacity:1;transform:scale(.86)}.xsl .kn.hot em{transform:scale(1.08)!important}
-.xsl.held .kn{box-shadow:0 12px 34px rgba(0,0,0,.5)}.xsl .fl{position:absolute;top:11px;height:108px;border-radius:54px;opacity:0;background:rgba(255,255,255,.2)}.xsl .fl.rr{background:linear-gradient(90deg,rgba(254,222,102,.22),rgba(236,226,144,.5))}
-.xm2 .xhint i{top:318px}.xm2 .xag{bottom:26px}.xm2 .xend .xs{top:28%}
-.xm2.bleed .fi.xvd .fcard{height:calc(462px + 80px*var(--f,0))}
+.xsl.held .kn{box-shadow:0 12px 34px rgba(0,0,0,.5)}.xsl .fl{position:absolute;top:10.5px;height:46px;border-radius:23px;opacity:0;background:rgba(255,255,255,.2)}.xsl .fl.rr{background:linear-gradient(90deg,rgba(254,222,102,.22),rgba(236,226,144,.5))}
+.xm2 .xhint i{top:384px}.xm2 .xag{bottom:26px}.xm2 .xend .xs{top:28%}
+.xm2.bleed .fi.xvd .fcard{height:calc(529px + 80px*var(--f,0))}
 /* versions 3A and 3B: name on the left, the actions under it */
 :is(.xm3,.xm4) .finfo p,:is(.xm3,.xm4) .f-save{display:none!important}:is(.xm3,.xm4) .fst{right:auto;left:16px;top:37px;gap:16px}:is(.xm3,.xm4) .finfo b{max-width:158px}
 /* the label: Save, then %, then Play */
@@ -103,7 +103,7 @@
 :is(.htop,.xsw){transition:opacity .3s}.xobOn :is(.htop,.xsw,.xhint,.xtag){opacity:0!important;pointer-events:none!important}
 .xob .fg{position:absolute;left:0;top:0;width:0;height:0;opacity:0;will-change:transform}.xobf{position:absolute;left:-27px;top:-21px;width:54px;height:97px;max-width:none;filter:drop-shadow(0 10px 14px rgba(8,5,6,.38))}
 .xob .fg s{position:absolute;left:-39px;top:-38px;width:78px;height:78px;border-radius:50%;background:rgba(255,255,255,.24);transform:scale(.3);opacity:0;transition:transform .34s cubic-bezier(.2,1.2,.4,1),opacity .2s}.xob .fg.dn s{transform:none;opacity:1}
-.xob .sc{position:absolute;left:0;right:0;top:546px;bottom:0;background:var(--ink);opacity:0}.xob .tr{display:none}
+.xob .sc{position:absolute;left:0;right:0;top:613px;bottom:0;background:var(--ink);opacity:0}.xob .tr{display:none}
 .xcp{position:absolute;left:20px;top:92px;width:353px;height:60px;border-radius:30px;background:rgba(20,14,16,.72);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);display:flex;align-items:center;justify-content:space-between;padding:0 8px 0 24px;box-sizing:border-box;transform:translateY(-10px);transition:transform .35s cubic-bezier(.25,1.3,.4,1)}.xobOn .xcp{transform:none}.xcp b{font-size:17px;line-height:24px;font-weight:600;white-space:nowrap;transition:opacity .15s}
 .xob .ok{width:88px;height:44px;border-radius:22px;background:rgba(255,255,255,.16);color:#fff;font-size:15px;font-weight:600;display:grid;place-items:center;padding:0;flex:none}.xobOn .xob .ok{pointer-events:auto}.xob .ok:active{background:rgba(255,255,255,.26)}
 .xobOn .xbx .pw{opacity:0}

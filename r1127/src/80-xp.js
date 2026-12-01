@@ -5,7 +5,7 @@ const REEL=F.REEL, items=F.items, feed=$('.feed',root), hp=$('.hp1',root), tis=$
 const T={dl:10000,offer:9000,demo:26000,least:8000,hint:520};      /* ms: download · when the offer may show · demo length · earliest a loss ends it · when the hand shows */
 const POSE={sling:1500,neon:520};      /* a still start plays this long behind the picture, then stops on that frame */
 const buzz=n=>{ try{ navigator.vibrate&&navigator.vibrate(n); }catch(_){} };
-const H2=462, hgt=()=>mode===2?H2:mode===5?721:609+14*F.c, moves=r=>r.start==='move'&&mode<3;      /* 3A, 3B: at rest every game stands still, a tap plays it */
+const H2=529, hgt=()=>mode===2?H2:mode===5?721:609+14*F.c, moves=r=>r.start==='move'&&mode<3;      /* 3A, 3B: at rest every game stands still, a tap plays it */
 const at=()=>F.i, card=k=>$('.fcard',items[k]);
 let mode=1, cur=null, pre=null, busy=false, kept={}, full=null;
 
@@ -158,10 +158,10 @@ const next=(k,j=items[k+1]?k+1:0)=>{ settle(); const n=items[j], c=card(j), f=$(
 /* ---------- 2: above = play, below = slide. Left = next, right = save ---------- */
 const mk=h('<div class="xmk"><i></i><span></span></div>'); hp.appendChild(mk); let mkD=0;
 const P=h('<div class="xpad"></div>'); hp.insertBefore(P,feed);
-const S=h(`<div class="xsl"><i class="fl"></i><button type="button" class="l" aria-label="Next">${NEXT(24)}<span>Next</span></button><button type="button" class="r" aria-label="Save">${WK.ic('starS',24)}<span>Save</span></button><div class="kn"><em class="n"><svg width="52" height="24" viewBox="0 0 52 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M13 4 5 12l8 8M39 4l8 8-8 8"/></svg></em><em class="a">${NEXT(40)}</em><em class="b">${WK.ic('starS',42)}</em></div></div>`); hp.appendChild(S);
+const S=h(`<div class="xsl"><i class="fl"></i><button type="button" class="l" aria-label="Next">${NEXT(20)}<span>Next</span></button><button type="button" class="r" aria-label="Save">${WK.ic('starS',20)}<span>Save</span></button><div class="kn"><em class="n"><svg width="30" height="14" viewBox="0 0 52 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 4 5 12l8 8M39 4l8 8-8 8"/></svg></em><em class="a">${NEXT(22)}</em><em class="b">${WK.ic('starS',24)}</em></div></div>`); hp.appendChild(S);
 const kn=$('.kn',S), fl=$('.fl',S); let kx=0, kA=null; const HOT=74;
-const knob=dx=>{ const m=Math.abs(dx), d=dx<0?-1:1; kx=d*(m<96?m:Math.min(110,96+(m-96)*.3)); const q=clamp(m/HOT,0,1); kn.style.transform=`translate3d(${kx}px,0,0)`; kn.style.setProperty('--q',q); kn.classList.toggle('ll',dx<-6); kn.classList.toggle('rr',dx>6); kn.classList.toggle('hot',m>HOT);
-  fl.style.opacity=q; fl.style.left=(dx>0?120:120+kx)+'px'; fl.style.width=108+Math.abs(kx)+'px'; fl.classList.toggle('rr',dx>0); S.style.setProperty('--l',dx<0?1:1-.75*q); S.style.setProperty('--r',dx>0?1:1-.75*q); };
+const knob=dx=>{ const m=Math.abs(dx), d=dx<0?-1:1; kx=d*(m<124?m:Math.min(138,124+(m-124)*.3)); const q=clamp(m/HOT,0,1); kn.style.transform=`translate3d(${kx}px,0,0)`; kn.style.setProperty('--q',q); kn.classList.toggle('ll',dx<-6); kn.classList.toggle('rr',dx>6); kn.classList.toggle('hot',m>HOT);
+  fl.style.opacity=q; fl.style.left=(dx>0?151.5:151.5+kx)+'px'; fl.style.width=46+Math.abs(kx)+'px'; fl.classList.toggle('rr',dx>0); S.style.setProperty('--l',dx<0?1-clamp(m/44,0,1):1-.75*q); S.style.setProperty('--r',dx>0?1-clamp(m/44,0,1):1-.75*q); };
 const pad=()=>{ const s=kept[REEL[at()].id]; $('.r span',S).textContent=s?'Saved':'Save'; S.classList.toggle('sv',!!s); };
 const mark=(dx,k)=>{ if(kA){ kA.stop(); kA=null; } if(mode===2) knob(dx); const m=Math.abs(dx), q=clamp(m/HOT,0,1), d=dx>0?1:-1; if(m<4){ mk.style.opacity=0; mkD=0; return; } if(d!==mkD){ mkD=d; mk.classList.toggle('l',d<0); $('i',mk).innerHTML=d>0?WK.ic('starS',42):NEXT(38); $('span',mk).textContent=d>0?(kept[REEL[k].id]?'Saved':'Save'):'Next'; }
   mk.style.opacity=clamp((m-10)/50,0,1); mk.style.transform=`translateX(${dx*.28}px) scale(${.6+.4*q})`; mk.classList.toggle('hot',m>HOT); };
@@ -202,8 +202,8 @@ const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2, seg=(u,a,b)=>clamp((u-a)/(b-a
 const paw=(x,y,vis,press=0,rot=0)=>{ oF.style.opacity=vis; oF.style.transform=`translate(${x}px,${y+(1-vis)*22}px) rotate(${rot.toFixed(2)}deg) scale(${1.1-.14*press})`; oF.classList.toggle('dn',press>.5); };
 /* 2: the knob and the card move together */
 const bSlide=d=>(u,k,c)=>{ const g=ease(seg(u,520,1250)), bk=seg(u,1800,2350), dx=d*124*g*(bk?1-backE(bk):1), press=seg(u,330,500)*(1-seg(u,1760,1900)), vis=seg(u,60,340)*(1-seg(u,1800,2000)), x0=197-d*6, x=x0+d*116*g;
-  pose(c,dx); mark(dx,k); under(k,clamp(Math.abs(dx)/180,.02,1)); paw(x,676,vis,press,d*(9*Math.sin(Math.PI*seg(u,520,1250))-3*g)); };
-const bTap=(u)=>{ const vis=seg(u,60,340)*(1-seg(u,2050,2300)), press=seg(u,520,640)*(1-seg(u,760,900))+seg(u,1250,1370)*(1-seg(u,1490,1630)); oS.style.opacity=.62*vis; paw(196+26*Math.sin(u/520),330,vis,press,4*Math.sin(u/420)); };
+  pose(c,dx); mark(dx,k); under(k,clamp(Math.abs(dx)/180,.02,1)); paw(x,708,vis,press,d*(9*Math.sin(Math.PI*seg(u,520,1250))-3*g)); };
+const bTap=(u)=>{ const vis=seg(u,60,340)*(1-seg(u,2050,2300)), press=seg(u,520,640)*(1-seg(u,760,900))+seg(u,1250,1370)*(1-seg(u,1490,1630)); oS.style.opacity=.62*vis; paw(196+26*Math.sin(u/520),360,vis,press,4*Math.sin(u/420)); };
 /* 3A: into the box */
 const bBox=(u,k,c)=>{ const m=bc(), vis=seg(u,60,340)*(1-seg(u,2280,2480)), press=seg(u,380,520)*(1-seg(u,2180,2280)), l=ease(seg(u,560,960)), g=ease(seg(u,980,1750)), hot=u>1500&&u<2300, inn=seg(u,2150,2420), come=seg(u,2720,3050);
   const x=lerp(150,m.x,g), y=lerp(430,m.y-34,g)-46*Math.sin(Math.PI*g)*.8, s=lerp(1,lerp(.34,.2,g),l)*(1-.8*inn);

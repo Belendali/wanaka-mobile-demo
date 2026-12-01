@@ -53,6 +53,6 @@ page 1127 | sed 's/content="black-translucent"/content="black"/' > 1127.html
 V=7
 page create | sed -E -e 's/content="black-translucent"/content="black"/' -e "s#(r1127/[a-z0-9/-]+\.(js|css))\"#\1?v=$V\"#g" > create.html
 # explore.html — three ways to keep a game (branch play-explore), from app-explore.html + r1127/; #1 #2 #3 pick one
-VX=12017
+VX=12018
 page explore | sed -E -e 's/content="black-translucent"/content="black"/' -e "s#(r1127/[a-z0-9/-]+\.(js|css))\"#\1?v=$VX\"#g" > explore.html
 echo "built index.html + chat.html + onboarding.html + chat-onboarding.html + 1105.html + 1110.html + me.html + play.html + me1119.html + 1122.html + 1127.html"
