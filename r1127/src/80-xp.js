@@ -178,7 +178,7 @@ hp.addEventListener('wheel',e=>{ if(mode===2){ e.preventDefault(); e.stopPropaga
 addEventListener('keydown',e=>{ if(mode!==2||!F.open||nav.stack.length||WK.sheets.length||(cur&&cur.state==='play')||!/^Arrow/.test(e.key)) return; e.preventDefault(); e.stopImmediatePropagation(); if(e.key==='ArrowRight'){ obEnd(); keepSwipe(at()); } if(e.key==='ArrowLeft'){ obEnd(); dropSwipe(at()); } },true);
 
 /* ---------- onboarding: how the app works, with the cat's paw, on the real first card ---------- */
-const PAW=`<img class="xobf" src="${I}paw-cat.webp" alt="" draggable="false">`;
+const PAW=`<img class="xobf" src="${I}paw-cat2.webp" alt="" draggable="false">`;
 const O=h(`<div class="xob"><u class="gl l"></u><u class="gl r"></u><div class="tr"></div><div class="fg"><s></s>${PAW}</div><div class="two"><div class="l"><i><svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M18 11H4.500M10 5l-6 6 6 6" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"/></svg></i><b>Next</b><span>Not for me</span></div><div class="r"><i><svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M4 11h13.500M12 5l6 6-6 6" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"/></svg></i><b>Save</b><span>To my Library</span></div></div><button type="button" class="ok">Got it</button></div>`);
 root.appendChild(O); let ob=null, obWant=false, obSeen=false;
 const oF=$('.fg',O), oT=$('.tr',O), oL=$('.two .l',O), oR=$('.two .r',O), gL=$('.gl.l',O), gR=$('.gl.r',O);
