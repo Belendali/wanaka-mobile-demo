@@ -1,11 +1,11 @@
-/* Play & keep: 1 play then download · 2 play above, slide below · 3 (3A) a box on the tab bar · 4 (3B) the Library on its own, a game center. Same feed, same games. */
+/* Play & keep: 1 play then download · 2 play above, slide below · 3 (3A) a box on the tab bar · 4 (3B) the Library on its own, a game center · 5 (shown as 4) a reel of smaller cards, tap one to go in. Same feed, same games. */
 (()=>{
 const WK=window.WK, {h,$,$$,clamp,lerp,esc,wait}=WK, nav=WK.nav, I=WK.I, G=WK.GM, L=WK.lib, F=WK.feed, ENG=WK.ENG, app=$('#app'), root=$('#root');
 const REEL=F.REEL, items=F.items, feed=$('.feed',root), hp=$('.hp1',root), tis=$$('.ti',root), COL=['#fede66','#ece290','#9fdcce'];
 const T={dl:10000,offer:9000,demo:26000,least:8000,hint:520};      /* ms: download · when the offer may show · demo length · earliest a loss ends it · when the hand shows */
 const POSE={sling:1500,neon:520};      /* a still start plays this long behind the picture, then stops on that frame */
 const buzz=n=>{ try{ navigator.vibrate&&navigator.vibrate(n); }catch(_){} };
-const H2=462, hgt=()=>mode===2?H2:609+14*F.c, moves=r=>r.start==='move'&&mode<3;      /* 3A, 3B: at rest every game stands still, a tap plays it */
+const H2=462, hgt=()=>mode===2?H2:mode===5?721:609+14*F.c, moves=r=>r.start==='move'&&mode<3;      /* 3A, 3B: at rest every game stands still, a tap plays it */
 const at=()=>F.i, card=k=>$('.fcard',items[k]);
 let mode=1, cur=null, pre=null, busy=false, kept={}, full=null;
 
@@ -34,7 +34,7 @@ setInterval(()=>{ const ok=F.open&&!nav.stack.length&&!full&&!document.hidden; i
 /* ---------- the button on a game card ---------- */
 const LAB={own:['play','Play full game',15],load:['','Loading…'],offer:['download','Download full game',18],end:['download','Download full game',20],dl:['','Downloading'],ready:['play','Jump in',15],hide:null};
 const set=(k,s)=>{ const b=$('.xb',items[k]); if(!b||b.dataset.s===s) return; b.dataset.s=s; const l=LAB[s]; if(!l) return; const sp=$('span',b); sp.style.opacity=0; setTimeout(()=>{ sp.innerHTML=(l[0]?WK.ic(l[0],l[2]):'')+`<q>${l[1]}</q>`; sp.style.opacity=''; paint(); },110); };
-const rest=k=>REEL[k].game&&set(k,ready(k)&&mode<3?'own':'hide');
+const rest=k=>{ if(!REEL[k].game) return; items[k].classList.toggle('xown',ready(k)); $('.xtag span',items[k]).textContent=mode===5&&ready(k)?'Full game':'Playable'; set(k,ready(k)&&mode<3?'own':'hide'); };
 /* how to play: a soft ring and a dot that moves the way the finger should. The paw is only for the app (onboarding) */
 const RING=r=>`<div class="xhint g-${r.gest} ${r.start}"><i><em></em></i></div>`, NEXT=n=>`<svg class="ic" width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5.500 6.300v11.400L14.500 12z" fill="currentColor" stroke="currentColor" stroke-width="2.200" stroke-linejoin="round"/><path d="M18.800 5.500v13" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"/></svg>`;
 items.forEach((el,k)=>{ const r=REEL[k], c=card(k), v=$('video',el);
@@ -42,7 +42,7 @@ items.forEach((el,k)=>{ const r=REEL[k], c=card(k), v=$('video',el);
   if(r.game){ el.classList.add('xgm'); v.dataset.hold=1; v.poster=I+'st-'+r.id+'.webp'; v.removeAttribute('src'); v.load(); c.appendChild(h(RING(r))); return; }
   el.classList.add('xvd'); c.appendChild(h(`<div class="xmd"><button type="button" class="xfg"><img src="${I+r.cover}.webp" alt=""><b>${esc(G[r.clip].n)}</b><span>Play the demo</span></button><div class="xpg"><i></i></div></div>`)); c.appendChild(h(`<em class="xpz">${WK.ic('play',30)}</em>`));
   /* its game is right here in the feed: slide to it */
-  $('.xfg',c).addEventListener('click',e=>{ e.stopPropagation(); if(!ENG[r.clip]) return WK.launch(r.clip,{from:c}); let j=REEL.findIndex((x,n)=>n>k&&x.game&&x.id===r.clip); if(j<0) j=REEL.findIndex(x=>x.game&&x.id===r.clip); mode===2?next(k,j):F.go(j); }); });
+  $('.xfg',c).addEventListener('click',e=>{ e.stopPropagation(); if(!ENG[r.clip]) return WK.launch(r.clip,{from:c}); let j=REEL.findIndex((x,n)=>n>k&&x.game&&x.id===r.clip); if(j<0) j=REEL.findIndex(x=>x.game&&x.id===r.clip); if(mode===5) small(); mode===2?next(k,j):mode===5?roll(j):F.go(j); }); });
 const pauseV=(k,on)=>{ const el=items[k], v=$('video',el); el.classList.toggle('psd',on); if(on){ v.dataset.hold=1; v.pause(); } else { delete v.dataset.hold; } };
 /* only the video that is mostly on screen runs, and it starts from the start */
 const VS=items.map((e,k)=>k).filter(k=>!REEL[k].game), gate=p=>VS.forEach(k=>{ const v=$('video',items[k]), far=Math.abs(k-p)>.55; if(far===!!v.dataset.far) return; if(far){ v.dataset.far=v.dataset.hold=1; v.pause(); try{ v.currentTime=0; }catch(_){} } else { delete v.dataset.far; if(!items[k].classList.contains('psd')) delete v.dataset.hold; WK.playVideos(); } });
@@ -133,7 +133,7 @@ function openFull(id,o={}){ if(full) return; if(tst) tst.remove(); const g=G[id]
   const up0=z.ok().then(i=>{ if(!i||full!==z) return; i.resize(); if(!carry||carry.state==='over'){ i.setMode('attract'); i.setMode('play'); } i.start(); if(carry){ carry.state='full'; } });
   pg.onShow=()=>{ nav.refresh(); if(z.inst) z.inst.resize(); up0.then(()=>{ ld.style.opacity=0; z.host.style.opacity=''; if(z.inst) z.inst.resize(); WK.tween(1500,t=>{ ft.style.opacity=t<.2?t/.2:t>.7?(1-t)/.3:1; ft.style.transform=`scale(${.92+.1*t})`; },t=>t); }); };
   let sh=null; pg.leaving=()=>{ try{ sh=z.inst&&z.inst.snapshot(); if(z.inst){ z.inst.setMode('pause'); z.inst.stop(); } }catch(_){} if(sh){ const im=h(`<img class="cv" src="${sh}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`); pf.appendChild(im); z.host.style.opacity=0; } };
-  pg.onGone=()=>{ full=null; if(from) from.style.visibility=''; z.host.style.opacity=''; if(z.inst){ z.inst.setMode('attract'); z.inst.stop(); } if(carry){ if(cur===carry) stop(); const c=card(carry.k); c.insertBefore(z.host,c.firstChild); rest(carry.k); } else { z.posed=false; z.host.remove(); } arrive(at()); };
+  pg.onGone=()=>{ full=null; if(from) from.style.visibility=''; z.host.style.opacity=''; if(z.inst){ z.inst.setMode('attract'); z.inst.stop(); } if(carry){ if(cur===carry) stop(); const c=card(carry.k); c.insertBefore(z.host,c.firstChild); rest(carry.k); } else { z.posed=false; z.host.remove(); } small(); arrive(at()); };
   $('.c1',el).addEventListener('click',()=>WK.shareSheet(`${g.n}${g.by?' · '+g.by:''}`)); $('.c2',el).addEventListener('click',()=>nav.pop());
   buzz(12); return nav.push(pg,{as:'pop',spring:{response:.52,damping:.82}}); }
 const launch0=WK.launch; WK.launch=(id,o)=>ENG[id]?openFull(id,o):launch0(id,o);
@@ -191,7 +191,7 @@ const mkOut=()=>{ mk.classList.remove('hot'); WK.tween(180,t=>{ mk.style.opacity
 hp.addEventListener('wheel',e=>{ if(mode===2){ e.preventDefault(); e.stopPropagation(); } },{capture:true,passive:false});
 addEventListener('keydown',e=>{ if(mode!==2||!F.open||nav.stack.length||WK.sheets.length||(cur&&cur.state==='play')||!/^Arrow/.test(e.key)) return; e.preventDefault(); e.stopImmediatePropagation(); if(ob) obEnd(); if(e.key==='ArrowRight') auto(1); if(e.key==='ArrowLeft') auto(-1); },true);
 /* comments: the shorter picture shrinks from its own height */
-const cm0=WK.comments; WK.comments=(r,o={})=>{ if(mode===2&&o.under&&F.open){ const u=o.under, c=card(at()); o=Object.assign({},o,{under:q=>{ u(q); c.style.height=lerp(H2,214,clamp(q,0,1.02))+'px'; }}); } return cm0(r,o); };
+const cm0=WK.comments; WK.comments=(r,o={})=>{ if(mode===2&&o.under&&F.open){ const u=o.under, c=card(at()); o=Object.assign({},o,{under:q=>{ u(q); c.style.height=lerp(H2,214,clamp(q,0,1.02))+'px'; }}); } if(mode===5&&F.open&&o.under){ const u=o.under, g=o.gone, c=card(at()); o=Object.assign({},o,{under:q=>{ u(q); const t=clamp(q,0,1.02); c.style.top=lerp(Y5,82,t)+'px'; c.style.height=lerp(H5,214,t)+'px'; cmF=clamp(q,0,1); c.classList.toggle('cmt',q>.1); wheel(F.p); },gone:()=>{ if(g) g(); cmF=0; c.classList.remove('cmt'); wheel(F.p); }}); } return cm0(r,o); };
 
 /* ---------- onboarding: how the app works, with the cat's paw, on the real first card. Any touch takes over ---------- */
 const PAW=`<img class="xobf" src="${I}paw-cat2.webp" alt="" draggable="false">`;
@@ -217,10 +217,15 @@ bUp.off=k=>F.set(k);
 const bSave=(u,k)=>{ const vis=seg(u,60,340)*(1-seg(u,1300,1500)), press=seg(u,620,740)*(1-seg(u,900,1040)), g=seg(u,1000,1700), q=ease(g), b=WK.rect(lb), x=lerp(317,b.x+b.w/2,q), y=lerp(728,b.y+b.h/2,q*q); Q.style.scale=1-.07*press; paw(306,732,vis,press,62);
   om.style.opacity=g>0&&g<1?1:0; om.style.transform=`translate(${x-22}px,${y-30-26*Math.sin(Math.PI*q)}px) scale(${lerp(1.5,.8,q)})`; lb.style.scale=1+.16*Math.sin(Math.PI*seg(u,1660,2060)); };
 const bIn=u=>{ const b=WK.rect(lb), vis=seg(u,60,340)*(1-seg(u,1700,1950)), a=seg(u,500,620)*(1-seg(u,800,950)); paw(b.x+b.w/2-8,b.y+b.h/2,vis,a,58); lb.style.scale=1+.07*Math.sin(u/190)*vis; };
+/* 4: the card comes up to the paw, and goes back */
+const bOpen=(u,k)=>{ if(zK!==k) tell(k); const vis=seg(u,60,340)*(1-seg(u,860,1080)), press=seg(u,480,600)*(1-seg(u,720,840)), q=backE(seg(u,700,1250)); zset(u<700?0:q); app.classList.toggle('xbig',u>760); paw(196,420,vis,press,3); };
+const bBack=(u,k)=>{ if(zK!==k) tell(k); const vis=seg(u,60,340)*(1-seg(u,900,1120)), press=seg(u,560,680)*(1-seg(u,800,920)), q=1-ease(seg(u,760,1220)); zset(q); app.classList.toggle('xbig',u<800); paw(50,786,vis,press,-14); };
+bOpen.off=bBack.off=()=>{ if(ob) return; app.classList.remove('xbig'); if(!big&&z5>0) zTo(0); };
 bSave.off=()=>{ om.style.opacity=0; Q.style.scale=lb.style.scale=''; }; bIn.off=()=>{ lb.style.scale=''; };
 const SC={2:[['Play up here',2400,bTap],['Slide right to save',2600,bSlide(1)],['Slide left for the next',2600,bSlide(-1)]],
  3:[['Drag it into the box',3300,bBox],['Swipe up for the next',2300,bUp]],
- 4:[['Tap to save the game',2200,bSave],['Your games live here',2100,bIn],['Swipe up for the next',2300,bUp]]};
+ 4:[['Tap to save the game',2200,bSave],['Your games live here',2100,bIn],['Swipe up for the next',2300,bUp]],
+ 5:[['Swipe up for the next',2300,bUp],['Tap the card to play',2200,bOpen],['Tap here to come back',2100,bBack]]};
 const beat=n=>{ ob.b=n; ob.t0=0; const t=SC[mode][n][0]; if(oB.textContent!==t){ if(!oB.textContent) oB.textContent=t; else { oB.style.opacity=0; setTimeout(()=>{ oB.textContent=t; oB.style.opacity=''; },150); } } };
 const obFrame=n=>{ if(!ob) return; requestAnimationFrame(obFrame); if(!ob.t0) ob.t0=n; const L=SC[mode], s=L[ob.b], u=n-ob.t0; s[2](Math.min(u,s[1]),ob.k,ob.c); if(u>=s[1]){ if(s[2].off) s[2].off(ob.k,ob.c); oS.style.opacity=0; beat((ob.b+1)%L.length); } };
 const obShow=()=>{ obWant=false; if(ob||!SC[mode]||cur||busy) return; obSeen[mode]=true; hushNudge(); clearTimeout(mvT); const k=at(), c=card(k); ob={k,c,b:0,t0:0,m:mode}; oB.textContent=''; om.src=I+REEL[k].cover+'.webp'; items[k].classList.add('top'); app.classList.add('xobOn'); beat(0); requestAnimationFrame(obFrame); };
@@ -238,12 +243,12 @@ const nudge=k=>{ if(busy||sw||at()!==k||mode!==2) return; nudged=true; const c=c
 const LB='<span class="lb"><i></i><em></em><b></b></span>';
 const B=h(`<button type="button" class="xbx" aria-label="Save"><i class="sh"></i><img class="bk" src="${I}box-back.webp" alt=""><div class="in"><img class="cvr" alt=""><img class="pw" src="${I}paw-cat2.webp" alt=""></div><img class="fr" src="${I}box-front.webp" alt="">${LB}</button>`), Q=h(`<button type="button" class="xsp" aria-label="Save">${LB}</button>`); hp.appendChild(B); hp.appendChild(Q);
 $$('img',B).forEach(i=>i.draggable=false);
-const bIn2=$('.in',B), svB=()=>mode===4?Q:mode===3?B:null; let svS='';
+const bIn2=$('.in',B), svB=()=>mode===4?Q:mode===3?B:mode===5?R:null; let svS='';
 function sv(){ const b=svB(); if(!b) return; const r=REEL[at()], s=kept[r.id], st=!s?'idle':s.ready?(s.game?'rd':'ok'):'dl', key=mode+st+r.id; if(key!==svS){ svS=key; b.dataset.s=st; if(s) $('.cvr',B).src=I+r.cover+'.webp';
    $('em',b).innerHTML=st==='rd'?WK.ic('play',16):st==='ok'?WK.ic('saveA',18):WK.ic(st==='dl'?'download':'starL',18); $('b',b).textContent=st==='rd'?'Play':st==='ok'?'Saved':st==='dl'?'0%':'Save'; b.setAttribute('aria-label',$('b',b).textContent); } svRing(); }
 function svRing(){ const b=svB(); if(!b||b.dataset.s!=='dl') return; const s=kept[REEL[at()].id]; if(!s||!s.d) return; b.style.setProperty('--p',s.p); $('b',b).textContent=Math.round(s.p*100)+'%'; }
 const once=(el,c,ms)=>{ el.classList.remove(c); void el.offsetWidth; el.classList.add(c); clearTimeout(el['t_'+c]); el['t_'+c]=setTimeout(()=>el.classList.remove(c),ms); };
-const hop=()=>{ const b=svB(); if(!b||b.dataset.s!=='idle'||lift||ob) return; once(b,'hop',900); };
+const hop=()=>{ const b=svB(); if(!b||(mode===5&&!big)||b.dataset.s!=='idle'||lift||ob) return; once(b,'hop',900); };
 const bc=()=>({x:306-41*F.c,y:706+10*F.c});      /* the mouth of the box */
 const gulp=()=>{ once(B,'gulp',760); const m=bc(); WK.sparks(root,m.x,m.y-22,COL); buzz(12); };
 /* the picture goes in between the back and the front of the box */
@@ -251,7 +256,7 @@ const drop=(pic,q)=>{ const b=WK.rect(B), z=b.w/164, lx=(q.x-b.x)/z, ly=(q.y-b.y
   return WK.tween(600,t=>{ const a=clamp(t/.6,0,1), g=1-Math.pow(1-a,2), d=clamp((t-.56)/.44,0,1), x=lerp(x0,82,g), y=lerp(y0,6,g)-34*Math.sin(Math.PI*g)+d*d*128; e.style.transform=`translate(${x-x0}px,${y-y0}px) rotate(${-8*Math.sin(Math.PI*g)}deg) scale(${lerp(1,s1,g)})`; },t=>t).then(()=>e.remove()); };
 const tapSave=e=>{ e.stopPropagation(); const k=at(), r=REEL[k], st=svB().dataset.s; if(busy||lift) return; if(st==='rd') return openFull(r.id,{from:card(k)}); if(st==='dl') return WK.pop($('.lb',svB()),1.06);
   if(st==='ok'){ delete kept[r.id]; REEL.forEach((x,j)=>{ if(x.id===r.id) $('.f-save em',items[j]).innerHTML=WK.ic('save',20); }); sv(); lbPaint(); return; }
-  hushNudge(); buzz(6); const p=shot(k), f=at0(k,0); if(mode===3){ once(B,'open',700); drop(p,f).then(()=>{ gulp(); keep(r.id); sv(); }); } else fly(p,f,libAt(),{ms:540,up:-30,s:.12}).then(()=>{ keep(r.id); land(); sv(); }); };
+  hushNudge(); buzz(6); const p=shot(k), f=at0(k,0); if(mode===5){ keep(r.id); const q=WK.rect(R); WK.sparks(root,q.x+q.w/2,q.y,COL); buzz(12); WK.pop($('.lb',R),1.08); sv(); return; } if(mode===3){ once(B,'open',700); drop(p,f).then(()=>{ gulp(); keep(r.id); sv(); }); } else fly(p,f,libAt(),{ms:540,up:-30,s:.12}).then(()=>{ keep(r.id); land(); sv(); }); };
 B.addEventListener('click',tapSave); Q.addEventListener('click',tapSave);
 /* pick the card up: pull it sideways */
 let lift=null;
@@ -276,25 +281,47 @@ xb.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) retu
 function lbPaint(){ const a=Object.values(kept).sort((x,y)=>y.n-x.n), on=a.filter(s=>s.d), s=a[0]; lb.classList.toggle('has',!!s); lb.classList.toggle('dl',on.length>0); if(s){ const u=I+s.r.cover+'.webp', im=$('img',lb); if(im.dataset.u!==u){ im.dataset.u=im.src=u; } } if(on.length) $('rect',lb).style.strokeDashoffset=100*(1-on.reduce((x,y)=>x+y.p,0)/on.length); }
 xtb(); putRing();
 
+/* ---------- 4: a smaller card on a reel, like a scroll. Everything is the app's until the card is tapped and grows; then everything in it is the game's ---------- */
+const ROLL=494, Y5=182, H5=480, PLS='<svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"><path d="M12.500 4.500v8h-8M4.500 4.500l8 8M17.500 25.500v-8h8M25.500 25.500l-8-8"/></svg>';
+const wt=h('<div class="xwt"></div>'), R=h(`<button type="button" class="xbs" aria-label="Save">${LB}</button>`), ba=h(`<div class="xba"><button type="button" class="dn" aria-label="Back to the feed">${PLS}</button><div class="nm"><b></b><span></span></div></div>`); ba.appendChild(R); hp.appendChild(wt); hp.appendChild(ba);
+items.forEach((el,k)=>{ if(REEL[k].game) card(k).appendChild(h(`<em class="xpl">${WK.ic('play',26)}</em>`)); });
+let big=false, z5=0, zA=null, zK=0, cmF=0; $('.nm b',ba).textContent=REEL[0].name; $('.nm span',ba).textContent=REEL[0].by;
+/* the reel: the card before and the card after roll away and fade */
+const NR=items.length, off=(k,p)=>{ const d=((k-p)%NR+NR)%NR; return d>NR/2?d-NR:d; };
+const wheel=p=>items.forEach((el,k)=>{ const d=off(k,p), m=Math.abs(d), g=Math.sign(d), t=el.style; if(m>=1.5){ if(t.visibility!=='hidden') t.visibility='hidden'; return; } const n=Math.min(1,m); t.visibility=''; t.setProperty('--d',n.toFixed(3)); t.transformOrigin=`196.5px ${d>0?Y5:Y5+H5}px`; t.transform=`translateY(${(p*F.STEP+d*ROLL+g*z5*150*n).toFixed(2)}px)`+(m>.001?` perspective(900px) rotateX(${(-34*g*Math.min(1.3,m)).toFixed(2)}deg) scale(${(1-.1*n).toFixed(4)})`:''); t.opacity=m<.001?'':((1-.36*n)*(1-Math.max(clamp(z5,0,1),cmF)*n)).toFixed(3); });
+const roll=k=>{ const p=F.p; if(Math.abs(k-p)>NR/2) F.set(p+(k>p?NR:-NR)); F.go(k); };
+const unwheel=()=>items.forEach((el,k)=>{ el.style.cssText=`transform:translateY(${k*F.STEP}px)`; });
+const zset=q=>{ z5=q; const c=clamp(q,0,1); items[zK].style.setProperty('--z',q.toFixed(4)); hp.style.setProperty('--zc',c.toFixed(4)); ba.style.transform=`translateY(${(1-q)*112}px)`; ba.style.opacity=clamp(q*2-.4,0,1); wheel(F.p); };
+const zTo=(to,v)=>{ if(zA) zA.stop(); zA=WK.spring(z5,to,zset,{response:to?.46:.42,damping:to?.8:.86,v:v||0}); return zA.done; };
+const tell=k=>{ zK=k; $('.nm b',ba).textContent=REEL[k].name; $('.nm span',ba).textContent=REEL[k].by; };
+const go5=on=>{ const c=cur; if(!c) return; c.state=on?'play':'hold'; items[c.k].classList.toggle('playing',on); app.classList.toggle('playingNow',on); hp.classList.toggle('playingNow',on); const i=c.z.inst; if(on){ i.setMode('play'); i.start(); c.n=performance.now(); } else { unguide(); i.setMode('pause'); i.stop(); try{ i.snapshot(); }catch(_){} } };
+const blow=k=>{ if(big||busy||full) return; obEnd(); big=true; tell(k); F.slim(false); buzz(8); items[k].classList.add('top'); app.classList.add('xbig'); sv(); zTo(1); if(!REEL[k].game) return; if(cur&&cur.k===k&&cur.state==='hold') go5(true); else play(k); };
+const small=(v,now)=>{ if(!big) return; big=false; buzz(6); const c=cur, k=zK; if(c){ if(c.state==='play') go5(false); else if(c.state!=='full') stop(); } if(REEL[k].game===undefined||!REEL[k].game){ if(items[k].classList.contains('psd')) pauseV(k,false); WK.playVideos(); } app.classList.remove('xbig'); const end=()=>{ if(!big) items[k].classList.remove('top'); }; if(now){ if(zA) zA.stop(); zset(0); end(); } else zTo(0,v).then(end); };
+$('.dn',ba).addEventListener('click',e=>{ e.stopPropagation(); small(); });
+R.addEventListener('click',e=>tapSave(e));
+/* the strip under the picture: pull it up or down and the card comes back with the finger */
+WK.track(ba,{axis:'y',can:()=>big&&!full&&!WK.sheets.length,start:()=>{ if(zA) zA.stop(); },move:s=>zset(1-.62*clamp(Math.abs(s.dy)/240,0,1)),end:s=>{ if(!s.cancel&&(Math.abs(s.dy)>64||Math.abs(s.vy)>420)) small(); else zTo(1); }});
+
 /* ---------- video look: in the same card, or edge to edge (B) ---------- */
 let bleed=false;
 const spread=p=>{ items.forEach((el,k)=>{ if(!el.classList.contains('xvd')||Math.abs(k-p)>1.6) return; const f=clamp(1-Math.abs(k-p)*1.5,0,1); el.style.setProperty('--f',(f*f*(3-2*f)).toFixed(4)); }); };
 
 /* ---------- who gets the finger ---------- */
 /* while playing, the picture is the game's; everything below it is the feed's */
-const can=s=>{ if(lift||full) return false; if(!cur||(cur.state!=='play'&&cur.state!=='load')) return true; return s.y0<74||s.y0>689+10*F.c; };
+const can=s=>{ if(lift||full||big) return false; if(!cur||(cur.state!=='play'&&cur.state!=='load')) return true; return s.y0<74||s.y0>689+10*F.c; };
 let mvT=0, tpT=0;
 WK.xp={
- can:s=>mode!==2&&can(s), canX:s=>F.pane!==1?true:mode===1||mode===4?can(s)&&!(steers(at())&&s.y0>74&&s.y0<690):false,
+ can:s=>mode!==2&&can(s), canX:s=>F.pane!==1?true:mode===1||mode>3?can(s)&&!(steers(at())&&s.y0>74&&s.y0<690):false,
  get playing(){ return !!cur&&cur.state==='play'; },
- follow(p){ gate(p); if(bleed) spread(p); },
+ get pitch(){ return mode===5?ROLL:0; },
+ follow(p){ gate(p); if(mode===5) wheel(p); if(bleed) spread(p); },
  look(on){ bleed=on; $$('.xlk').forEach(b=>b.classList.toggle('on',on)); hp.classList.toggle('bleed',on); items.forEach(e=>e.style.removeProperty('--f')); if(on) spread(F.p); },
  moved(k){ if(cur&&cur.k!==k) stop(); if(pre&&pre.k!==k) sleep(); hushOne(); rest(k); arrive(k); items.forEach((e,j)=>{ if(j!==k&&e.classList.contains('psd')) e.classList.remove('psd'); }); sv(); clearTimeout(mvT); mvT=setTimeout(()=>{ if(at()!==k) return; if(mode>2&&!kept[REEL[k].id]) hop(); },1900); pad(); if(mode===2) F.slim(false); },
- tap(k){ if(!REEL[k].game){ if(tpT){ clearTimeout(tpT); tpT=0; } else tpT=setTimeout(()=>{ tpT=0; if(at()!==k) return; const on=!items[k].classList.contains('psd'); pauseV(k,on); if(!on) WK.playVideos(); },250); return false; } if(at()!==k) return true; if(cur&&cur.k===k){ if(mode===2&&cur.state==='over'&&performance.now()-cur.ot>700) again(); return true; } if(ready(k)) return openFull(REEL[k].id,{from:card(k)}),true; play(k); return true; },
+ tap(k){ if(mode===5&&!big){ if(at()!==k) roll(k); else if(REEL[k].game&&ready(k)) openFull(REEL[k].id,{from:card(k)}); else blow(k); return true; } if(!REEL[k].game){ if(tpT){ clearTimeout(tpT); tpT=0; } else tpT=setTimeout(()=>{ tpT=0; if(at()!==k) return; const on=!items[k].classList.contains('psd'); pauseV(k,on); if(!on) WK.playVideos(); },250); return false; } if(at()!==k) return true; if(cur&&cur.k===k){ if(mode===2&&cur.state==='over'&&performance.now()-cur.ot>700) again(); return true; } if(ready(k)) return openFull(REEL[k].id,{from:card(k)}),true; play(k); return true; },
  save(k){ const id=REEL[k].id; if(kept[id]){ WK.pop($('.f-save em',items[k]),1.25); return true; } const e=$('.f-save em',items[k]), q=WK.rect(e); WK.pop(e,1.25); WK.sparks(root,q.x+q.w/2,q.y+4,['#FFC60A','#fede66']); keep(id); sv(); if(cur&&cur.k===k&&mode===1&&REEL[k].game) set(k,'dl'); return true; },
- reset(){ obEnd(); stop(); sleep(); hushNudge(); if(lift){ lift.done=true; lift=null; } busy=false; settle(); items.forEach((_,k)=>under(k,0)); hp.classList.remove('lifting'); $$('.xgh,.xdp',root).forEach(n=>n.remove()); B.classList.remove('hot','open','gulp','hop'); S.classList.remove('held'); mark(0); kept={}; items.forEach((el,k)=>{ if(el.classList.contains('psd')) pauseV(k,false); unpose(card(k)); el.classList.remove('top','hint'); const e=$('.f-save em',el); if(e) e.innerHTML=WK.ic('save',20); if(REEL[k].liked) F.like(k,false); rest(k); }); badge(); paint(); pad(); lbPaint(); },
- mode(m,quiet){ if(!quiet){ obEnd(); obWant=!!SC[m]&&(!obSeen[m]||mode===m); } if(m!==mode) sleep(); mode=m; app.classList.toggle('xv4',m===4); L.inst=['fire']; L.saved=['candy','land']; L.upd=[['fire','4.8']]; L.hist=[['still','Played 6h ago',0]]; hp.classList.remove('xm1','xm2','xm3','xm4'); hp.classList.add('xm'+m); Object.values(pool).forEach(z=>{ if(z.inst) z.inst.resize(); }); putRing(); xtb(); pad(); knob(0); svS=''; sv(); items.forEach((e,k)=>rest(k)); nudged=false; gate(F.p); arrive(at()); $$('.xsw button',app).forEach((b,i)=>{ if(i<4) b.classList.toggle('on',i===m-1); }); clearTimeout(ndT); clearTimeout(mvT); if(m>2&&!obWant) mvT=setTimeout(hop,1900); try{ history.replaceState(null,'','#'+m); }catch(_){} },
- get m(){return mode}, lib(){ this.mode(mode,true); WK.tab(1,{quiet:true}); }, T, get cur(){return cur}, get pre(){return pre}, get bleed(){return bleed}, get kept(){return kept}
+ reset(){ obEnd(); small(0,true); stop(); sleep(); hushNudge(); if(lift){ lift.done=true; lift=null; } busy=false; settle(); items.forEach((_,k)=>under(k,0)); hp.classList.remove('lifting'); $$('.xgh,.xdp',root).forEach(n=>n.remove()); B.classList.remove('hot','open','gulp','hop'); S.classList.remove('held'); mark(0); kept={}; items.forEach((el,k)=>{ if(el.classList.contains('psd')) pauseV(k,false); unpose(card(k)); el.classList.remove('top','hint'); const e=$('.f-save em',el); if(e) e.innerHTML=WK.ic('save',20); if(REEL[k].liked) F.like(k,false); rest(k); }); badge(); paint(); pad(); lbPaint(); },
+ mode(m,quiet){ if(!quiet){ obEnd(); obWant=!!SC[m]&&(!obSeen[m]||mode===m); } small(0,true); if(m!==mode) sleep(); const was=mode; mode=m; if(m===5){ F.slim(false); wheel(F.p); } else if(was===5) unwheel(); app.classList.toggle('xv4',m===4); app.classList.toggle('xv5',m===5); L.inst=['fire']; L.saved=['candy','land']; L.upd=[['fire','4.8']]; L.hist=[['still','Played 6h ago',0]]; hp.classList.remove('xm1','xm2','xm3','xm4','xm5'); hp.classList.add('xm'+m); Object.values(pool).forEach(z=>{ if(z.inst) z.inst.resize(); }); putRing(); xtb(); pad(); knob(0); svS=''; sv(); items.forEach((e,k)=>rest(k)); nudged=false; gate(F.p); arrive(at()); $$('.xsw button',app).forEach((b,i)=>{ if(i<5) b.classList.toggle('on',i===m-1); }); clearTimeout(ndT); clearTimeout(mvT); if(m>2&&!obWant) mvT=setTimeout(hop,1900); try{ history.replaceState(null,'','#'+m); }catch(_){} },
+ get m(){return mode}, lib(){ this.mode(mode,true); WK.tab(1,{quiet:true}); }, T, get cur(){return cur}, get pre(){return pre}, get bleed(){return bleed}, get big(){return big}, get kept(){return kept}
 };
 const hushOne=()=>{ clearTimeout(ndT); if(nd){ const z=nd; nd=null; z.dead=true; under(z.k,0); unpose(card(z.k)); items[z.k].classList.remove('top'); mark(0); } };
 
@@ -305,6 +332,6 @@ WK.libTop=()=>{ const a=Object.values(kept).sort((x,y)=>y.n-x.n); if(!a.length) 
 app.addEventListener('click',e=>{ const c=e.target.closest&&e.target.closest('.xcell'); if(!c) return; const s=kept[c.dataset.k]; if(!s) return; if(!s.game) return WK.viewMedia(WK.MEDIA[s.r.media],$('i',c)); if(s.ready) openFull(s.id,{from:$('i',c)}); else WK.pop($('em',c),1.15); });
 
 /* ---------- switch on a phone ---------- */
-const x=h(`<div class="xsw">${['1','2','3A','3B'].map(n=>`<button type="button">${n}</button>`).join('')}<button type="button" class="xlk" aria-label="Video look">${WK.ic('play',10)}</button></div>`); hp.appendChild(x);
-$$('button',x).forEach((b,i)=>b.addEventListener('click',e=>{ e.stopPropagation(); if(i===4){ WK.xp.look(!bleed); return; } $('#flows').children[i].click(); }));
+const x=h(`<div class="xsw">${['1','2','3A','3B','4'].map(n=>`<button type="button">${n}</button>`).join('')}<button type="button" class="xlk" aria-label="Video look">${WK.ic('play',10)}</button></div>`); hp.appendChild(x);
+$$('button',x).forEach((b,i)=>b.addEventListener('click',e=>{ e.stopPropagation(); if(i===5){ WK.xp.look(!bleed); return; } $('#flows').children[i].click(); }));
 })();

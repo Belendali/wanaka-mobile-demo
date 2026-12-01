@@ -35,7 +35,8 @@ const bars=q=>{ c=q; const k=clamp(q,0,1);
   tis.forEach((b,i)=>b.style.transform=`translate(${lerp(TI[i][0],TI[i][1],q)-22}px,${lerp(802,807,q)-22}px) scale(${lerp(1,22/26,q)})`);
   plus.style.transform=`translate(0,${lerp(0,4,q)}px) scale(${lerp(1,.857,q)})`;
   root.style.setProperty('--c',q.toFixed(4)); };
-const slim=on=>{ const to=on?1:0; if(to===cTo) return; cTo=to; if(cA) cA.stop(); cA=WK.spring(c,to,bars,{response:.42,damping:.9}); };
+const PX=()=>WK.xp&&WK.xp.pitch||STEP;      /* how far one card is for the finger */
+const slim=on=>{ const to=on&&!(WK.xp&&WK.xp.pitch)?1:0; if(to===cTo) return; cTo=to; if(cA) cA.stop(); cA=WK.spring(c,to,bars,{response:.42,damping:.9}); };
 bars(0);
 
 /* ---- the feed ---- */
@@ -46,8 +47,8 @@ const go=(k,v)=>{ k=clamp(k,0,REEL.length-1); if(k!==i){ slim(k>i); i=k; peek();
   a.done.then(ok=>{ if(ok&&a===b) vids.forEach((v,n)=>{ if(n!==i&&v.currentTime>.2) try{ v.currentTime=0; }catch(_){} }); }); return a.done; };
 WK.track(feed,{axis:'y',can:s=>!WK.sheets.length&&(!WK.xp||WK.xp.can(s)),
   start:()=>{ if(a) a.stop(); p0=p; },
-  move:s=>{ let q=p0-s.dy/STEP; const m=REEL.length-1; if(q<0) q=-WK.rubber(-q*STEP,STEP*.6)/STEP; if(q>m) q=m+WK.rubber((q-m)*STEP,STEP*.6)/STEP; set(q); if(s.dy<-24&&p0<m) slim(true); else if(s.dy>24) slim(false); },
-  end:s=>{ const v=-s.vy/STEP, b=Math.round(p0); let k=Math.abs(s.dy)>(WK.xp&&WK.xp.playing?60:110)||Math.abs(s.vy)>380?b+(s.dy<0?1:-1):b; if(s.cancel||(s.dy<0&&s.vy>200)||(s.dy>0&&s.vy<-200)) k=b; if(k===b||k<0||k>REEL.length-1) slim(b>0&&s.dy<0); go(k,clamp(v,-6,6)); }});
+  move:s=>{ let q=p0-s.dy/PX(); const m=REEL.length-1; const loop=PX()!==STEP; if(q<0&&!loop) q=-WK.rubber(-q*STEP,STEP*.6)/STEP; if(q>m&&!loop) q=m+WK.rubber((q-m)*STEP,STEP*.6)/STEP; set(q); if(s.dy<-24&&p0<m) slim(true); else if(s.dy>24) slim(false); },
+  end:s=>{ const v=-s.vy/PX(), b=Math.round(p0); let k=Math.abs(s.dy)>(WK.xp&&WK.xp.playing?60:110)||Math.abs(s.vy)>380?b+(s.dy<0?1:-1):b; if(s.cancel||(s.dy<0&&s.vy>200)||(s.dy>0&&s.vy<-200)) k=b; if(PX()!==STEP&&(k<0||k>REEL.length-1)){ const w=k<0?REEL.length:-REEL.length; set(p+w); k+=w; } /* a reel goes round */ if(k===b||k<0||k>REEL.length-1) slim(b>0&&s.dy<0); go(k,clamp(v,-6,6)); }});
 let wh=0, wt=0, wl=0;
 feed.addEventListener('wheel',e=>{ e.preventDefault(); if(WK.sheets.length) return; const n=performance.now(); if(n-wt>160) wh=0; wt=n; if(n-wl<620) return; wh+=e.deltaY; if(Math.abs(wh)>36){ wl=n; const k=i+(wh>0?1:-1); wh=0; if(k<0||k>REEL.length-1){ if(a) a.stop(); a=WK.spring(p,i,set,{v:k<0?-1.1:1.1,response:.36}); slim(k>0); } else go(k); } },{passive:false});
 addEventListener('keydown',e=>{ if(nav.stack.length||tab||pager.i!==1||WK.sheets.length||(WK.xp&&WK.xp.playing)||/INPUT|TEXTAREA/.test(document.activeElement&&document.activeElement.tagName)) return; if(e.key==='ArrowDown'){ e.preventDefault(); go(i+1); } if(e.key==='ArrowUp'){ e.preventDefault(); go(i-1); } });
