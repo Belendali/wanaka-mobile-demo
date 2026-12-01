@@ -4,7 +4,7 @@ const WK=window.WK, {h,$,$$,clamp,lerp,esc}=WK, nav=WK.nav, I=WK.I, app=$('#app'
 const STEP=712;
 WK.icons.likeW=[20,WK.icons.likeA[1].replace('url(#wkG2)','currentColor')];
 WK.icons.arrowR=[20,'<path d="M3.500 10h13M11.500 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'];
-const REEL=[
+const REEL=WK.REEL||[
  {id:'dark',name:'Dark Room',by:'bowie',av:'bowie',d:'Find the exit before the last torch burns out. Co-op for figuring things out together.',n:['12.4k','86','1.3k'],cover:'c-dark',
   cm:[['mochi','mochi','2h','Made it out with 3 seconds of torch left. My hands are still shaking.',25,1],['nekoium','nekoium','5h','Co-op tip: one of you holds the torch, the other reads the walls.',18],['cienly','cienly','1d','Is there a way to relight the torch?',3,0,'View 1 reply'],['moss','mossmaker','2d','Played this with my brother, we screamed the whole time.',9]]},
  {id:'still',name:'Stillwater Garden',by:'Wanaka',av:'wanaka',d:'Wander a quiet harbor town and grow your garden.',cover:'c-m5'},
@@ -12,7 +12,7 @@ const REEL=[
  {id:'sling',name:'Slingshot Menace',by:'Leon',av:'leon',d:'Drag back to aim the slingshot. Let go to fire.',cover:'c-sling'}];
 REEL.forEach(r=>{ r.cm=r.cm||[]; r.count=r.n?+r.n[1]:0; });
 const item=(r,i)=>`<section class="fi" style="transform:translateY(${i*STEP}px)" data-i="${i}">
- <div class="fcard">${WK.vid(r.id,'cv')}<button type="button" class="fplay">${WK.ic('play',14)}Play full game</button></div>
+ <div class="fcard">${WK.vid(r.clip||r.id,'cv')}${r.pill===0?'':`<button type="button" class="fplay">${WK.ic('play',14)}${r.pill||'Play full game'}</button>`}</div>
  <div class="finfo"><button type="button" class="fav tap" aria-label="${esc(r.by)}"><img src="${I}av-${r.av}.webp" alt=""></button><button type="button" class="ffol" aria-label="Follow">${WK.ic('plus',9)}</button>
   <b>${esc(r.name)}</b><span>${esc(r.by)}</span>
   <div class="fst">${[['like','Like'],['cmt','Comments'],['save','Save']].map((x,k)=>`<button type="button" class="f-${x[0]}" aria-label="${x[1]}"><em>${WK.ic(x[0],20)}</em>${r.n?`<u>${r.n[k]}</u>`:''}</button>`).join('')}<button type="button" class="f-share" aria-label="Share"><em>${WK.ic('share',20)}</em></button></div>
@@ -40,29 +40,29 @@ bars(0);
 
 /* ---- the feed ---- */
 let p=0, i=0, a=null, p0=0;
-const set=q=>{ p=q; track.style.transform=`translate3d(0,${-q*STEP}px,0)`; };
+const set=q=>{ p=q; track.style.transform=`translate3d(0,${-q*STEP}px,0)`; if(WK.xp) WK.xp.follow(q); };
 const near=()=>{ vids.forEach((v,k)=>{ if(Math.abs(k-i)<=1) v.preload='auto'; }); };
-const go=(k,v)=>{ k=clamp(k,0,REEL.length-1); if(k!==i){ slim(k>i); i=k; peek(); } if(a) a.stop(); const b=a=WK.spring(p,k,set,{v:v||0,response:.4,damping:.94}); near();
+const go=(k,v)=>{ k=clamp(k,0,REEL.length-1); if(k!==i){ slim(k>i); i=k; peek(); if(WK.xp) WK.xp.moved(k); } if(a) a.stop(); const b=a=WK.spring(p,k,set,{v:v||0,response:.4,damping:.94}); near();
   a.done.then(ok=>{ if(ok&&a===b) vids.forEach((v,n)=>{ if(n!==i&&v.currentTime>.2) try{ v.currentTime=0; }catch(_){} }); }); return a.done; };
-WK.track(feed,{axis:'y',can:()=>!WK.sheets.length,
+WK.track(feed,{axis:'y',can:s=>!WK.sheets.length&&(!WK.xp||WK.xp.can(s)),
   start:()=>{ if(a) a.stop(); p0=p; },
   move:s=>{ let q=p0-s.dy/STEP; const m=REEL.length-1; if(q<0) q=-WK.rubber(-q*STEP,STEP*.6)/STEP; if(q>m) q=m+WK.rubber((q-m)*STEP,STEP*.6)/STEP; set(q); if(s.dy<-24&&p0<m) slim(true); else if(s.dy>24) slim(false); },
-  end:s=>{ const v=-s.vy/STEP, b=Math.round(p0); let k=Math.abs(s.dy)>110||Math.abs(s.vy)>380?b+(s.dy<0?1:-1):b; if(s.cancel||(s.dy<0&&s.vy>200)||(s.dy>0&&s.vy<-200)) k=b; if(k===b||k<0||k>REEL.length-1) slim(b>0&&s.dy<0); go(k,clamp(v,-6,6)); }});
+  end:s=>{ const v=-s.vy/STEP, b=Math.round(p0); let k=Math.abs(s.dy)>(WK.xp&&WK.xp.playing?60:110)||Math.abs(s.vy)>380?b+(s.dy<0?1:-1):b; if(s.cancel||(s.dy<0&&s.vy>200)||(s.dy>0&&s.vy<-200)) k=b; if(k===b||k<0||k>REEL.length-1) slim(b>0&&s.dy<0); go(k,clamp(v,-6,6)); }});
 let wh=0, wt=0, wl=0;
 feed.addEventListener('wheel',e=>{ e.preventDefault(); if(WK.sheets.length) return; const n=performance.now(); if(n-wt>160) wh=0; wt=n; if(n-wl<620) return; wh+=e.deltaY; if(Math.abs(wh)>36){ wl=n; const k=i+(wh>0?1:-1); wh=0; if(k<0||k>REEL.length-1){ if(a) a.stop(); a=WK.spring(p,i,set,{v:k<0?-1.1:1.1,response:.36}); slim(k>0); } else go(k); } },{passive:false});
-addEventListener('keydown',e=>{ if(nav.stack.length||tab||pager.i!==1||WK.sheets.length||/INPUT|TEXTAREA/.test(document.activeElement&&document.activeElement.tagName)) return; if(e.key==='ArrowDown'){ e.preventDefault(); go(i+1); } if(e.key==='ArrowUp'){ e.preventDefault(); go(i-1); } });
+addEventListener('keydown',e=>{ if(nav.stack.length||tab||pager.i!==1||WK.sheets.length||(WK.xp&&WK.xp.playing)||/INPUT|TEXTAREA/.test(document.activeElement&&document.activeElement.tagName)) return; if(e.key==='ArrowDown'){ e.preventDefault(); go(i+1); } if(e.key==='ArrowUp'){ e.preventDefault(); go(i-1); } });
 near(); if(document.fonts) document.fonts.ready.then(()=>bars(c));
 
 /* ---- Top | For you | Rooms: pages follow the finger, the header follows the pages ---- */
 const KEYS=['topFeed','foryou','rooms'];
-const pager=WK.pager($('.hpg',root),$('.htk',root),{n:3,i:1,on:q=>{ hp=q; bars(c); },can:()=>!WK.sheets.length,change:()=>{ slim(false); peek(); WK.at(null); }});
+const pager=WK.pager($('.hpg',root),$('.htk',root),{n:3,i:1,on:q=>{ hp=q; bars(c); },can:s=>!WK.sheets.length&&(!WK.xp||WK.xp.canX(s)),change:()=>{ slim(false); peek(); WK.at(null); }});
 hts.forEach((t,k)=>t.addEventListener('click',()=>{ if(pager.i===k&&k===1) go(0); else if(pager.i===k){ const sc=$('.scroll',$('.hp'+k,root)); if(sc) sc.scrollTo({top:0,behavior:'smooth'}); } else pager.go(k); }));
 hs.addEventListener('click',()=>WK.openSearch()); hg.addEventListener('click',()=>WK.openRewards());
 /* bars go small while a list is scrolled down */
 WK.slimOn=sc=>{ let y0=0; sc.addEventListener('scroll',()=>{ const y=sc.scrollTop, d=y-y0; if(Math.abs(d)<6) return; y0=y; if(y<30) slim(false); else slim(d>0); },{passive:true}); };
 /* the pill shows after a moment on a game */
-let pkT=0; const peek=()=>{ clearTimeout(pkT); $$('.fplay.on',root).forEach(b=>b.classList.remove('on')); pkT=setTimeout(()=>{ if(pager.i===1) $('.fplay',items[i]).classList.add('on'); },1500); };
-items.forEach((el,k)=>$('.fplay',el).addEventListener('click',e=>{ e.stopPropagation(); WK.launch(REEL[k].id,{from:$('.fcard',el)}); }));
+let pkT=0; const peek=()=>{ clearTimeout(pkT); $$('.fplay.on',root).forEach(b=>b.classList.remove('on')); pkT=setTimeout(()=>{ const b=$('.fplay',items[i]); if(pager.i===1&&b) b.classList.add('on'); },WK.xp?700:1500); };
+items.forEach((el,k)=>$('.fplay',el)&&$('.fplay',el).addEventListener('click',e=>{ e.stopPropagation(); if(WK.xp) return WK.xp.tap(k,true); WK.launch(REEL[k].id,{from:$('.fcard',el)}); }));
 
 /* ---- tabs: line icon, the open one is solid ---- */
 const TN=['home','lib','chat','me'], tps=$$('.tp',root); let tab=0; WK.tabs={};
@@ -76,18 +76,18 @@ WK.homePane=k=>{ WK.tab(0,{quiet:true}); pager.go(k); };
 WK.rootKey=()=>tab===0?KEYS[pager.i]:(WK.tabs[TN[tab]]&&WK.tabs[TN[tab]].key||TN[tab]);
 WK.pane=k=>$('.hp'+k,root); WK.tabAt=()=>tab;
 peek();
-WK.feed={go,get i(){return i},reset(){ WK.tab(0,{quiet:true}); pager.jump(1); cTo=1; slim(false); if(a) a.stop(); i=0; set(0); peek(); },star(id,on){ const k=REEL.findIndex(r=>r.id===id); if(k<0) return; REEL[k].saved=on; $('.f-save em',items[k]).innerHTML=WK.ic(on?'saveA':'save',20); }};
+WK.feed={jump:k=>{ if(a) a.stop(); set(k); go(k); },go,STEP,items,REEL,get i(){return i},get c(){return c},set,slim,get open(){return tab===0&&pager.i===1},get pane(){return pager.i},like:(k,on)=>like(k,on),get p(){return p},reset(){ WK.tab(0,{quiet:true}); pager.jump(1); cTo=1; slim(false); if(a) a.stop(); i=0; set(0); peek(); },star(id,on){ const k=REEL.findIndex(r=>r.id===id); if(k<0) return; REEL[k].saved=on; $('.f-save em',items[k]).innerHTML=WK.ic(on?'saveA':'save',20); }};
 
 /* ---- like · save · comments · share ---- */
 const host=$('.feed',root), COL=['#fede66','#ece290','#9fdcce'];
 const like=(k,on)=>{ const r=REEL[k], b=$('.f-like',items[k]), e=$('em',b); if(on==null) on=!r.liked; if(on===!!r.liked) { if(on) WK.pop(e,1.25); return; } r.liked=on; e.innerHTML=WK.ic(on?'likeA':'like',20); WK.pop(e,1.25); if(on){ const q=WK.rect(e); WK.sparks(root,q.x+q.w/2,q.y+4,COL); } };
-const save=k=>{ const r=REEL[k], e=$('.f-save em',items[k]); r.saved=!r.saved; WK.lib.save(r.id,r.saved); e.innerHTML=WK.ic(r.saved?'saveA':'save',20); WK.pop(e,1.25); $$('.toast',app).forEach(t=>t.remove());
+const save=k=>{ if(WK.xp&&WK.xp.save(k)) return; const r=REEL[k], e=$('.f-save em',items[k]); r.saved=!r.saved; WK.lib.save(r.id,r.saved); e.innerHTML=WK.ic(r.saved?'saveA':'save',20); WK.pop(e,1.25); $$('.toast',app).forEach(t=>t.remove());
   if(r.saved){ const q=WK.rect(e); WK.sparks(root,q.x+q.w/2,q.y+4,['#FFC60A','#fede66']); WK.toast(`<img src="${I+r.cover}.webp" alt=""><span>Saved to Library</span><b>View</b>`,{cls:'ft',ms:2600,action:()=>WK.viewSaved()}); } };
 const share=k=>{ const r=REEL[k]; WK.shareSheet(`${r.name} · ${r.by}`,()=>WK.toast(`<img src="${I+r.cover}.webp" alt=""><span>Link copied</span>`,{cls:'ft'})); };
 items.forEach((el,k)=>{ $('.f-like',el).addEventListener('click',()=>like(k)); $('.f-save',el).addEventListener('click',()=>save(k)); $('.f-share',el).addEventListener('click',()=>share(k)); $('.f-cmt',el).addEventListener('click',()=>comments(k));
   $('.ffol',el).addEventListener('click',e=>{ const b=e.currentTarget; if(b.classList.contains('ok')) return; b.classList.add('ok'); b.innerHTML=WK.ic('check',9); WK.pop(b,1.3); setTimeout(()=>{ WK.tween(220,t=>{ b.style.transform=`scale(${1-t})`; }).then(()=>b.remove()); },900); });
   /* double tap likes, where the finger is */
-  let lt=0, lx=0, ly=0; $('.fcard',el).addEventListener('click',e=>{ const n=performance.now(), r=app.getBoundingClientRect(), s=WK.view.scale||1, x=(e.clientX-r.left)/s, y=(e.clientY-r.top)/s;
+  let lt=0, lx=0, ly=0; $('.fcard',el).addEventListener('click',e=>{ if(WK.xp&&WK.xp.tap(k)) return; const n=performance.now(), r=app.getBoundingClientRect(), s=WK.view.scale||1, x=(e.clientX-r.left)/s, y=(e.clientY-r.top)/s;
     if(n-lt<320&&Math.hypot(x-lx,y-ly)<40){ lt=0; like(k,true); const b=h(`<div class="bigl" style="left:${x-44}px;top:${y-44}px">${WK.ic('likeA',88)}</div>`); root.appendChild(b); const rot=(Math.random()-.5)*30; WK.spring(0,1,q=>{ b.style.transform=`rotate(${rot}deg) scale(${.4+.6*q})`; b.style.opacity=clamp(q*2,0,1); },{response:.34,damping:.5}); WK.sparks(root,x,y-30,COL); setTimeout(()=>WK.tween(260,t=>{ b.style.transform=`translateY(${-40*t}px) rotate(${rot}deg) scale(${1+.15*t})`; b.style.opacity=1-t; }).then(()=>b.remove()),420); }
     else { lt=n; lx=x; ly=y; } }); });
 

@@ -2,7 +2,7 @@
 (()=>{
 const WK=window.WK, {$,$$,h}=WK, nav=WK.nav, app=$('#app'), W=393, H=852;
 /* guide */
-const FLOWS=[
+const FLOWS=WK.FLOWS||[
  ['AI 做游戏','点输入框会自动打字（自己敲键盘就换成你打的）→ 发送 → 制作 → Play 真能玩 → Pause 点画面写评论 → Send 后可以继续玩，点左上角返回对话看 V2 → Publish。',()=>{ WK.cs.left=WK.cs.built=false; WK.cs.first='game'; return WK.openCreate(0,{as:'none'}); }],
  ['AI 做 3D 模型','点输入框会自动打字 → 发送 → 出 4 张图 → 点一张 → Make it 3D → 做好后拖着转、点一下它会动 → View 放大看，双指缩放。',()=>{ WK.cs.left=WK.cs.built=false; WK.cs.first='asset'; return WK.openCreate(0,{as:'none'}); }],
  ['发游戏','选 Dark Room，左右滑 Game / Video / Pictures → Next → Post。选 Deep Feast 可以现场 Make a video。',()=>WK.openCreate(1,{as:'none'})],
@@ -17,7 +17,7 @@ const FLOWS=[
  ['Chat','右上角 ＋：新聊天、新群、邀请。Fishing trip 里发 Build it，三个助手一起做游戏；再发 @Wana 只改一处。左上筛选能只看助手。',()=>WK.tab(2,{quiet:true})],
  ['Me','贴纸掉下来，点一下抛起来；拖 3D 会转。Edit stickers 增减贴纸，Edit avatar 自拍生成新 3D。下面四个列表左右滑。',()=>WK.tab(3,{quiet:true})]];
 const say=$('#say'), box=$('#flows');
-FLOWS.forEach((f,i)=>{ const b=h(`<button type="button">${f[0]}</button>`); b.addEventListener('click',()=>{ $$('button',box).forEach(x=>x.classList.toggle('on',x===b)); say.textContent=f[1]; WK.music.stop(); nav.reset(); WK.feed.reset(); WK.madeReset(); WK.libReset(); WK.rewardsReset(); WK.chatsReset(); WK.meReset(); f[2](); }); box.appendChild(b); });
+FLOWS.forEach((f,i)=>{ const b=h(`<button type="button">${f[0]}</button>`); b.addEventListener('click',()=>{ $$('button',box).forEach(x=>x.classList.toggle('on',x===b)); say.textContent=f[1]; WK.music.stop(); nav.reset(); WK.xp&&WK.xp.reset(); WK.feed.reset(); WK.madeReset(); WK.libReset(); WK.rewardsReset(); WK.chatsReset(); WK.meReset(); f[2](); }); box.appendChild(b); });
 /* fit */
 const fit0={land:false,t:0};
 const standalone=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches, touchy='ontouchstart' in window;

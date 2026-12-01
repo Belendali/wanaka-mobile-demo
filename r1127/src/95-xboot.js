@@ -1,0 +1,3 @@
+/* #1 #2 #3 open one version · the two video looks */
+(()=>{ const WK=window.WK, say=document.querySelector('#say'), d=WK.h('<div class="vlook"><span>视频样式</span><button type="button" class="on">卡片</button><button type="button">铺满</button></div>'); say.after(d); const b=[...d.querySelectorAll('button')]; b.forEach((x,i)=>x.addEventListener('click',()=>{ b.forEach(y=>y.classList.toggle('on',y===x)); WK.xp.look(i===1); })); })();
+(()=>{ const go=()=>{ const n=+location.hash.slice(1); if(n>=1&&n<=3) document.querySelector('#flows').children[n-1].click(); }; const first=window.WK_HASH; if(first>=1&&first<=3) document.querySelector('#flows').children[first-1].click(); addEventListener('hashchange',()=>{ if(+location.hash.slice(1)!==WK.xp.m) go(); }); })();

@@ -27,7 +27,7 @@ page() {
 HEAD
   case "$1" in chat*|1105) printf "<script>window.WK_VER='chat'</script>\n" ;; esac
   case "$1" in *onb) printf "<script>window.WK_ONB=1</script>\n" ;; esac
-  case "$1" in 1105) cat app-1105.html ;; 1110) cat app-1110.html ;; me) cat app-me.html ;; play) cat app-play.html ;; me1119) cat app-me1119.html ;; 1122) cat app-1122.html ;; 1127) cat app-1127.html ;; create) cat app-create.html ;; *) cat app.html ;; esac
+  case "$1" in 1105) cat app-1105.html ;; 1110) cat app-1110.html ;; me) cat app-me.html ;; play) cat app-play.html ;; me1119) cat app-me1119.html ;; 1122) cat app-1122.html ;; 1127) cat app-1127.html ;; create) cat app-create.html ;; explore) cat app-explore.html ;; *) cat app.html ;; esac
   printf '\n</html>\n'
 }
 page > index.html
@@ -50,6 +50,9 @@ page 1122 > 1122.html
 # 1127.html — latest version; #foryou #aiStart #p1 #chats … open a screen. Status bar is in the frames, so the phone keeps its own (not translucent)
 page 1127 | sed 's/content="black-translucent"/content="black"/' > 1127.html
 # create.html — interactive Create (real gestures, keyboard, video), from app-create.html + r1127/
-V=6
+V=7
 page create | sed -E -e 's/content="black-translucent"/content="black"/' -e "s#(r1127/[a-z0-9/-]+\.(js|css))\"#\1?v=$V\"#g" > create.html
+# explore.html — three ways to keep a game (branch play-explore), from app-explore.html + r1127/; #1 #2 #3 pick one
+VX=12011
+page explore | sed -E -e 's/content="black-translucent"/content="black"/' -e "s#(r1127/[a-z0-9/-]+\.(js|css))\"#\1?v=$VX\"#g" > explore.html
 echo "built index.html + chat.html + onboarding.html + chat-onboarding.html + 1105.html + 1110.html + me.html + play.html + me1119.html + 1122.html + 1127.html"
