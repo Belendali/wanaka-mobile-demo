@@ -3,6 +3,8 @@
 .xhost{position:absolute;inset:0;overflow:hidden;background:#000}
 .fcard .cv{transition:opacity .22s}.fi.live .fcard .cv{opacity:0}
 .fi.playing .finfo::before{content:"";position:absolute;left:50%;top:-7px;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:rgba(255,255,255,.32)}
+/* version 2: below the picture a sideways swipe is the app's */
+.xm2 .fi.playing .finfo::before{width:76px;margin-left:-38px;height:10px;top:-10px;border-radius:0;background:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='76' height='10' fill='none' stroke='%23fff' stroke-opacity='.5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 1 2 5l4 4M70 1l4 4-4 4M22 5h32'/%3E%3C/svg%3E")}
 /* the one button on a game card */
 .xb{position:absolute;left:50%;bottom:18px;z-index:3;width:106px;height:44px;margin:0;padding:0;border-radius:22px;overflow:hidden;background:rgba(20,14,16,.56);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#fff;font-size:15px;font-weight:600;white-space:nowrap;transform:translate(-50%,0);
  transition:width .46s cubic-bezier(.25,1.35,.4,1),height .46s cubic-bezier(.25,1.2,.4,1),bottom .46s cubic-bezier(.25,1.2,.4,1),background-color .24s,color .24s,opacity .22s,transform .46s cubic-bezier(.25,1.35,.4,1)}
@@ -21,9 +23,8 @@
 .xag{position:absolute;left:50%;bottom:20px;width:140px;height:40px;margin-left:-70px;font-size:14px;font-weight:500;color:rgba(255,255,255,.8)}.xend.on .xag{pointer-events:auto}
 .xlr{position:absolute;left:0;right:0;bottom:74px;display:none;justify-content:center;gap:34px}.xm2 .xlr{display:flex}.xlr button{position:relative;width:68px;height:68px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.14);color:#fff;transition:transform .2s}.xlr .xr{background:#fff;color:var(--ink)}.xlr button:active{transform:scale(.92)}.xend.on .xlr button{pointer-events:auto}
 /* version 2: what this swipe will do */
-.xmk{position:absolute;left:146px;top:322px;width:100px;z-index:4;pointer-events:none;opacity:0;text-align:center}.xmk i{display:grid;place-items:center;width:100px;height:100px;border-radius:50%;background:rgba(20,14,16,.62);color:#fff;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:background-color .16s,color .16s}.xmk.hot i{background:#fff;color:var(--ink)}.xmk.hot.l i{background:#3a3436;color:#fff}
+.xmk{position:absolute;left:146px;top:322px;width:100px;z-index:4;pointer-events:none;opacity:0;text-align:center}.xmk i{display:grid;place-items:center;width:100px;height:100px;border-radius:50%;background:rgba(20,14,16,.62);color:#fff;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:background-color .16s,color .16s}.xmk.hot i{background:var(--brand);color:var(--ink)}.xmk.hot.l i{background:#fff}
 .xmk span{position:absolute;left:50%;top:110px;transform:translateX(-50%);font-size:15px;line-height:22px;font-weight:600;white-space:nowrap;text-shadow:0 1px 10px rgba(0,0,0,.6)}
-.xno{position:absolute;inset:0;z-index:5;background:rgba(20,14,16,.82);display:grid;place-items:center;align-content:center;gap:16px;font-size:15px;color:rgba(255,255,255,.7)}.xno button{height:40px;padding:0 20px;border-radius:20px;background:rgba(255,255,255,.14);font-size:14px;font-weight:600;color:#fff}
 .xgh{position:absolute;z-index:7;overflow:hidden;background:#000;pointer-events:none;will-change:transform,opacity;box-shadow:0 18px 50px rgba(0,0,0,.45)}.xgh canvas{position:absolute;inset:0;width:100%;height:100%}
 /* version 3: Save is always there */
 .xsv{position:absolute;left:301px;top:606px;width:72px;height:72px;z-index:5;border-radius:36px;background:#fff;color:var(--ink);box-shadow:0 8px 26px rgba(0,0,0,.35);display:none;touch-action:none;transition:width .42s cubic-bezier(.25,1.3,.4,1),left .42s cubic-bezier(.25,1.3,.4,1),background-color .2s,opacity .2s}
@@ -41,24 +42,31 @@
 .xf .xhost{border-radius:0}.xft{position:absolute;left:0;right:0;top:118px;text-align:center;font-style:normal;font-size:20px;line-height:30px;font-weight:600;text-shadow:0 2px 18px rgba(0,0,0,.6);pointer-events:none;opacity:0;z-index:3}.xld{position:absolute;inset:0;background-size:cover;background-position:50%;filter:blur(22px) brightness(.5);transition:opacity .35s;pointer-events:none}
 /* the ring and the badge stay bright; only the icon dims */
 .ti{opacity:1}.ti>svg:first-child{opacity:.45;transition:opacity .2s}.ti.on>svg:first-child{opacity:1}
-/* "is ready" shows at the top so it never covers Play; a toast with Undo sits above the card button */
-.toast.ft{top:132px}.toast.ft.xu{top:612px}.app:has(.toast.xu) .xhint b{bottom:102px}
+/* "is ready" shows at the top so it never covers Play */
+.toast.ft{top:132px}
 .finfo b{max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* game or video, said once in the corner */
 .xtag{position:absolute;left:calc(14px + 8px*var(--f,0));top:calc(14px + 80px*var(--f,0));z-index:3;height:28px;padding:0 11px 0 9px;display:flex;align-items:center;gap:6px;border-radius:14px;background:rgba(20,14,16,.5);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);font-size:12px;line-height:18px;font-weight:500;pointer-events:none;transition:opacity .22s}.xgm .xtag svg{color:#ECE290}.xvd .xtag svg{margin-left:1px}.fi.act .xtag{opacity:0}
-/* a game at rest: a hand shows what to do */
+/* how to play: a soft ring with a dot in it, never a hand */
 .fi:not(.playing) .xhost *{pointer-events:none!important}
-.xhint{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;transition:opacity .28s;background:linear-gradient(transparent 62%,rgba(20,14,16,.55))}.fi.hint .xhint{opacity:1}
-.xhint b{position:absolute;left:0;right:0;bottom:62px;text-align:center;font-size:17px;line-height:26px;font-weight:600;text-shadow:0 1px 10px rgba(0,0,0,.6)}.xm3 .xhint b{bottom:78px}
-.xhd{position:absolute;left:172px;top:418px;filter:drop-shadow(0 6px 12px rgba(0,0,0,.35));animation:xtap 1.9s cubic-bezier(.4,0,.3,1) infinite;transform-origin:30% 0}
-.xhint i{position:absolute;left:153px;top:392px;width:72px;height:72px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(255,255,255,.6);animation:xring 1.9s ease-out infinite}.xhint i::after{content:"";position:absolute;inset:14px;border-radius:50%;background:rgba(255,255,255,.28)}
-.xpt,.xhint .sl{display:none}:is(.xm1,.xgd) .xhint.move :is(.xpt,.sl){display:block}:is(.xm1,.xgd) .xhint.move :is(i,.tp_){display:none}
-:is(.xm1,.xgd) .xhint.move .xhd{top:436px;animation:xslide 2.6s cubic-bezier(.45,.05,.4,.95) infinite}.fi.xgd .xhint{opacity:1;background:none}
-.xpt{position:absolute;left:88px;top:428px;filter:drop-shadow(0 1px 6px rgba(0,0,0,.45))}
+.xhint{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;transition:opacity .28s}.fi.hint .xhint,.fi.xgd .xhint{opacity:1}
+.xhint i{position:absolute;left:50%;top:398px;width:104px;height:104px;margin-left:-52px;border-radius:50%;background:rgba(255,255,255,.14);-webkit-backdrop-filter:brightness(.74);backdrop-filter:brightness(.74);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.46),0 6px 30px rgba(20,14,16,.2)}
+.xhint em{position:absolute;left:31px;top:31px;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.94);box-shadow:0 4px 16px rgba(20,14,16,.36);animation:xg-tap 1.5s cubic-bezier(.4,0,.2,1) infinite}
+:is(.xm1 .fi:not(.xgd),.fi.xgd) .g-slide em{animation:xg-slide 2s cubic-bezier(.45,0,.4,1) infinite}.fi.xgd .g-pull em{animation:xg-pull 1.9s cubic-bezier(.4,0,.2,1) infinite}
 .fi:not(.hint):not(.xgd) .xhint *{animation:none!important}
-@keyframes xtap{0%,55%,100%{transform:translateY(8px) scale(1.06)}26%,36%{transform:translateY(0) scale(.94)}}
-@keyframes xring{0%,24%{transform:scale(.55);opacity:0}34%{opacity:1}78%,100%{transform:scale(1.35);opacity:0}}
-@keyframes xslide{0%,100%{transform:translateX(0)}25%{transform:translateX(-68px)}75%{transform:translateX(68px)}}
+@keyframes xg-tap{0%,60%,100%{transform:none}28%{transform:scale(.7)}}
+@keyframes xg-slide{0%,100%{transform:none}25%{transform:translateX(-28px)}75%{transform:translateX(28px)}}
+@keyframes xg-pull{0%,12%{transform:none}58%,70%{transform:translateY(58px)}78%,100%{transform:none}}
+/* onboarding: how the app works, with a finger */
+.xob{position:absolute;inset:0;z-index:30;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s}.xobOn .xob{opacity:1;visibility:visible}
+:is(.htop,.tbar,.hbot,.finfo,.xsw){transition:opacity .3s}.xobOn :is(.htop,.tbar,.hbot,.finfo,.xsw,.xhint){opacity:0!important;pointer-events:none!important}
+.xob .gl{position:absolute;top:46px;bottom:150px;width:150px;opacity:0}.xob .gl.l{left:0;background:radial-gradient(100% 52% at 0 50%,rgba(255,255,255,.34),transparent)}.xob .gl.r{right:0;background:radial-gradient(100% 52% at 100% 50%,rgba(236,226,144,.6),transparent)}
+.xob .fg{position:absolute;left:0;top:0;width:0;height:0;opacity:0;will-change:transform}.xobf{position:absolute;left:-43px;top:-12px;filter:drop-shadow(0 18px 22px rgba(0,0,0,.42));transform:rotate(-10deg);transform-origin:43px 12px}
+.xob .fg s{position:absolute;left:-34px;top:-34px;width:68px;height:68px;border-radius:50%;background:rgba(255,255,255,.22);box-shadow:inset 0 0 0 2px rgba(255,255,255,.75);transform:scale(.3);opacity:0;transition:transform .34s cubic-bezier(.2,1.2,.4,1),opacity .2s}.xob .fg.dn s{transform:none;opacity:1}
+.xob .tr{position:absolute;left:0;top:509px;height:46px;border-radius:23px;opacity:0;background:linear-gradient(90deg,rgba(254,222,102,0),rgba(236,226,144,.62))}.xob .tr.b{background:linear-gradient(270deg,rgba(255,255,255,0),rgba(255,255,255,.5))}
+.xob .two{position:absolute;left:26px;right:26px;top:704px;display:flex;justify-content:space-between}.xob .two>div{--q:0;position:relative;width:162px;height:52px;opacity:calc(.5 + .5*var(--q))}.xob .two i{position:absolute;top:0;left:0;width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.12);display:grid;place-items:center;transform:translateX(calc(-5px*var(--q))) scale(calc(1 + .08*var(--q)))}.xob .two i::before{content:"";position:absolute;inset:0;border-radius:50%;background:#fff;opacity:var(--q)}.xob .two i svg{position:relative}.xob .two i svg path{stroke:color-mix(in srgb,#140E10 calc(100%*var(--q)),#fff)}
+.xob .two .r i{left:auto;right:0;transform:translateX(calc(5px*var(--q))) scale(calc(1 + .08*var(--q)))}.xob .two .r i::before{background:var(--brand)}.xob .two b{position:absolute;left:66px;top:2px;font-size:20px;line-height:28px;font-weight:600}.xob .two span{position:absolute;left:66px;top:30px;font-size:13px;line-height:18px;color:rgba(255,255,255,.66);white-space:nowrap}.xob .two .r b,.xob .two .r span{left:auto;right:66px}
+.xob .ok{position:absolute;left:50%;top:776px;width:132px;height:46px;margin-left:-66px;border-radius:23px;background:rgba(255,255,255,.13);color:#fff;font-size:15px;font-weight:600;display:grid;place-items:center;padding:0}.xobOn .xob .ok{pointer-events:auto}.xob .ok:active{background:rgba(255,255,255,.22)}
 /* a video looks like a video: a line that runs, and the game it is from */
 .xmd{position:absolute;inset:auto 0 0 0;height:130px;z-index:2;pointer-events:none;background:linear-gradient(transparent,rgba(20,14,16,.7))}
 .xfg{position:absolute;left:calc(14px + 8px*var(--f,0));bottom:32px;height:42px;padding:0 14px 0 46px;border-radius:14px;background:rgba(20,14,16,.5);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);text-align:left;pointer-events:auto;color:#fff}.xfg img{position:absolute;left:5px;top:5px;width:32px;height:32px;border-radius:9px;object-fit:cover}.xfg b{display:block;font-size:12px;line-height:16px;font-weight:600}.xfg span{display:block;font-size:11px;line-height:15px;color:rgba(255,255,255,.7)}.xfg:active{filter:brightness(1.2)}
@@ -74,7 +82,7 @@ html.phone.xfs,html.phone.xfs body{height:auto}html.phone.xfs body{overflow:visi
 html.phone.xfs{overscroll-behavior:none;scrollbar-width:none}html.phone.xfs::-webkit-scrollbar{display:none}
 .xfs-ov{position:fixed;inset:0;height:100lvh;z-index:99;background:rgba(12,8,9,.93);display:flex;align-items:center;justify-content:center;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .xfs-in{display:flex;flex-direction:column;align-items:center;color:#fff;pointer-events:none;text-align:center;margin-top:-22vh}.xfs-in b{font:700 26px/32px var(--font);margin-top:22px}.xfs-in span{font:500 16px/22px var(--font);color:rgba(255,255,255,.66);margin-top:4px}
-.xfs-in i{width:56px;height:150px;position:relative;display:block}.xfs-in i:before{content:"";position:absolute;left:18px;top:14px;width:4px;height:92px;margin-left:-2px;border-radius:2px;background:linear-gradient(rgba(255,255,255,.75),rgba(255,255,255,0))}.xfs-hd{position:absolute;left:0;top:76px;animation:xfsup 1.7s cubic-bezier(.4,0,.2,1) infinite}
-@keyframes xfsup{0%{transform:none;opacity:0}16%{opacity:1}70%{transform:translateY(-66px);opacity:1}92%,100%{transform:translateY(-70px);opacity:0}}
+.xfs-in svg{animation:xfsup 1.4s cubic-bezier(.4,0,.2,1) infinite}
+@keyframes xfsup{0%{transform:translateY(10px);opacity:0}40%{opacity:1}100%{transform:translateY(-14px);opacity:0}}
 .xfs-ov button{position:absolute;left:50%;top:calc(100svh - 84px);transform:translateX(-50%);border:0;background:none;color:rgba(255,255,255,.6);font:600 15px/44px var(--font);padding:0 24px}
 html.xfs-on .xfs-ov{display:none}

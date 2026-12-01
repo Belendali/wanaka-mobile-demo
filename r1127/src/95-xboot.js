@@ -6,7 +6,7 @@
   if(!('ontouchstart' in window)||navigator.standalone===true||matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches||!R.classList.contains('phone')) return;
   try{ history.scrollRestoration='manual'; }catch(e){}
   const tall=document.createElement('div'); tall.className='xfs-tall'; document.body.appendChild(tall); R.classList.add('xfs');
-  const hand=document.querySelector('.xhd'), ov=WK.h('<div class="xfs-ov"><div class="xfs-in"><i>'+(hand?hand.outerHTML.replace('xhd','xfs-hd'):'')+'</i><b>Swipe up</b><span>for full screen</span></div><button type="button">Skip</button></div>'); document.body.appendChild(ov);
+  const ov=WK.h('<div class="xfs-ov"><div class="xfs-in"><svg width="40" height="44" viewBox="0 0 40 44" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20 20 6l14 14M6 38l14-14 14 14"/></svg><b>Swipe up</b><span>to hide the browser bars</span></div><button type="button">Skip</button></div>'); document.body.appendChild(ov);
   const NEED=140; let lock=false, down=0, w=innerWidth, top=innerHeight;
   const set=v=>{ lock=v; R.classList.toggle('xfs-on',v); ov.style.opacity=''; if(v){ w=innerWidth; top=innerHeight; } setTimeout(WK.fit,60); setTimeout(WK.fit,420); };
   const look=()=>{ if(lock) return; ov.style.opacity=String(Math.max(0,1-scrollY/(NEED*1.6))); if(!down&&scrollY>=NEED) set(true); };
