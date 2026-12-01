@@ -5,9 +5,9 @@ const REEL=F.REEL, items=F.items, feed=$('.feed',root), hp=$('.hp1',root), tis=$
 const T={dl:10000,offer:9000,demo:26000,least:8000,hint:520};      /* ms: download · when the offer may show · demo length · earliest a loss ends it · when the hand shows */
 const POSE={sling:1500,neon:520};      /* a still start plays this long behind the picture, then stops on that frame */
 const buzz=n=>{ try{ navigator.vibrate&&navigator.vibrate(n); }catch(_){} };
-const H2=529, hgt=()=>mode===2?H2:mode===5?721:609+14*F.c, moves=r=>r.start==='move'&&mode<3;      /* 3A, 3B: at rest every game stands still, a tap plays it */
+const H2=529, hgt=()=>mode===2?H2:mode===5?721:609+14*F.c, moves=r=>mode===5||r.start==='move'&&mode<3;      /* 3A, 3B: at rest every game stands still, a tap plays it. 4: every game is alive and waits */
 const at=()=>F.i, card=k=>$('.fcard',items[k]);
-let mode=1, cur=null, pre=null, busy=false, kept={}, full=null;
+let spinWant=false, mode=1, cur=null, pre=null, busy=false, kept={}, full=null;
 
 /* ---------- live games: a few stay loaded, one runs ---------- */
 const pool={}; let order=[];
@@ -19,17 +19,17 @@ const load=eng=>{ order=order.filter(x=>x!==eng).concat(eng); if(pool[eng]) retu
   return z; };
 const seat=k=>{ const z=load(ENG[REEL[k].id]), c=card(k); if(z.host.parentNode!==c&&!(full&&full.eng===z.eng)){ dim(z); c.insertBefore(z.host,c.firstChild); } return z; };
 /* at rest a game does not play itself: it stands on its first frame, or is already moving and waits for a finger */
-const seen=k=>at()===k&&REEL[k].game&&F.open&&!nav.stack.length&&!full&&!cur;
+const seen=k=>at()===k&&!spin&&REEL[k].game&&F.open&&!nav.stack.length&&!full&&!cur;
 const ready=k=>{ const s=kept[REEL[k].id]; return !!(s&&s.ready); };
 let prT=0, hiT=0;
 const arrive=k=>{ clearTimeout(prT); clearTimeout(hiT); prT=0; if(!REEL[k].game) return; hiT=setTimeout(()=>{ if(seen(k)&&!ready(k)) items[k].classList.add('hint'); },T.hint); prT=setTimeout(()=>{ prT=0; if(seen(k)&&!(pre&&pre.k===k)) wake(k); },620); };
 const wake=k=>{ sleep(); const r=REEL[k], z=seat(k), q=pre={k,z,on:false}; z.ok().then(async i=>{ if(!i||pre!==q) return; i.resize();
-  if(moves(r)){ if(i.setCalm) i.setCalm(true); i.setMode('attract'); i.start(); }
+  if(moves(r)){ z.posed=false; if(i.setCalm) i.setCalm(true); i.setMode('attract'); i.start(); }
   else { if(!z.posed){ i.setMode('attract'); i.setMode('play'); i.start(); await wait(POSE[z.eng]||500); if(pre!==q) return; i.setMode('pause'); i.stop(); z.posed=true; } i.snapshot(); }
   q.on=true; items[k].classList.add('live'); }); };
 const sleep=()=>{ clearTimeout(hiT); const q=pre; pre=null; if(!q) return; items[q.k].classList.remove('hint'); const i=q.z.inst; if(i){ if(!q.z.posed) i.setMode('attract'); i.stop(); } };
 /* it rests while something else is on screen, and comes back with the card */
-setInterval(()=>{ const ok=F.open&&!nav.stack.length&&!full&&!document.hidden; if(pre&&pre.on&&!pre.z.posed&&pre.z.inst) ok?pre.z.inst.start():pre.z.inst.stop(); if(ok&&!pre&&!cur&&!prT) arrive(at()); if(ok&&obWant&&!document.documentElement.matches('.phone.xfs:not(.xfs-on)')) obShow(); },400);
+setInterval(()=>{ const ok=F.open&&!nav.stack.length&&!full&&!document.hidden; if(pre&&pre.on&&!pre.z.posed&&pre.z.inst) ok?pre.z.inst.start():pre.z.inst.stop(); if(ok&&!pre&&!cur&&!prT) arrive(at()); if(ok) rollWait(); if(ok&&obWant&&!document.documentElement.matches('.phone.xfs:not(.xfs-on)')) obShow(); },400);
 
 /* ---------- the button on a game card ---------- */
 const LAB={own:['play','Play full game',15],load:['','Loading…'],offer:['download','Download full game',18],end:['download','Download full game',20],dl:['','Downloading'],ready:['play','Jump in',15],hide:null};
@@ -96,7 +96,7 @@ function over(){ const c=cur; if(!c||c.state!=='play') return; if(kept[c.id]&&mo
   c.state='over'; c.ot=performance.now(); c.z.inst.setMode('pause'); items[c.k].classList.remove('playing'); app.classList.remove('playingNow'); hp.classList.remove('playingNow');
   const e=$('.xend',items[c.k]), u=$('u',e), b=$('b',e), r=REEL[c.k], num=r.unit&&c.score>0; e.classList.add('on'); u.textContent=num?r.unit:'That was the demo'; b.className=num?'':'t'; if(num) WK.tween(700,t=>b.textContent=Math.round(c.score*t).toLocaleString('en-US')); else b.textContent=r.name;
   const own=kept[c.id]; if(mode===1) set(c.k,own&&own.ready?'ready':'end'); else set(c.k,own&&own.ready&&mode<3?'own':'hide');
-  if(mode===2&&!own&&!nudged) setTimeout(()=>cur===c&&nudge(c.k),700); sv(); if(mode>2&&!own) setTimeout(()=>cur===c&&hop(),650); }
+  if(mode===2&&!own&&!nudged) setTimeout(()=>cur===c&&nudge(c.k),700); sv(); if(mode>2&&!own) setTimeout(()=>cur===c&&hop(),650); if(mode===5) setTimeout(()=>cur===c&&big&&once($('.dn',ba),'hop',900),1700); }
 function again(){ const c=cur; if(!c) return; $('.xend',items[c.k]).classList.remove('on'); const i=c.z.inst; i.setMode('attract'); i.setMode('play'); i.start(); c.state='play'; c.t=0; c.n=performance.now(); c.score=0; c.shown=0; items[c.k].classList.add('playing'); app.classList.add('playingNow'); hp.classList.add('playingNow'); if($('.xb',items[c.k]).dataset.s!=='dl') set(c.k,kept[c.id]&&kept[c.id].d&&mode===1?'dl':'hide'); sv(); }
 function stop(){ const c=cur; if(!c) return; cur=null; unguide(); clearInterval(c.tick); const el=items[c.k]; if(c.z.inst){ c.z.inst.setMode('attract'); c.z.inst.stop(); } c.z.posed=false; el.classList.remove('live','playing','act'); app.classList.remove('playingNow'); hp.classList.remove('playingNow'); $('.xend',el).classList.remove('on'); rest(c.k); WK.playVideos(); }
 
@@ -217,15 +217,10 @@ bUp.off=k=>F.set(k);
 const bSave=(u,k)=>{ const vis=seg(u,60,340)*(1-seg(u,1300,1500)), press=seg(u,620,740)*(1-seg(u,900,1040)), g=seg(u,1000,1700), q=ease(g), b=WK.rect(lb), x=lerp(317,b.x+b.w/2,q), y=lerp(728,b.y+b.h/2,q*q); Q.style.scale=1-.07*press; paw(306,732,vis,press,62);
   om.style.opacity=g>0&&g<1?1:0; om.style.transform=`translate(${x-22}px,${y-30-26*Math.sin(Math.PI*q)}px) scale(${lerp(1.5,.8,q)})`; lb.style.scale=1+.16*Math.sin(Math.PI*seg(u,1660,2060)); };
 const bIn=u=>{ const b=WK.rect(lb), vis=seg(u,60,340)*(1-seg(u,1700,1950)), a=seg(u,500,620)*(1-seg(u,800,950)); paw(b.x+b.w/2-8,b.y+b.h/2,vis,a,58); lb.style.scale=1+.07*Math.sin(u/190)*vis; };
-/* 4: the card comes up to the paw, and goes back */
-const bOpen=(u,k)=>{ if(zK!==k) tell(k); const vis=seg(u,60,340)*(1-seg(u,860,1080)), press=seg(u,480,600)*(1-seg(u,720,840)), q=backE(seg(u,700,1250)); zset(u<700?0:q); app.classList.toggle('xbig',u>760); paw(196,420,vis,press,3); };
-const bBack=(u,k)=>{ if(zK!==k) tell(k); const vis=seg(u,60,340)*(1-seg(u,900,1120)), press=seg(u,560,680)*(1-seg(u,800,920)), q=1-ease(seg(u,760,1220)); zset(q); app.classList.toggle('xbig',u<800); paw(50,786,vis,press,-14); };
-bOpen.off=bBack.off=()=>{ if(ob) return; app.classList.remove('xbig'); if(!big&&z5>0) zTo(0); };
 bSave.off=()=>{ om.style.opacity=0; Q.style.scale=lb.style.scale=''; }; bIn.off=()=>{ lb.style.scale=''; };
 const SC={2:[['Play up here',2400,bTap],['Slide right to save',2600,bSlide(1)],['Slide left for the next',2600,bSlide(-1)]],
  3:[['Drag it into the box',3300,bBox],['Swipe up for the next',2300,bUp]],
- 4:[['Tap to save the game',2200,bSave],['Your games live here',2100,bIn],['Swipe up for the next',2300,bUp]],
- 5:[['Swipe up for the next',2300,bUp],['Tap the card to play',2200,bOpen],['Tap here to come back',2100,bBack]]};
+ 4:[['Tap to save the game',2200,bSave],['Your games live here',2100,bIn],['Swipe up for the next',2300,bUp]]};
 const beat=n=>{ ob.b=n; ob.t0=0; const t=SC[mode][n][0]; if(oB.textContent!==t){ if(!oB.textContent) oB.textContent=t; else { oB.style.opacity=0; setTimeout(()=>{ oB.textContent=t; oB.style.opacity=''; },150); } } };
 const obFrame=n=>{ if(!ob) return; requestAnimationFrame(obFrame); if(!ob.t0) ob.t0=n; const L=SC[mode], s=L[ob.b], u=n-ob.t0; s[2](Math.min(u,s[1]),ob.k,ob.c); if(u>=s[1]){ if(s[2].off) s[2].off(ob.k,ob.c); oS.style.opacity=0; beat((ob.b+1)%L.length); } };
 const obShow=()=>{ obWant=false; if(ob||!SC[mode]||cur||busy) return; obSeen[mode]=true; hushNudge(); clearTimeout(mvT); const k=at(), c=card(k); ob={k,c,b:0,t0:0,m:mode}; oB.textContent=''; om.src=I+REEL[k].cover+'.webp'; items[k].classList.add('top'); app.classList.add('xobOn'); beat(0); requestAnimationFrame(obFrame); };
@@ -284,19 +279,30 @@ xtb(); putRing();
 /* ---------- 4: a smaller card on a reel, like a scroll. Everything is the app's until the card is tapped and grows; then everything in it is the game's ---------- */
 const ROLL=494, Y5=182, H5=480, PLS='<svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"><path d="M12.500 4.500v8h-8M4.500 4.500l8 8M17.500 25.500v-8h8M25.500 25.500l-8-8"/></svg>';
 const wt=h('<div class="xwt"></div>'), R=h(`<button type="button" class="xbs" aria-label="Save">${LB}</button>`), ba=h(`<div class="xba"><button type="button" class="dn" aria-label="Back to the feed">${PLS}</button><div class="nm"><b></b><span></span></div></div>`); ba.appendChild(R); hp.appendChild(wt); hp.appendChild(ba);
-items.forEach((el,k)=>{ if(REEL[k].game) card(k).appendChild(h(`<em class="xpl">${WK.ic('play',26)}</em>`)); });
+const tp=h(`<div class="xtp"><i></i><i></i><b></b><img src="${I}paw-cat2.webp" alt="" draggable="false"></div>`); hp.appendChild(tp);
 let big=false, z5=0, zA=null, zK=0, cmF=0; $('.nm b',ba).textContent=REEL[0].name; $('.nm span',ba).textContent=REEL[0].by;
 /* the reel: the card before and the card after roll away and fade */
 const NR=items.length, off=(k,p)=>{ const d=((k-p)%NR+NR)%NR; return d>NR/2?d-NR:d; };
-const wheel=p=>items.forEach((el,k)=>{ const d=off(k,p), m=Math.abs(d), g=Math.sign(d), t=el.style; if(m>=1.5){ if(t.visibility!=='hidden') t.visibility='hidden'; return; } const n=Math.min(1,m); t.visibility=''; t.setProperty('--d',n.toFixed(3)); t.transformOrigin=`196.5px ${d>0?Y5:Y5+H5}px`; t.transform=`translateY(${(p*F.STEP+d*ROLL+g*z5*150*n).toFixed(2)}px)`+(m>.001?` perspective(900px) rotateX(${(-34*g*Math.min(1.3,m)).toFixed(2)}deg) scale(${(1-.1*n).toFixed(4)})`:''); t.opacity=m<.001?'':((1-.36*n)*(1-Math.max(clamp(z5,0,1),cmF)*n)).toFixed(3); });
+const wheel=p=>items.forEach((el,k)=>{ const d=off(k,p), m=Math.abs(d), g=Math.sign(d), t=el.style; if(m>=1.5){ if(t.visibility!=='hidden') t.visibility='hidden'; return; } const n=Math.min(1,m), y=d>0?-H5/2:H5/2, near=clamp(1-m*1.6,0,1), f=lerp(1,lerp(lerp(.95,1.06,foc),1,Math.max(clamp(z5,0,1),cmF)),near); t.visibility=''; t.setProperty('--d',n.toFixed(3)); t.transformOrigin=`196.5px ${Y5+H5/2}px`;
+  t.translate=`0px ${(p*F.STEP+d*ROLL+g*(z5*150+foc*15)*n).toFixed(2)}px`; t.transform=(m>.001?`translateY(${y}px) perspective(900px) rotateX(${(-34*g*Math.min(1.3,m)).toFixed(2)}deg) scale(${(1-.1*n).toFixed(4)}) translateY(${-y}px)`:'')+` scale(${f.toFixed(4)})`; t.opacity=m<.001?'':((1-.36*n)*(1-Math.max(clamp(z5,0,1),cmF)*n)).toFixed(3); });
+/* it stops in the middle: the card comes a little closer, and asks for a tap */
+let foc=0, focTo=0, fA=null, spin=null, cutT=0, met=false, lastR=0;
+const focus=on=>{ const to=on?1:0; if(to===focTo) return; focTo=to; if(fA) fA.stop(); beckon(); fA=WK.spring(foc,to,q=>{ foc=q; wheel(F.p); },on?{response:.5,damping:.5}:{response:.26,damping:.9}); if(on){ buzz(6); setTimeout(beckon,460); } };
+function beckon(){ const k=at(), on=mode===5&&!big&&focTo===1&&foc>.7&&!spin&&!spinWant&&REEL[k].game&&F.open&&!nav.stack.length&&!WK.sheets.length&&!full; hp.classList.toggle('beck',on); hp.classList.toggle('paw5',!met); items.forEach((e,j)=>e.classList.toggle('beck5',on&&j===k)); }
+setInterval(()=>{ if(mode===5) beckon(); },400);
+/* the way in: the reel rolls by and lands */
+const rollWait=()=>{ if(spinWant&&mode===5&&F.open&&!nav.stack.length&&!full&&!document.hidden&&!document.documentElement.matches('.phone.xfs:not(.xfs-on)')) rollIn(); };
+const rollIn=()=>{ spinWant=false; const k=at(), z=spin={k}, n=7, t0=performance.now(), ms=1700; focus(false); foc=0; sleep(); const fr=now=>{ if(spin!==z) return; const t=clamp((now-t0)/ms,0,1), u=t-1, q=1+1.5*u*u*u+.5*u*u; F.set(k-n+n*q); feed.style.opacity=clamp(t*8,0,1); if(t<1) return requestAnimationFrame(fr); land5(); }; requestAnimationFrame(fr); };
+const land5=()=>{ if(!spin) return; const k=spin.k; spin=null; feed.style.opacity=''; gate(k); arrive(k); F.go(k); };
+feed.addEventListener('pointerdown',()=>{ if(spin){ cutT=performance.now(); land5(); } },true);
 const roll=k=>{ const p=F.p; if(Math.abs(k-p)>NR/2) F.set(p+(k>p?NR:-NR)); F.go(k); };
 const unwheel=()=>items.forEach((el,k)=>{ el.style.cssText=`transform:translateY(${k*F.STEP}px)`; });
 const zset=q=>{ z5=q; const c=clamp(q,0,1); items[zK].style.setProperty('--z',q.toFixed(4)); hp.style.setProperty('--zc',c.toFixed(4)); ba.style.transform=`translateY(${(1-q)*112}px)`; ba.style.opacity=clamp(q*2-.4,0,1); wheel(F.p); };
-const zTo=(to,v)=>{ if(zA) zA.stop(); zA=WK.spring(z5,to,zset,{response:to?.46:.42,damping:to?.8:.86,v:v||0}); return zA.done; };
+const zTo=(to,v)=>{ if(zA) zA.stop(); zA=WK.spring(z5,to,zset,{response:to?.44:.42,damping:to?.74:.82,v:v||0}); return zA.done; };
 const tell=k=>{ zK=k; $('.nm b',ba).textContent=REEL[k].name; $('.nm span',ba).textContent=REEL[k].by; };
 const go5=on=>{ const c=cur; if(!c) return; c.state=on?'play':'hold'; items[c.k].classList.toggle('playing',on); app.classList.toggle('playingNow',on); hp.classList.toggle('playingNow',on); const i=c.z.inst; if(on){ i.setMode('play'); i.start(); c.n=performance.now(); } else { unguide(); i.setMode('pause'); i.stop(); try{ i.snapshot(); }catch(_){} } };
-const blow=k=>{ if(big||busy||full) return; obEnd(); big=true; tell(k); F.slim(false); buzz(8); items[k].classList.add('top'); app.classList.add('xbig'); sv(); zTo(1); if(!REEL[k].game) return; if(cur&&cur.k===k&&cur.state==='hold') go5(true); else play(k); };
-const small=(v,now)=>{ if(!big) return; big=false; buzz(6); const c=cur, k=zK; if(c){ if(c.state==='play') go5(false); else if(c.state!=='full') stop(); } if(REEL[k].game===undefined||!REEL[k].game){ if(items[k].classList.contains('psd')) pauseV(k,false); WK.playVideos(); } app.classList.remove('xbig'); const end=()=>{ if(!big) items[k].classList.remove('top'); }; if(now){ if(zA) zA.stop(); zset(0); end(); } else zTo(0,v).then(end); };
+const blow=k=>{ if(big||busy||full||spin||performance.now()-cutT<400) return; obEnd(); big=true; met=true; beckon(); tell(k); F.slim(false); buzz(8); items[k].classList.add('top'); app.classList.add('xbig'); sv(); zTo(1); if(!REEL[k].game) return; if(cur&&cur.k===k&&cur.state==='hold') go5(true); else play(k); };
+const small=(v,now)=>{ if(!big) return; big=false; buzz(6); const c=cur, k=zK; if(c){ if(c.state==='play') go5(false); else if(c.state!=='full') stop(); } if(REEL[k].game===undefined||!REEL[k].game){ if(items[k].classList.contains('psd')) pauseV(k,false); WK.playVideos(); } app.classList.remove('xbig'); const end=()=>{ if(big) return; items[k].classList.remove('top'); beckon(); }; if(now){ if(zA) zA.stop(); zset(0); end(); } else zTo(0,v).then(end); };
 $('.dn',ba).addEventListener('click',e=>{ e.stopPropagation(); small(); });
 R.addEventListener('click',e=>tapSave(e));
 /* the strip under the picture: pull it up or down and the card comes back with the finger */
@@ -314,13 +320,13 @@ WK.xp={
  can:s=>mode!==2&&can(s), canX:s=>F.pane!==1?true:mode===1||mode>3?can(s)&&!(steers(at())&&s.y0>74&&s.y0<690):false,
  get playing(){ return !!cur&&cur.state==='play'; },
  get pitch(){ return mode===5?ROLL:0; },
- follow(p){ gate(p); if(mode===5) wheel(p); if(bleed) spread(p); },
+ follow(p){ if(mode===5){ wheel(p); const r=Math.round(p); if(r!==lastR){ lastR=r; buzz(3); } if(spin) return; focus(Math.abs(p-r)<.012); } gate(p); if(bleed) spread(p); },
  look(on){ bleed=on; $$('.xlk').forEach(b=>b.classList.toggle('on',on)); hp.classList.toggle('bleed',on); items.forEach(e=>e.style.removeProperty('--f')); if(on) spread(F.p); },
  moved(k){ if(cur&&cur.k!==k) stop(); if(pre&&pre.k!==k) sleep(); hushOne(); rest(k); arrive(k); items.forEach((e,j)=>{ if(j!==k&&e.classList.contains('psd')) e.classList.remove('psd'); }); sv(); clearTimeout(mvT); mvT=setTimeout(()=>{ if(at()!==k) return; if(mode>2&&!kept[REEL[k].id]) hop(); },1900); pad(); if(mode===2) F.slim(false); },
  tap(k){ if(mode===5&&!big){ if(at()!==k) roll(k); else if(REEL[k].game&&ready(k)) openFull(REEL[k].id,{from:card(k)}); else blow(k); return true; } if(!REEL[k].game){ if(tpT){ clearTimeout(tpT); tpT=0; } else tpT=setTimeout(()=>{ tpT=0; if(at()!==k) return; const on=!items[k].classList.contains('psd'); pauseV(k,on); if(!on) WK.playVideos(); },250); return false; } if(at()!==k) return true; if(cur&&cur.k===k){ if(mode===2&&cur.state==='over'&&performance.now()-cur.ot>700) again(); return true; } if(ready(k)) return openFull(REEL[k].id,{from:card(k)}),true; play(k); return true; },
  save(k){ const id=REEL[k].id; if(kept[id]){ WK.pop($('.f-save em',items[k]),1.25); return true; } const e=$('.f-save em',items[k]), q=WK.rect(e); WK.pop(e,1.25); WK.sparks(root,q.x+q.w/2,q.y+4,['#FFC60A','#fede66']); keep(id); sv(); if(cur&&cur.k===k&&mode===1&&REEL[k].game) set(k,'dl'); return true; },
  reset(){ obEnd(); small(0,true); stop(); sleep(); hushNudge(); if(lift){ lift.done=true; lift=null; } busy=false; settle(); items.forEach((_,k)=>under(k,0)); hp.classList.remove('lifting'); $$('.xgh,.xdp',root).forEach(n=>n.remove()); B.classList.remove('hot','open','gulp','hop'); S.classList.remove('held'); mark(0); kept={}; items.forEach((el,k)=>{ if(el.classList.contains('psd')) pauseV(k,false); unpose(card(k)); el.classList.remove('top','hint'); const e=$('.f-save em',el); if(e) e.innerHTML=WK.ic('save',20); if(REEL[k].liked) F.like(k,false); rest(k); }); badge(); paint(); pad(); lbPaint(); },
- mode(m,quiet){ if(!quiet){ obEnd(); obWant=!!SC[m]&&(!obSeen[m]||mode===m); } small(0,true); if(m!==mode) sleep(); const was=mode; mode=m; if(m===5){ F.slim(false); wheel(F.p); } else if(was===5) unwheel(); app.classList.toggle('xv4',m===4); app.classList.toggle('xv5',m===5); L.inst=['fire']; L.saved=['candy','land']; L.upd=[['fire','4.8']]; L.hist=[['still','Played 6h ago',0]]; hp.classList.remove('xm1','xm2','xm3','xm4','xm5'); hp.classList.add('xm'+m); Object.values(pool).forEach(z=>{ if(z.inst) z.inst.resize(); }); putRing(); xtb(); pad(); knob(0); svS=''; sv(); items.forEach((e,k)=>rest(k)); nudged=false; gate(F.p); arrive(at()); $$('.xsw button',app).forEach((b,i)=>{ if(i<5) b.classList.toggle('on',i===m-1); }); clearTimeout(ndT); clearTimeout(mvT); if(m>2&&!obWant) mvT=setTimeout(hop,1900); try{ history.replaceState(null,'','#'+m); }catch(_){} },
+ mode(m,quiet){ if(!quiet){ obEnd(); obWant=!!SC[m]&&(!obSeen[m]||mode===m); } small(0,true); if(m!==mode) sleep(); if(cur&&cur.state==='hold') stop(); const was=mode, sk=spin&&spin.k; mode=m; spin=null; spinWant=false; if(sk!==null) F.set(sk); feed.style.opacity=''; if(m===5){ F.slim(false); foc=focTo=0; met=false; wheel(F.p); if(!quiet) spinWant=true; else focus(true); } else if(was===5) unwheel(); app.classList.toggle('xv4',m===4); app.classList.toggle('xv5',m===5); L.inst=['fire']; L.saved=['candy','land']; L.upd=[['fire','4.8']]; L.hist=[['still','Played 6h ago',0]]; hp.classList.remove('xm1','xm2','xm3','xm4','xm5'); hp.classList.add('xm'+m); Object.values(pool).forEach(z=>{ if(z.inst) z.inst.resize(); }); putRing(); xtb(); pad(); knob(0); svS=''; sv(); items.forEach((e,k)=>rest(k)); nudged=false; gate(F.p); beckon(); if(m!==5) arrive(at()); else if(spinWant) setTimeout(rollWait,90); $$('.xsw button',app).forEach((b,i)=>{ if(i<5) b.classList.toggle('on',i===m-1); }); clearTimeout(ndT); clearTimeout(mvT); if(m>2&&!obWant) mvT=setTimeout(hop,1900); try{ history.replaceState(null,'','#'+m); }catch(_){} },
  get m(){return mode}, lib(){ this.mode(mode,true); WK.tab(1,{quiet:true}); }, T, get cur(){return cur}, get pre(){return pre}, get bleed(){return bleed}, get big(){return big}, get kept(){return kept}
 };
 const hushOne=()=>{ clearTimeout(ndT); if(nd){ const z=nd; nd=null; z.dead=true; under(z.k,0); unpose(card(z.k)); items[z.k].classList.remove('top'); mark(0); } };
