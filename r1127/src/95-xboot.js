@@ -1,6 +1,6 @@
-/* #1 … #5 open one version · the two video looks */
+/* #1 … #4 open one version · the two video looks */
 (()=>{ const WK=window.WK, say=document.querySelector('#say'), d=WK.h('<div class="vlook"><span>视频样式</span><button type="button" class="on">卡片</button><button type="button">铺满</button></div>'); say.after(d); const b=[...d.querySelectorAll('button')]; b.forEach((x,i)=>x.addEventListener('click',()=>{ b.forEach(y=>y.classList.toggle('on',y===x)); WK.xp.look(i===1); })); })();
-(()=>{ const go=()=>{ const n=+location.hash.slice(1); if(n>=1&&n<=5) document.querySelector('#flows').children[n-1].click(); }; const first=window.WK_HASH; if(first>=1&&first<=5) document.querySelector('#flows').children[first-1].click(); addEventListener('hashchange',()=>{ if(+location.hash.slice(1)!==WK.xp.m) go(); }); })();
+(()=>{ const N=()=>Math.min(4,+location.hash.slice(1)||0), go=n=>{ if(n>=1) document.querySelector('#flows').children[n-1].click(); }; go(Math.min(4,window.WK_HASH||0)); addEventListener('hashchange',()=>{ if(N()!==WK.xp.n) go(N()); }); })();   /* an old #5 still opens 4 */
 /* phone browser: the document is made taller, one swipe up hides the browser's bars, then it locks there */
 (()=>{ const R=document.documentElement, WK=window.WK, stage=document.querySelector('.stage');
   if(!('ontouchstart' in window)||navigator.standalone===true||matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches||!R.classList.contains('phone')) return;

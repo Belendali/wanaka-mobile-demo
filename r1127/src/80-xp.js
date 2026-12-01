@@ -5,7 +5,7 @@ const REEL=F.REEL, items=F.items, feed=$('.feed',root), hp=$('.hp1',root), tis=$
 const T={dl:10000,offer:9000,demo:26000,least:8000,hint:520};      /* ms: download · when the offer may show · demo length · earliest a loss ends it · when the hand shows */
 const POSE={sling:1500,neon:520};      /* a still start plays this long behind the picture, then stops on that frame */
 const buzz=n=>{ try{ navigator.vibrate&&navigator.vibrate(n); }catch(_){} };
-const H2=529, hgt=()=>mode===2?H2:mode===5?721:609+14*F.c, moves=r=>mode===5||r.start==='move'&&mode<3;      /* 3A, 3B: at rest every game stands still, a tap plays it. 4: every game is alive and waits */
+const H2=529, hgt=()=>mode===2?H2:mode===5?721:609+14*F.c, moves=r=>mode===5||r.start==='move'&&mode<3;      /* 3: at rest every game stands still, a tap plays it. 4: every game is alive and waits */
 const at=()=>F.i, card=k=>$('.fcard',items[k]);
 let spinWant=false, mode=1, cur=null, pre=null, busy=false, kept={}, full=null;
 
@@ -194,32 +194,26 @@ addEventListener('keydown',e=>{ if(mode!==2||!F.open||nav.stack.length||WK.sheet
 const cm0=WK.comments; WK.comments=(r,o={})=>{ if(mode===2&&o.under&&F.open){ const u=o.under, c=card(at()); o=Object.assign({},o,{under:q=>{ u(q); c.style.height=lerp(H2,214,clamp(q,0,1.02))+'px'; }}); } if(mode===5&&F.open&&o.under){ const u=o.under, g=o.gone, c=card(at()); o=Object.assign({},o,{under:q=>{ u(q); const t=clamp(q,0,1.02); c.style.top=lerp(Y5,82,t)+'px'; c.style.height=lerp(H5,214,t)+'px'; cmF=clamp(q,0,1); c.classList.toggle('cmt',q>.1); wheel(F.p); },gone:()=>{ if(g) g(); cmF=0; c.classList.remove('cmt'); wheel(F.p); }}); } return cm0(r,o); };
 
 /* ---------- onboarding: how the app works, with the cat's paw, on the real first card. Any touch takes over ---------- */
-const PAW=`<img class="xobf" src="${I}paw-cat2.webp" alt="" draggable="false">`;
-const O=h(`<div class="xob"><u class="sc"></u><div class="fg"><s></s>${PAW}</div><div class="xcp"><b></b><button type="button" class="ok">Got it</button></div></div>`);
+/* the cat's hand, drawn: the dark arm, the white mitten, four fingers; .ix is the finger that taps */
+const PAW=u=>{ const E=`url(#e${u})`, ix='M29.6 46A20.5 20.5 0 1 1 70.4 42L75.9 94A21 21 0 1 1 34.1 98Z', md='M67.6 65.8A18.5 18.5 0 1 1 104.4 70.2L99.9 104.1A18 18 0 1 1 64.1 99.9Z', rg='M94.3 85.3A14.5 14.5 0 1 1 121.7 94.7L114.1 121.2A16 16 0 1 1 83.9 110.8Z', th='M10.9 100.9A15 15 0 1 1 35.1 83.1L55.7 108A17 17 0 1 1 28.3 128Z', pm='M27 112C27 90 44 80 68 80C94 80 114 92 114 114C114 132 107 143 98 149C96 157 90 158 85 152C81 163 73 163 69 154C64 163 56 162 53 152C48 158 43 156 41 148C31 141 27 130 27 112Z';
+ return `<svg class="xpaw" viewBox="-2 0 140 232" fill="none" aria-hidden="true"><defs><linearGradient id="g${u}" x1="0" y1="20" x2="0" y2="160" gradientUnits="userSpaceOnUse"><stop stop-color="#fff"/><stop offset=".5" stop-color="#FCF4EA"/><stop offset="1" stop-color="#E9D6BF"/></linearGradient><linearGradient id="e${u}" x1="0" y1="84" x2="0" y2="112" gradientUnits="userSpaceOnUse"><stop stop-color="#C4A180"/><stop offset="1" stop-color="#C4A180" stop-opacity="0"/></linearGradient><linearGradient id="a${u}" x1="36" y1="0" x2="102" y2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#B8733C"/><stop offset=".07" stop-color="#4A3227"/><stop offset=".5" stop-color="#33231D"/><stop offset=".94" stop-color="#2B1D18"/><stop offset="1" stop-color="#8A5530"/></linearGradient></defs><path d="M42 132C39 152 36 182 36 208C36 234 102 234 102 208C102 182 100 152 97 132Z" fill="url(#a${u})"/><g stroke="#C4A180" stroke-width="5" stroke-linejoin="round"><path d="${md}${rg}${th}${pm}"/><path class="ix" d="${ix}"/></g><g fill="url(#g${u})" stroke-linejoin="round"><path d="${pm}"/><path d="${rg}"/><path d="${md}" stroke="${E}" stroke-width="5"/><path d="${md}"/><path d="${th}" stroke="${E}" stroke-width="5"/><path d="${th}"/><g class="ix"><path d="${ix}" stroke="${E}" stroke-width="5"/><path d="${ix}"/><ellipse cx="42" cy="43" rx="5" ry="9" fill="#fff" transform="rotate(12 42 43)"/></g></g></svg>`; };
+const O=h(`<div class="xob"><u class="sc"></u><div class="fg"><s></s>${PAW('xo')}</div><div class="xcp"><b></b><button type="button" class="ok">Got it</button></div></div>`);
 root.appendChild(O); let ob=null, obWant=false; const obSeen={};
 const oF=$('.fg',O), oS=$('.sc',O), oB=$('.xcp b',O);
 const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2, seg=(u,a,b)=>clamp((u-a)/(b-a),0,1), backE=t=>1+2.2*Math.pow(t-1,3)+1.2*Math.pow(t-1,2);
 const paw=(x,y,vis,press=0,rot=0)=>{ oF.style.opacity=vis; oF.style.transform=`translate(${x}px,${y+(1-vis)*22}px) rotate(${rot.toFixed(2)}deg) scale(${1.1-.14*press})`; oF.classList.toggle('dn',press>.5); };
 /* 2: the knob and the card move together */
 const bSlide=d=>(u,k,c)=>{ const g=ease(seg(u,520,1250)), bk=seg(u,1800,2350), dx=d*124*g*(bk?1-backE(bk):1), press=seg(u,330,500)*(1-seg(u,1760,1900)), vis=seg(u,60,340)*(1-seg(u,1800,2000)), x0=197-d*6, x=x0+d*116*g;
-  pose(c,dx); mark(dx,k); under(k,clamp(Math.abs(dx)/180,.02,1)); paw(x,708,vis,press,d*(9*Math.sin(Math.PI*seg(u,520,1250))-3*g)); };
+  pose(c,dx); mark(dx,k); under(k,clamp(Math.abs(dx)/180,.02,1)); paw(x,717,vis,press,d*(9*Math.sin(Math.PI*seg(u,520,1250))-3*g)); };
 const bTap=(u)=>{ const vis=seg(u,60,340)*(1-seg(u,2050,2300)), press=seg(u,520,640)*(1-seg(u,760,900))+seg(u,1250,1370)*(1-seg(u,1490,1630)); oS.style.opacity=.62*vis; paw(196+26*Math.sin(u/520),360,vis,press,4*Math.sin(u/420)); };
-/* 3A: into the box */
-const bBox=(u,k,c)=>{ const m=bc(), vis=seg(u,60,340)*(1-seg(u,2280,2480)), press=seg(u,380,520)*(1-seg(u,2180,2280)), l=ease(seg(u,560,960)), g=ease(seg(u,980,1750)), hot=u>1500&&u<2300, inn=seg(u,2150,2420), come=seg(u,2720,3050);
-  const x=lerp(150,m.x,g), y=lerp(430,m.y-34,g)-46*Math.sin(Math.PI*g)*.8, s=lerp(1,lerp(.34,.2,g),l)*(1-.8*inn);
-  hp.classList.toggle('lifting',u>560&&u<2300); B.classList.toggle('hot',hot); if(u>2300&&!ob.gl){ ob.gl=1; gulp(); } if(u<2200) ob.gl=0;
-  if(come>0){ c.style.transformOrigin='50% 50%'; c.style.transform=`scale(${lerp(.94,1,come)})`; c.style.opacity=come; } else { c.style.transformOrigin='142px 354px'; c.style.transform=`translate3d(${x-150}px,${y-430+inn*60}px,0) scale(${s}) rotate(${-6*Math.sin(Math.PI*g)}deg)`; c.style.opacity=1-inn; } c.style.borderRadius='40px';
-  under(k,come?1-come:clamp(l,.02,1)); paw(x,y,vis,press,-8*Math.sin(Math.PI*g)); };
-bBox.off=(k,c)=>{ hp.classList.remove('lifting'); B.classList.remove('hot','gulp'); c.style.opacity=c.style.borderRadius=''; under(k,0); unpose(c); };
 const bUp=(u,k)=>{ const g=ease(seg(u,480,1080)), bk=seg(u,1500,2000), q=.3*g*(bk?1-backE(bk):1), vis=seg(u,60,340)*(1-seg(u,1450,1650)), press=seg(u,330,470)*(1-seg(u,1400,1520)); F.set(k+q); paw(132,590-200*g,vis,press,4*g); };
 bUp.off=k=>F.set(k);
-/* 3B: a tap, and where it went */
-const bSave=(u,k)=>{ const vis=seg(u,60,340)*(1-seg(u,1300,1500)), press=seg(u,620,740)*(1-seg(u,900,1040)), g=seg(u,1000,1700), q=ease(g), b=WK.rect(lb), x=lerp(317,b.x+b.w/2,q), y=lerp(728,b.y+b.h/2,q*q); Q.style.scale=1-.07*press; paw(306,732,vis,press,62);
+/* 3: a tap, and where it went */
+const bSave=(u,k)=>{ const vis=seg(u,60,340)*(1-seg(u,1300,1500)), press=seg(u,620,740)*(1-seg(u,900,1040)), g=seg(u,1000,1700), q=ease(g), b=WK.rect(lb), x=lerp(317,b.x+b.w/2,q), y=lerp(728,b.y+b.h/2,q*q); Q.style.scale=1-.07*press; paw(296,750,vis,press,50);
   om.style.opacity=g>0&&g<1?1:0; om.style.transform=`translate(${x-22}px,${y-30-26*Math.sin(Math.PI*q)}px) scale(${lerp(1.5,.8,q)})`; lb.style.scale=1+.16*Math.sin(Math.PI*seg(u,1660,2060)); };
-const bIn=u=>{ const b=WK.rect(lb), vis=seg(u,60,340)*(1-seg(u,1700,1950)), a=seg(u,500,620)*(1-seg(u,800,950)); paw(b.x+b.w/2-8,b.y+b.h/2,vis,a,58); lb.style.scale=1+.07*Math.sin(u/190)*vis; };
+const bIn=u=>{ const b=WK.rect(lb), vis=seg(u,60,340)*(1-seg(u,1700,1950)), a=seg(u,500,620)*(1-seg(u,800,950)); paw(b.x+20,b.y+22,vis,a,56); lb.style.scale=1+.07*Math.sin(u/190)*vis; };
 bSave.off=()=>{ om.style.opacity=0; Q.style.scale=lb.style.scale=''; }; bIn.off=()=>{ lb.style.scale=''; };
 const SC={2:[['Play up here',2400,bTap],['Slide right to save',2600,bSlide(1)],['Slide left for the next',2600,bSlide(-1)]],
- 3:[['Drag it into the box',3300,bBox],['Swipe up for the next',2300,bUp]],
  4:[['Tap to save the game',2200,bSave],['Your games live here',2100,bIn],['Swipe up for the next',2300,bUp]]};
 const beat=n=>{ ob.b=n; ob.t0=0; const t=SC[mode][n][0]; if(oB.textContent!==t){ if(!oB.textContent) oB.textContent=t; else { oB.style.opacity=0; setTimeout(()=>{ oB.textContent=t; oB.style.opacity=''; },150); } } };
 const obFrame=n=>{ if(!ob) return; requestAnimationFrame(obFrame); if(!ob.t0) ob.t0=n; const L=SC[mode], s=L[ob.b], u=n-ob.t0; s[2](Math.min(u,s[1]),ob.k,ob.c); if(u>=s[1]){ if(s[2].off) s[2].off(ob.k,ob.c); oS.style.opacity=0; beat((ob.b+1)%L.length); } };
@@ -234,41 +228,22 @@ let ndT=0, nd=null, nudged=false;
 const hushNudge=()=>{ clearTimeout(ndT); if(nd){ const z=nd; nd=null; z.dead=true; under(z.k,0); unpose(card(z.k)); items[z.k].classList.remove('top'); mark(0); } };
 const nudge=k=>{ if(busy||sw||at()!==k||mode!==2) return; nudged=true; const c=card(k), z=nd={k}; items[k].classList.add('top'); WK.tween(1100,t=>{ if(z.dead) return; const x=34*Math.sin(Math.min(1,t*1.15)*Math.PI)*(1-.2*t); pose(c,x); mark(x,k); under(k,clamp(Math.abs(x)/180,.02,1)); },t=>t).then(()=>{ if(z.dead) return; nd=null; under(k,0); unpose(c); mark(0); items[k].classList.remove('top'); }); };
 
-/* ---------- 3A: a big box on the tab bar. 3B: a Save pill, right above the game center ---------- */
+/* ---------- 3: a Save pill, right above the game center ---------- */
 const LB='<span class="lb"><i></i><em></em><b></b></span>';
-const B=h(`<button type="button" class="xbx" aria-label="Save"><i class="sh"></i><img class="bk" src="${I}box-back.webp" alt=""><div class="in"><img class="cvr" alt=""><img class="pw" src="${I}paw-cat2.webp" alt=""></div><img class="fr" src="${I}box-front.webp" alt="">${LB}</button>`), Q=h(`<button type="button" class="xsp" aria-label="Save">${LB}</button>`); hp.appendChild(B); hp.appendChild(Q);
-$$('img',B).forEach(i=>i.draggable=false);
-const bIn2=$('.in',B), svB=()=>mode===4?Q:mode===3?B:mode===5?R:null; let svS='';
-function sv(){ const b=svB(); if(!b) return; const r=REEL[at()], s=kept[r.id], st=!s?'idle':s.ready?(s.game?'rd':'ok'):'dl', key=mode+st+r.id; if(key!==svS){ svS=key; b.dataset.s=st; if(s) $('.cvr',B).src=I+r.cover+'.webp';
+const Q=h(`<button type="button" class="xsp" aria-label="Save">${LB}</button>`); hp.appendChild(Q);
+const svB=()=>mode===4?Q:mode===5?R:null; let svS='';
+function sv(){ const b=svB(); if(!b) return; const r=REEL[at()], s=kept[r.id], st=!s?'idle':s.ready?(s.game?'rd':'ok'):'dl', key=mode+st+r.id; if(key!==svS){ svS=key; b.dataset.s=st;
    $('em',b).innerHTML=st==='rd'?WK.ic('play',16):st==='ok'?WK.ic('saveA',18):WK.ic(st==='dl'?'download':'starL',18); $('b',b).textContent=st==='rd'?'Play':st==='ok'?'Saved':st==='dl'?'0%':'Save'; b.setAttribute('aria-label',$('b',b).textContent); } svRing(); }
 function svRing(){ const b=svB(); if(!b||b.dataset.s!=='dl') return; const s=kept[REEL[at()].id]; if(!s||!s.d) return; b.style.setProperty('--p',s.p); $('b',b).textContent=Math.round(s.p*100)+'%'; }
 const once=(el,c,ms)=>{ el.classList.remove(c); void el.offsetWidth; el.classList.add(c); clearTimeout(el['t_'+c]); el['t_'+c]=setTimeout(()=>el.classList.remove(c),ms); };
-const hop=()=>{ const b=svB(); if(!b||(mode===5&&!big)||b.dataset.s!=='idle'||lift||ob) return; once(b,'hop',900); };
-const bc=()=>({x:306-41*F.c,y:706+10*F.c});      /* the mouth of the box */
-const gulp=()=>{ once(B,'gulp',760); const m=bc(); WK.sparks(root,m.x,m.y-22,COL); buzz(12); };
-/* the picture goes in between the back and the front of the box */
-const drop=(pic,q)=>{ const b=WK.rect(B), z=b.w/164, lx=(q.x-b.x)/z, ly=(q.y-b.y)/z, w=q.w/z, hh=q.h/z, e=h(`<div class="xdp" style="left:${lx}px;top:${ly}px;width:${w}px;height:${hh}px;border-radius:${40*w/377}px"></div>`); e.appendChild(pic); bIn2.appendChild(e); const x0=lx+w/2, y0=ly+hh/2, s1=56/w;
-  return WK.tween(600,t=>{ const a=clamp(t/.6,0,1), g=1-Math.pow(1-a,2), d=clamp((t-.56)/.44,0,1), x=lerp(x0,82,g), y=lerp(y0,6,g)-34*Math.sin(Math.PI*g)+d*d*128; e.style.transform=`translate(${x-x0}px,${y-y0}px) rotate(${-8*Math.sin(Math.PI*g)}deg) scale(${lerp(1,s1,g)})`; },t=>t).then(()=>e.remove()); };
-const tapSave=e=>{ e.stopPropagation(); const k=at(), r=REEL[k], st=svB().dataset.s; if(busy||lift) return; if(st==='rd') return openFull(r.id,{from:card(k)}); if(st==='dl') return WK.pop($('.lb',svB()),1.06);
+const hop=()=>{ const b=svB(); if(!b||(mode===5&&!big)||b.dataset.s!=='idle'||ob) return; once(b,'hop',900); };
+const tapSave=e=>{ e.stopPropagation(); const k=at(), r=REEL[k], st=svB().dataset.s; if(busy) return; if(st==='rd') return openFull(r.id,{from:card(k)}); if(st==='dl') return WK.pop($('.lb',svB()),1.06);
   if(st==='ok'){ delete kept[r.id]; REEL.forEach((x,j)=>{ if(x.id===r.id) $('.f-save em',items[j]).innerHTML=WK.ic('save',20); }); sv(); lbPaint(); return; }
-  hushNudge(); buzz(6); const p=shot(k), f=at0(k,0); if(mode===5){ keep(r.id); const q=WK.rect(R); WK.sparks(root,q.x+q.w/2,q.y,COL); buzz(12); WK.pop($('.lb',R),1.08); sv(); return; } if(mode===3){ once(B,'open',700); drop(p,f).then(()=>{ gulp(); keep(r.id); sv(); }); } else fly(p,f,libAt(),{ms:540,up:-30,s:.12}).then(()=>{ keep(r.id); land(); sv(); }); };
-B.addEventListener('click',tapSave); Q.addEventListener('click',tapSave);
-/* pick the card up: pull it sideways */
-let lift=null;
-const grab=(k,x,y)=>{ if(lift||busy) return false; hushNudge(); settle(); const c=card(k), q=WK.rect(c); lift={k,c,ox:x-q.x,oy:y-q.y,x,y,sx:x,sy:y,s:1,q,hot:false}; c.style.transformOrigin=`${lift.ox}px ${lift.oy}px`; c.classList.add('up'); items[k].classList.add('top'); hp.classList.add('lifting'); buzz(10); const l=lift; l.a=WK.spring(1,.34,s=>{ l.s=s; under(k,clamp((1-s)/.66,.02,1)); carry(); },{response:.36,damping:.7}); return true; };
-const carry=()=>{ const l=lift; if(!l||l.done) return; let dx=l.x-l.sx, dy=l.y-l.sy, s=l.s; const BC=bc(), d=Math.hypot(l.x-BC.x,l.y-BC.y), hot=d<112, pull=clamp(1-d/170,0,1); if(hot!==l.hot){ l.hot=hot; buzz(hot?10:4); B.classList.toggle('hot',hot); }
-  dx+=(BC.x-l.x)*pull*.5; dy+=(BC.y-40-l.y)*pull*.5; s*=1-.4*pull; l.tx=dx; l.ty=dy; l.ts=s; l.c.style.transform=`translate3d(${dx}px,${dy}px,0) scale(${s}) rotate(${clamp((l.x-l.sx)*.03,-7,7)}deg)`; };
-const carryTo=(x,y)=>{ if(lift){ lift.x=x; lift.y=y; carry(); } };
-const letGo=(vx=0,vy=0,cancel)=>{ const l=lift; if(!l) return; const c=l.c, BC=bc(), px=l.x+vx*.12, py=l.y+vy*.12, hit=!cancel&&(l.hot||Math.hypot(px-BC.x,py-BC.y)<124); l.a.stop(); hp.classList.remove('lifting'); l.done=true;
-  const id=REEL[l.k].id, x0=l.tx||0,y0=l.ty||0,s0=l.ts||l.s;
-  if(hit&&!kept[id]){ busy=true; const q=WK.rect(c), p=shot(l.k), k=l.k; c.style.visibility='hidden'; lift=null; drop(p,q).then(()=>{ B.classList.remove('hot'); gulp(); keep(id); sv(); }); next(k); c.classList.remove('up'); unpose(c); items[k].classList.remove('top'); setTimeout(()=>busy=false,420); return; }
-  B.classList.remove('hot');
-  WK.spring(0,1,t=>{ c.style.transform=`translate3d(${lerp(x0,0,t)}px,${lerp(y0,0,t)}px,0) scale(${lerp(s0,1,t)})`; under(l.k,clamp(1-t,.02,1)); },{response:.42,damping:.74}).done.then(()=>{ under(l.k,0); c.classList.remove('up'); unpose(c); items[l.k].classList.remove('top'); }); lift=null; };
-WK.track(feed,{axis:'x',can:s=>mode===3&&F.open&&!busy&&!lift&&!full&&!s.target.closest('.xbx')&&can(s),
-  start:s=>grab(at(),s.x,s.y), move:s=>carryTo(s.x,s.y), end:s=>letGo(s.vx,s.vy,s.cancel)});
-feed.addEventListener('touchmove',e=>{ if((lift||(cur&&cur.state==='play'))&&e.cancelable) e.preventDefault(); },{passive:false});
+  hushNudge(); buzz(6); const p=shot(k), f=at0(k,0); if(mode===5){ keep(r.id); const q=WK.rect(R); WK.sparks(root,q.x+q.w/2,q.y,COL); buzz(12); WK.pop($('.lb',R),1.08); sv(); return; } fly(p,f,libAt(),{ms:540,up:-30,s:.12}).then(()=>{ keep(r.id); land(); sv(); }); };
+Q.addEventListener('click',tapSave);
+feed.addEventListener('touchmove',e=>{ if(cur&&cur.state==='play'&&e.cancelable) e.preventDefault(); },{passive:false});
 
-/* ---------- 3B: the Library stands alone on the right; Home, Create, Chats and Me share one bar ---------- */
+/* ---------- 3: the Library stands alone on the right; Home, Create, Chats and Me share one bar ---------- */
 const CRE='<svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.100" stroke-linecap="round" stroke-linejoin="round"><rect x="3.200" y="3.200" width="19.600" height="19.600" rx="6.600"/><path d="M13 8.600v8.800M8.600 13h8.800"/></svg>';
 const xb=h(`<div class="xtb">${[['home','Home'],['cre','Create'],['chat','Chats'],['me','Me']].map(a=>`<button type="button" data-t="${a[0]}" aria-label="${a[1]}"></button>`).join('')}</div>`), lb=h(`<button type="button" class="xlb" aria-label="Library"><i></i><img alt=""><svg class="rg" width="84" height="78" viewBox="0 0 84 78"><rect x="2.500" y="2.500" width="79" height="73" rx="29" pathLength="100"/></svg></button>`); $('.tbar',root).after(xb,lb);
 const TI4={home:0,chat:2,me:3}; function xtb(){ const n=WK.tabAt(); $$('button',xb).forEach(b=>{ const t=b.dataset.t, on=TI4[t]===n; b.classList.toggle('on',on); b.innerHTML=t==='cre'?CRE:WK.ic(t+(on?'S':'L'),26); }); lb.classList.toggle('on',n===1); $('i',lb).innerHTML=WK.ic(n===1&&!lb.classList.contains('has')?'gameS':'gameL',34); }
@@ -279,7 +254,7 @@ xtb(); putRing();
 /* ---------- 4: a smaller card on a reel, like a scroll. Everything is the app's until the card is tapped and grows; then everything in it is the game's ---------- */
 const ROLL=494, Y5=182, H5=480, PLS='<svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"><path d="M12.500 4.500v8h-8M4.500 4.500l8 8M17.500 25.500v-8h8M25.500 25.500l-8-8"/></svg>';
 const wt=h('<div class="xwt"></div>'), R=h(`<button type="button" class="xbs" aria-label="Save">${LB}</button>`), ba=h(`<div class="xba"><button type="button" class="dn" aria-label="Back to the feed">${PLS}</button><div class="nm"><b></b><span></span></div></div>`); ba.appendChild(R); hp.appendChild(wt); hp.appendChild(ba);
-const tp=h(`<div class="xtp"><i></i><i></i><b></b><img src="${I}paw-cat2.webp" alt="" draggable="false"></div>`); hp.appendChild(tp);
+const tp=h(`<div class="xtp"><i></i><i></i><b></b><span class="hd">${PAW('xt')}</span></div>`); hp.appendChild(tp);
 let big=false, z5=0, zA=null, zK=0, cmF=0; $('.nm b',ba).textContent=REEL[0].name; $('.nm span',ba).textContent=REEL[0].by;
 /* the reel: the card before and the card after roll away and fade */
 const NR=items.length, off=(k,p)=>{ const d=((k-p)%NR+NR)%NR; return d>NR/2?d-NR:d; };
@@ -314,7 +289,7 @@ const spread=p=>{ items.forEach((el,k)=>{ if(!el.classList.contains('xvd')||Math
 
 /* ---------- who gets the finger ---------- */
 /* while playing, the picture is the game's; everything below it is the feed's */
-const can=s=>{ if(lift||full||big) return false; if(!cur||(cur.state!=='play'&&cur.state!=='load')) return true; return s.y0<74||s.y0>689+10*F.c; };
+const can=s=>{ if(full||big) return false; if(!cur||(cur.state!=='play'&&cur.state!=='load')) return true; return s.y0<74||s.y0>689+10*F.c; };
 let mvT=0, tpT=0;
 WK.xp={
  can:s=>mode!==2&&can(s), canX:s=>F.pane!==1?true:mode===1||mode>3?can(s)&&!(steers(at())&&s.y0>74&&s.y0<690):false,
@@ -325,9 +300,9 @@ WK.xp={
  moved(k){ if(cur&&cur.k!==k) stop(); if(pre&&pre.k!==k) sleep(); hushOne(); rest(k); arrive(k); items.forEach((e,j)=>{ if(j!==k&&e.classList.contains('psd')) e.classList.remove('psd'); }); sv(); clearTimeout(mvT); mvT=setTimeout(()=>{ if(at()!==k) return; if(mode>2&&!kept[REEL[k].id]) hop(); },1900); pad(); if(mode===2) F.slim(false); },
  tap(k){ if(mode===5&&!big){ if(at()!==k) roll(k); else if(REEL[k].game&&ready(k)) openFull(REEL[k].id,{from:card(k)}); else blow(k); return true; } if(!REEL[k].game){ if(tpT){ clearTimeout(tpT); tpT=0; } else tpT=setTimeout(()=>{ tpT=0; if(at()!==k) return; const on=!items[k].classList.contains('psd'); pauseV(k,on); if(!on) WK.playVideos(); },250); return false; } if(at()!==k) return true; if(cur&&cur.k===k){ if(mode===2&&cur.state==='over'&&performance.now()-cur.ot>700) again(); return true; } if(ready(k)) return openFull(REEL[k].id,{from:card(k)}),true; play(k); return true; },
  save(k){ const id=REEL[k].id; if(kept[id]){ WK.pop($('.f-save em',items[k]),1.25); return true; } const e=$('.f-save em',items[k]), q=WK.rect(e); WK.pop(e,1.25); WK.sparks(root,q.x+q.w/2,q.y+4,['#FFC60A','#fede66']); keep(id); sv(); if(cur&&cur.k===k&&mode===1&&REEL[k].game) set(k,'dl'); return true; },
- reset(){ obEnd(); small(0,true); stop(); sleep(); hushNudge(); if(lift){ lift.done=true; lift=null; } busy=false; settle(); items.forEach((_,k)=>under(k,0)); hp.classList.remove('lifting'); $$('.xgh,.xdp',root).forEach(n=>n.remove()); B.classList.remove('hot','open','gulp','hop'); S.classList.remove('held'); mark(0); kept={}; items.forEach((el,k)=>{ if(el.classList.contains('psd')) pauseV(k,false); unpose(card(k)); el.classList.remove('top','hint'); const e=$('.f-save em',el); if(e) e.innerHTML=WK.ic('save',20); if(REEL[k].liked) F.like(k,false); rest(k); }); badge(); paint(); pad(); lbPaint(); },
- mode(m,quiet){ if(!quiet){ obEnd(); obWant=!!SC[m]&&(!obSeen[m]||mode===m); } small(0,true); if(m!==mode) sleep(); if(cur&&cur.state==='hold') stop(); const was=mode, sk=spin&&spin.k; mode=m; spin=null; spinWant=false; if(sk!==null) F.set(sk); feed.style.opacity=''; if(m===5){ F.slim(false); foc=focTo=0; met=false; wheel(F.p); if(!quiet) spinWant=true; else focus(true); } else if(was===5) unwheel(); app.classList.toggle('xv4',m===4); app.classList.toggle('xv5',m===5); L.inst=['fire']; L.saved=['candy','land']; L.upd=[['fire','4.8']]; L.hist=[['still','Played 6h ago',0]]; hp.classList.remove('xm1','xm2','xm3','xm4','xm5'); hp.classList.add('xm'+m); Object.values(pool).forEach(z=>{ if(z.inst) z.inst.resize(); }); putRing(); xtb(); pad(); knob(0); svS=''; sv(); items.forEach((e,k)=>rest(k)); nudged=false; gate(F.p); beckon(); if(m!==5) arrive(at()); else if(spinWant) setTimeout(rollWait,90); $$('.xsw button',app).forEach((b,i)=>{ if(i<5) b.classList.toggle('on',i===m-1); }); clearTimeout(ndT); clearTimeout(mvT); if(m>2&&!obWant) mvT=setTimeout(hop,1900); try{ history.replaceState(null,'','#'+m); }catch(_){} },
- get m(){return mode}, lib(){ this.mode(mode,true); WK.tab(1,{quiet:true}); }, T, get cur(){return cur}, get pre(){return pre}, get bleed(){return bleed}, get big(){return big}, get kept(){return kept}
+ reset(){ obEnd(); small(0,true); stop(); sleep(); hushNudge(); busy=false; settle(); items.forEach((_,k)=>under(k,0)); $$('.xgh',root).forEach(n=>n.remove()); S.classList.remove('held'); mark(0); kept={}; items.forEach((el,k)=>{ if(el.classList.contains('psd')) pauseV(k,false); unpose(card(k)); el.classList.remove('top','hint'); const e=$('.f-save em',el); if(e) e.innerHTML=WK.ic('save',20); if(REEL[k].liked) F.like(k,false); rest(k); }); badge(); paint(); pad(); lbPaint(); },
+ mode(m,quiet){ if(!quiet){ obEnd(); obWant=!!SC[m]&&(!obSeen[m]||mode===m); } small(0,true); if(m!==mode) sleep(); if(cur&&cur.state==='hold') stop(); const was=mode, sk=spin&&spin.k; mode=m; spin=null; spinWant=false; if(sk!==null) F.set(sk); feed.style.opacity=''; if(m===5){ F.slim(false); foc=focTo=0; met=false; wheel(F.p); if(!quiet) spinWant=true; else focus(true); } else if(was===5) unwheel(); app.classList.toggle('xv4',m===4); app.classList.toggle('xv5',m===5); L.inst=['fire']; L.saved=['candy','land']; L.upd=[['fire','4.8']]; L.hist=[['still','Played 6h ago',0]]; hp.classList.remove('xm1','xm2','xm3','xm4','xm5'); hp.classList.add('xm'+m); Object.values(pool).forEach(z=>{ if(z.inst) z.inst.resize(); }); putRing(); xtb(); pad(); knob(0); svS=''; sv(); items.forEach((e,k)=>rest(k)); nudged=false; gate(F.p); beckon(); if(m!==5) arrive(at()); else if(spinWant) setTimeout(rollWait,90); $$('.xsw button',app).forEach((b,i)=>{ if(i<4) b.classList.toggle('on',i===(m>2?m-2:m-1)); }); clearTimeout(ndT); clearTimeout(mvT); if(m>2&&!obWant) mvT=setTimeout(hop,1900); try{ history.replaceState(null,'','#'+m); }catch(_){} },
+ get m(){return mode}, get n(){return mode>2?mode-1:mode}, lib(){ this.mode(mode,true); WK.tab(1,{quiet:true}); }, T, get cur(){return cur}, get pre(){return pre}, get bleed(){return bleed}, get big(){return big}, get kept(){return kept}
 };
 const hushOne=()=>{ clearTimeout(ndT); if(nd){ const z=nd; nd=null; z.dead=true; under(z.k,0); unpose(card(z.k)); items[z.k].classList.remove('top'); mark(0); } };
 
@@ -338,6 +313,6 @@ WK.libTop=()=>{ const a=Object.values(kept).sort((x,y)=>y.n-x.n); if(!a.length) 
 app.addEventListener('click',e=>{ const c=e.target.closest&&e.target.closest('.xcell'); if(!c) return; const s=kept[c.dataset.k]; if(!s) return; if(!s.game) return WK.viewMedia(WK.MEDIA[s.r.media],$('i',c)); if(s.ready) openFull(s.id,{from:$('i',c)}); else WK.pop($('em',c),1.15); });
 
 /* ---------- switch on a phone ---------- */
-const x=h(`<div class="xsw">${['1','2','3A','3B','4'].map(n=>`<button type="button">${n}</button>`).join('')}<button type="button" class="xlk" aria-label="Video look">${WK.ic('play',10)}</button></div>`); hp.appendChild(x);
-$$('button',x).forEach((b,i)=>b.addEventListener('click',e=>{ e.stopPropagation(); if(i===5){ WK.xp.look(!bleed); return; } $('#flows').children[i].click(); }));
+const x=h(`<div class="xsw">${['1','2','3','4'].map(n=>`<button type="button">${n}</button>`).join('')}<button type="button" class="xlk" aria-label="Video look">${WK.ic('play',10)}</button></div>`); hp.appendChild(x);
+$$('button',x).forEach((b,i)=>b.addEventListener('click',e=>{ e.stopPropagation(); if(i===4){ WK.xp.look(!bleed); return; } $('#flows').children[i].click(); }));
 })();
