@@ -69,3 +69,12 @@
 .vlook{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:13px}.vlook span{color:var(--guide-dim);margin-right:4px}.vlook button{height:32px;padding:0 14px;border-radius:16px;font-size:13px;background:rgba(127,127,127,.16);color:inherit}.vlook button.on{background:#EFE48A;color:#140E10;font-weight:600}
 /* on a phone the guide is not there: a small switch */
 .xsw{position:absolute;right:22px;top:93px;z-index:6;height:30px;border-radius:15px;background:rgba(20,14,16,.5);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:none;padding:2px}.phone .xsw{display:flex}.playingNow .xsw{display:none}.xsw button{display:grid;place-items:center;padding:0;width:30px;height:26px;border-radius:13px;font-size:13px;font-weight:600;color:rgba(255,255,255,.7)}.xsw button.on{background:#fff;color:var(--ink)}
+/* phone browser: one swipe hides the browser's bars, then the page stays put */
+html.phone.xfs,html.phone.xfs body{height:auto}html.phone.xfs body{overflow:visible}.xfs-tall{width:1px;height:calc(100vh + 5000px);pointer-events:none}html:not(.phone) .xfs-tall,html:not(.phone) .xfs-ov{display:none}
+html.phone.xfs{overscroll-behavior:none;scrollbar-width:none}html.phone.xfs::-webkit-scrollbar{display:none}
+.xfs-ov{position:fixed;inset:0;height:100lvh;z-index:99;background:rgba(12,8,9,.93);display:flex;align-items:center;justify-content:center;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.xfs-in{display:flex;flex-direction:column;align-items:center;color:#fff;pointer-events:none;text-align:center;margin-top:-22vh}.xfs-in b{font:700 26px/32px var(--font);margin-top:22px}.xfs-in span{font:500 16px/22px var(--font);color:rgba(255,255,255,.66);margin-top:4px}
+.xfs-in i{width:56px;height:150px;position:relative;display:block}.xfs-in i:before{content:"";position:absolute;left:18px;top:14px;width:4px;height:92px;margin-left:-2px;border-radius:2px;background:linear-gradient(rgba(255,255,255,.75),rgba(255,255,255,0))}.xfs-hd{position:absolute;left:0;top:76px;animation:xfsup 1.7s cubic-bezier(.4,0,.2,1) infinite}
+@keyframes xfsup{0%{transform:none;opacity:0}16%{opacity:1}70%{transform:translateY(-66px);opacity:1}92%,100%{transform:translateY(-70px);opacity:0}}
+.xfs-ov button{position:absolute;left:50%;top:calc(100svh - 84px);transform:translateX(-50%);border:0;background:none;color:rgba(255,255,255,.6);font:600 15px/44px var(--font);padding:0 24px}
+html.xfs-on .xfs-ov{display:none}
