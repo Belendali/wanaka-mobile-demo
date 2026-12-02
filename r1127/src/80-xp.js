@@ -217,10 +217,9 @@ bUp.off=k=>{ O.classList.remove('up'); oT.style.opacity=0; F.set(k); };
 /* 3: a tap, and where it went */
 const bSave=(u,k)=>{ const vis=seg(u,60,340)*(1-seg(u,1300,1500)), press=seg(u,620,740)*(1-seg(u,900,1040)), g=seg(u,1000,1700), q=ease(g), b=WK.rect(lb), x=lerp(317,b.x+b.w/2,q), y=lerp(728,b.y+b.h/2,q*q); Q.style.scale=1-.07*press; paw(296,750,vis,press,50);
   om.style.opacity=g>0&&g<1?1:0; om.style.transform=`translate(${x-22}px,${y-30-26*Math.sin(Math.PI*q)}px) scale(${lerp(1.5,.8,q)})`; lb.style.scale=1+.16*Math.sin(Math.PI*seg(u,1660,2060)); };
-const bIn=u=>{ const b=WK.rect(lb), vis=seg(u,60,340)*(1-seg(u,1700,1950)), a=seg(u,500,620)*(1-seg(u,800,950)); paw(b.x+20,b.y+22,vis,a,56); lb.style.scale=1+.07*Math.sin(u/190)*vis; };
-bSave.off=()=>{ om.style.opacity=0; Q.style.scale=lb.style.scale=''; }; bIn.off=()=>{ lb.style.scale=''; };
+bSave.off=()=>{ om.style.opacity=0; Q.style.scale=lb.style.scale=''; };
 const SC={2:[['Play up here',2400,bTap],['Slide right to save',2600,bSlide(1)],['Slide left for the next',2600,bSlide(-1)]],
- 4:[['Tap to save the game',2200,bSave],['Your games live here',2100,bIn],['Swipe up for the next',2300,bUp]]};
+ 4:[['Tap to save the game',2200,bSave],['Swipe up for the next',2300,bUp]]};      /* 3: two steps, save and swipe up */
 const beat=n=>{ ob.b=n; ob.t0=0; const t=SC[mode][n][0]; if(oB.textContent!==t){ if(!oB.textContent) oB.textContent=t; else { oB.style.opacity=0; setTimeout(()=>{ oB.textContent=t; oB.style.opacity=''; },150); } } };
 const obFrame=n=>{ if(!ob) return; requestAnimationFrame(obFrame); if(!ob.t0) ob.t0=n; const L=SC[mode], s=L[ob.b], u=n-ob.t0; s[2](Math.min(u,s[1]),ob.k,ob.c); if(u>=s[1]){ if(s[2].off) s[2].off(ob.k,ob.c); oS.style.opacity=0; beat((ob.b+1)%L.length); } };
 const obShow=()=>{ obWant=false; if(ob||!SC[mode]||cur||busy) return; obSeen[mode]=true; hushNudge(); clearTimeout(mvT); const k=at(), c=card(k); ob={k,c,b:0,t0:0,m:mode}; oB.textContent=''; om.src=I+REEL[k].cover+'.webp'; items[k].classList.add('top'); app.classList.add('xobOn'); beat(0); requestAnimationFrame(obFrame); };
