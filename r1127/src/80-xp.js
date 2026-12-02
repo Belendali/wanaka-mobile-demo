@@ -5,7 +5,7 @@ const REEL=F.REEL, items=F.items, feed=$('.feed',root), hp=$('.hp1',root), tis=$
 const T={dl:10000,offer:9000,demo:26000,least:8000,hint:520};      /* ms: download · when the offer may show · demo length · earliest a loss ends it · when the hand shows */
 const POSE={sling:1500,neon:520};      /* a still start plays this long behind the picture, then stops on that frame */
 const buzz=n=>{ try{ navigator.vibrate&&navigator.vibrate(n); }catch(_){} };
-const H2=529, hgt=()=>mode===2?H2:mode===5?721:609+14*F.c, moves=r=>mode===5||r.start==='move'&&mode<3;      /* 3: at rest every game stands still, a tap plays it. 4: every game is alive and waits */
+const H2=529, hgt=()=>mode===2?H2:mode===5?721:mode===4?609:609+14*F.c, moves=r=>mode===5||r.start==='move'&&mode<3;      /* 3: at rest every game stands still, a tap plays it. 4: every game is alive and waits */
 const at=()=>F.i, card=k=>$('.fcard',items[k]);
 let spinWant=false, mode=1, cur=null, pre=null, busy=false, kept={}, full=null;
 
@@ -185,7 +185,7 @@ const back=(k,dx,v)=>{ const c=card(k); WK.spring(dx,0,x=>{ pose(c,x); mark(x,k)
 /* a tap on Next or Save slides the knob there by itself */
 const auto=d=>{ if(busy||sw||full) return; hushNudge(); settle(); const k=at(), c=card(k); busy=true; items[k].classList.add('top'); buzz(6); WK.tween(190,t=>{ const x=d*130*t; pose(c,x); mark(x,k); under(k,clamp(Math.abs(x)/180,.02,1)); },t=>t*(2-t)).then(()=>{ busy=false; d>0?keepSwipe(k,130):dropSwipe(k,-130); }); };
 $('.l',S).addEventListener('click',e=>{ e.stopPropagation(); auto(-1); }); $('.r',S).addEventListener('click',e=>{ e.stopPropagation(); auto(1); });
-const at0=(k,dx)=>{ const f=bleed&&!REEL[k].game?1:0, y=(80-4*F.c)*(1-f), hh=hgt()+(80-4*F.c)*f, a=dx*.026*Math.PI/180; return {x:8-8*f+dx+Math.sin(a)*hh*.8,y:y+(1-Math.cos(a))*hh*.8,w:377+16*f,h:hh,rot:dx*.026,rad:f?1:40}; };
+const at0=(k,dx)=>{ const f=bleed&&!REEL[k].game?1:0, cc=mode===4?0:F.c, y=(80-4*cc)*(1-f), hh=hgt()+(80-4*cc)*f, a=dx*.026*Math.PI/180; return {x:8-8*f+dx+Math.sin(a)*hh*.8,y:y+(1-Math.cos(a))*hh*.8,w:377+16*f,h:hh,rot:dx*.026,rad:f?1:40}; };
 function keepSwipe(k,dx=0){ if(busy) return; busy=true; const c=card(k), id=REEL[k].id, p=shot(k), f=at0(k,dx); c.style.visibility='hidden'; mkOut(); F.like(k,true);
   fly(p,f,libAt(),{ms:560,up:-110}).then(()=>{ land(); keep(id,k); });
   if(!dx) under(k,.4); next(k); unpose(c); items[k].classList.remove('top'); setTimeout(()=>busy=false,160); }
@@ -202,17 +202,18 @@ const cm0=WK.comments; WK.comments=(r,o={})=>{ if(mode===2&&o.under&&F.open){ co
 /* ---------- onboarding: how the app works, with the cat's paw, on the real first card. Any touch takes over ---------- */
 /* the app's guide: a small white hand, a finger that taps */
 const PAW=u=>`<svg class="xpaw" viewBox="-4 -2 64 72" fill="none" aria-hidden="true"><defs><linearGradient id="g${u}" x1="0" y1="6" x2="0" y2="60" gradientUnits="userSpaceOnUse"><stop stop-color="#fff"/><stop offset=".6" stop-color="#fff"/><stop offset="1" stop-color="#E6E9EF"/></linearGradient></defs><path d="M20 5c-3 0-5.4 2.3-5.4 5.3V36l-3-3.3c-2.1-2.3-5.6-2.4-7.7-.4-2 1.9-2.1 5.1-.3 7.3l11.7 14.8C18.3 58.2 22.6 60 27.2 60h6.3C42.2 60 49 53.2 49 44.6V31.2c0-2.9-2.3-5.2-5.1-5.2-1.5 0-2.9.7-3.9 1.8-.6-2.3-2.6-3.9-5-3.9-1.6 0-3 .7-3.9 1.9-.7-2-2.6-3.5-4.8-3.5-.3 0-.6 0-.9.1V10.3C25.4 7.3 23 5 20 5z" fill="url(#g${u})" stroke="#140E10" stroke-width="2.6" stroke-linejoin="round"/><path d="M25.4 22.6V30.5M31.1 26v5M40 28v4.6" stroke="#140E10" stroke-width="2.2" stroke-linecap="round"/></svg>`;
-const O=h(`<div class="xob"><u class="sc"></u><div class="fg"><s></s>${PAW('xo')}</div><div class="xcp"><b></b><button type="button" class="ok">Got it</button></div></div>`);
+const O=h(`<div class="xob"><u class="sc"></u><em class="xtk"></em><div class="fg"><s></s>${PAW('xo')}</div><div class="xcp"><b></b><button type="button" class="ok">Got it</button></div></div>`);
 root.appendChild(O); let ob=null, obWant=false; const obSeen={};
-const oF=$('.fg',O), oS=$('.sc',O), oB=$('.xcp b',O);
+const oF=$('.fg',O), oS=$('.sc',O), oB=$('.xcp b',O), oT=$('.xtk',O);
 const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2, seg=(u,a,b)=>clamp((u-a)/(b-a),0,1), backE=t=>1+2.2*Math.pow(t-1,3)+1.2*Math.pow(t-1,2);
 const paw=(x,y,vis,press=0,rot=0)=>{ oF.style.opacity=vis; oF.style.transform=`translate(${x}px,${y+(1-vis)*22}px) rotate(${rot.toFixed(2)}deg) scale(${1.1-.14*press})`; oF.classList.toggle('dn',press>.5); };
 /* 2: the knob and the card move together */
 const bSlide=d=>(u,k,c)=>{ const g=ease(seg(u,520,1250)), bk=seg(u,1800,2350), dx=d*124*g*(bk?1-backE(bk):1), press=seg(u,330,500)*(1-seg(u,1760,1900)), vis=seg(u,60,340)*(1-seg(u,1800,2000)), x0=197-d*6, x=x0+d*116*g;
   pose(c,dx); mark(dx,k); under(k,clamp(Math.abs(dx)/180,.02,1)); paw(x,717,vis,press,d*(9*Math.sin(Math.PI*seg(u,520,1250))-3*g)); };
 const bTap=(u)=>{ const vis=seg(u,60,340)*(1-seg(u,2050,2300)), press=seg(u,520,640)*(1-seg(u,760,900))+seg(u,1250,1370)*(1-seg(u,1490,1630)); oS.style.opacity=.62*vis; paw(196+26*Math.sin(u/520),360,vis,press,4*Math.sin(u/420)); };
-const bUp=(u,k)=>{ const g=ease(seg(u,480,1080)), bk=seg(u,1500,2000), q=.3*g*(bk?1-backE(bk):1), vis=seg(u,60,340)*(1-seg(u,1450,1650)), press=seg(u,330,470)*(1-seg(u,1400,1520)); F.set(k+q); paw(132,590-200*g,vis,press,4*g); };
-bUp.off=k=>F.set(k);
+/* swipe up: the finger runs up a soft track, the way it goes */
+const bUp=(u,k)=>{ const g=ease(seg(u,480,1080)), bk=seg(u,1500,2000), q=.3*g*(bk?1-backE(bk):1), vis=seg(u,60,340)*(1-seg(u,1450,1650)), press=seg(u,330,470)*(1-seg(u,1400,1520)); O.classList.add('up'); oT.style.opacity=vis; F.set(k+q); paw(124,729-192*g,vis,press,4*g); };
+bUp.off=k=>{ O.classList.remove('up'); oT.style.opacity=0; F.set(k); };
 /* 3: a tap, and where it went */
 const bSave=(u,k)=>{ const vis=seg(u,60,340)*(1-seg(u,1300,1500)), press=seg(u,620,740)*(1-seg(u,900,1040)), g=seg(u,1000,1700), q=ease(g), b=WK.rect(lb), x=lerp(317,b.x+b.w/2,q), y=lerp(728,b.y+b.h/2,q*q); Q.style.scale=1-.07*press; paw(296,750,vis,press,50);
   om.style.opacity=g>0&&g<1?1:0; om.style.transform=`translate(${x-22}px,${y-30-26*Math.sin(Math.PI*q)}px) scale(${lerp(1.5,.8,q)})`; lb.style.scale=1+.16*Math.sin(Math.PI*seg(u,1660,2060)); };
@@ -250,8 +251,8 @@ feed.addEventListener('touchmove',e=>{ if(cur&&cur.state==='play'&&e.cancelable)
 
 /* ---------- 3: the Library stands alone on the right; Home, Create, Chats and Me share one bar ---------- */
 const CRE='<svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.100" stroke-linecap="round" stroke-linejoin="round"><rect x="3.200" y="3.200" width="19.600" height="19.600" rx="6.600"/><path d="M13 8.600v8.800M8.600 13h8.800"/></svg>';
-const xb=h(`<div class="xtb">${[['home','Home'],['cre','Create'],['chat','Chats'],['me','Me']].map(a=>`<button type="button" data-t="${a[0]}" aria-label="${a[1]}"></button>`).join('')}</div>`), lb=h(`<button type="button" class="xlb" aria-label="Library"><i></i><img alt=""><svg class="rg" width="84" height="78" viewBox="0 0 84 78"><rect x="2.500" y="2.500" width="79" height="73" rx="29" pathLength="100"/></svg></button>`); $('.tbar',root).after(xb,lb);
-const TI4={home:0,chat:2,me:3}; function xtb(){ const n=WK.tabAt(); $$('button',xb).forEach(b=>{ const t=b.dataset.t, on=TI4[t]===n; b.classList.toggle('on',on); b.innerHTML=t==='cre'?CRE:WK.ic(t+(on?'S':'L'),26); }); lb.classList.toggle('on',n===1); $('i',lb).innerHTML=WK.ic(n===1&&!lb.classList.contains('has')?'gameS':'gameL',34); }
+const xb=h(`<div class="xtb">${[['home','Home'],['cre','Create'],['chat','Chats'],['me','Me']].map(a=>`<button type="button" data-t="${a[0]}" aria-label="${a[1]}"></button>`).join('')}</div>`), lb=h(`<button type="button" class="xlb" aria-label="Library"><i></i><img alt=""><svg class="rg" width="75" height="70" viewBox="0 0 75 70"><rect x="2.500" y="2.500" width="70" height="65" rx="28.500" pathLength="100"/></svg></button>`); $('.tbar',root).after(xb,lb);
+const TI4={home:0,chat:2,me:3}; function xtb(){ const n=WK.tabAt(); $$('button',xb).forEach(b=>{ const t=b.dataset.t, on=TI4[t]===n; b.classList.toggle('on',on); b.innerHTML=t==='cre'?CRE:WK.ic(t+(on?'S':'L'),26); }); lb.classList.toggle('on',n===1); $('i',lb).innerHTML=WK.ic(n===1&&!lb.classList.contains('has')?'gameS':'gameL',32); }
 xb.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; buzz(6); b.dataset.t==='cre'?WK.openCreate(0):WK.tab(TI4[b.dataset.t]); }); lb.addEventListener('click',()=>{ buzz(6); WK.tab(1); });
 function lbPaint(){ const a=Object.values(kept).sort((x,y)=>y.n-x.n), on=a.filter(s=>s.d), s=a[0]; lb.classList.toggle('has',!!s); lb.classList.toggle('dl',on.length>0); if(s){ const u=I+s.r.cover+'.webp', im=$('img',lb); if(im.dataset.u!==u){ im.dataset.u=im.src=u; } } if(on.length) $('rect',lb).style.strokeDashoffset=100*(1-on.reduce((x,y)=>x+y.p,0)/on.length); }
 xtb(); putRing();
