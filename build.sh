@@ -27,7 +27,7 @@ page() {
 HEAD
   case "$1" in chat*|1105) printf "<script>window.WK_VER='chat'</script>\n" ;; esac
   case "$1" in *onb) printf "<script>window.WK_ONB=1</script>\n" ;; esac
-  case "$1" in 1105) cat app-1105.html ;; 1110) cat app-1110.html ;; me) cat app-me.html ;; play) cat app-play.html ;; me1119) cat app-me1119.html ;; 1122) cat app-1122.html ;; 1127) cat app-1127.html ;; create) cat app-create.html ;; explore) cat app-explore.html ;; *) cat app.html ;; esac
+  case "$1" in 1105) cat app-1105.html ;; 1110) cat app-1110.html ;; me) cat app-me.html ;; play) cat app-play.html ;; me1119) cat app-me1119.html ;; 1122) cat app-1122.html ;; 1127) cat app-1127.html ;; create) cat app-create.html ;; explore) cat app-explore.html ;; 1205) cat app-1205.html ;; *) cat app.html ;; esac
   printf '\n</html>\n'
 }
 page > index.html
@@ -55,4 +55,7 @@ page create | sed -E -e 's/content="black-translucent"/content="black"/' -e "s#(
 # explore.html — three ways to keep a game (branch play-explore), from app-explore.html + r1127/; #1 #2 #3 pick one
 VX=12024
 page explore | sed -E -e 's/content="black-translucent"/content="black"/' -e "s#(r1127/[a-z0-9/-]+\.(js|css))\"#\1?v=$VX\"#g" > explore.html
+# 1205.html — temp version, Figma section "1205 微调": Home 1.1, Search 2.1, Play 3.1→3.3→3.4→3.6 with real games, Me 7.1; #home #search #play #me
+V12=1
+page 1205 | sed -E -e 's/content="black-translucent"/content="black"/' -e 's/content="#140E10"/content="#0B0C0E"/' -e "s#(r1127/[a-z0-9/-]+\.(js|css))\"#\1?v=$V12\"#g" > 1205.html
 echo "built index.html + chat.html + onboarding.html + chat-onboarding.html + 1105.html + 1110.html + me.html + play.html + me1119.html + 1122.html + 1127.html"
