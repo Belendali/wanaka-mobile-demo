@@ -20,6 +20,18 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .desk #app{border-radius:46px;box-shadow:0 0 0 9px #1d1e22,0 0 0 10px #2c2d33,0 40px 90px rgba(0,0,0,.65)}
 #sbar{display:none;position:absolute;left:0;right:0;top:0;height:46px;z-index:95;pointer-events:none;font:600 16px/46px Poppins,sans-serif;padding-left:44px}
 .desk #sbar{display:block}
+/* phone browser: the document is made taller, one swipe up hides the browser bars, then it locks there (html.xfs) */
+html.xfs,html.xfs body{height:auto;overflow:visible}
+html.xfs{scrollbar-width:none}html.xfs::-webkit-scrollbar{display:none}
+.xfs-tall{width:1px;height:calc(100vh + 5000px);pointer-events:none}
+.xfs-ov{position:fixed;left:0;top:0;width:100%;height:100lvh;z-index:200;background:rgba(11,12,14,.94);display:flex;align-items:center;justify-content:center;touch-action:pan-y;-webkit-tap-highlight-color:transparent}
+.xfs-in{display:flex;flex-direction:column;align-items:center;color:#fff;pointer-events:none;text-align:center;margin-top:-22vh}
+.xfs-in svg{animation:xfsup 1.4s cubic-bezier(.4,0,.2,1) infinite}
+.xfs-in b{font-weight:600;font-size:26px;line-height:32px;margin-top:22px}
+.xfs-in span{font-size:16px;line-height:22px;color:rgba(255,255,255,.66);margin-top:4px}
+@keyframes xfsup{0%{transform:translateY(10px);opacity:0}40%{opacity:1}100%{transform:translateY(-14px);opacity:0}}
+.xfs-ov button{position:absolute;left:50%;top:calc(100svh - 84px);transform:translateX(-50%);color:rgba(255,255,255,.6);font-weight:500;font-size:15px;line-height:44px;padding:0 24px}
+html.xfs-on .xfs-ov{display:none}
 
 /* pages */
 .pg{position:absolute;inset:0;visibility:hidden}
@@ -890,6 +902,43 @@ $('#fmore').onclick=()=>{ const z=fz; if(!z) return; const i=z.inst; if(i){ i.se
 
 /* keep the live game in step with page visibility */
 document.addEventListener('visibilitychange',()=>{ const z=Z[idx]; if(!z||!z.inst) return; if(document.hidden) z.inst.stop(); else if(mode==='game'||mode==='sheet'||(mode==='full'&&!sheets.length)) z.inst.start(); });
+
+/* ---------- phone browser: one swipe up hides the browser bars, then the page locks there ---------- */
+(()=>{ const R=document.documentElement;
+  let framed=true; try{ framed=window.self!==window.top; }catch(e){}
+  if(framed||!('ontouchstart' in window)||navigator.standalone===true||matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches||Math.min(innerWidth,innerHeight)>=600) return;
+  try{ history.scrollRestoration='manual'; }catch(e){}
+  const tall=document.createElement('div'); tall.className='xfs-tall'; document.body.appendChild(tall); R.classList.add('xfs');
+  const ov=document.createElement('div'); ov.className='xfs-ov';
+  ov.innerHTML='<div class="xfs-in"><svg width="40" height="44" viewBox="0 0 40 44" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20 20 6l14 14M6 38l14-14 14 14"/></svg><b>Swipe up</b><span>to hide the browser bars</span></div><button type="button">Skip</button>';
+  document.body.appendChild(ov);
+  const NEED=140; let lock=false, down=0, w=innerWidth, top=innerHeight;
+  const set=v=>{ lock=v; R.classList.toggle('xfs-on',v); ov.style.opacity=''; if(v){ w=innerWidth; top=innerHeight; } setTimeout(fit,60); setTimeout(fit,420); };
+  const look=()=>{ if(lock) return; ov.style.opacity=String(Math.max(0,1-scrollY/(NEED*1.6))); if(!down&&scrollY>=NEED) set(true); };
+  addEventListener('scroll',look,{passive:true});
+  ov.lastChild.addEventListener('click',()=>set(true));
+  /* the bars came back (tap on the top edge, rotate …): start over */
+  const size=()=>{ if(innerWidth!==w){ w=innerWidth; top=innerHeight; } top=Math.max(top,innerHeight);
+    const a=document.activeElement, typing=a&&/^(INPUT|TEXTAREA)$/.test(a.tagName);
+    if(lock&&!typing&&innerHeight>innerWidth&&top-innerHeight>44){ scrollTo(0,0); top=innerHeight; set(false); } };
+  addEventListener('resize',size); if(window.visualViewport) visualViewport.addEventListener('resize',size);
+  /* locked: a finger never moves the document, only the lists inside the app */
+  let x0=0,y0=0,own=null;
+  const free=(el,dx,dy)=>{ for(;el&&el!==document.body;el=el.parentElement){ if(/^(INPUT|TEXTAREA)$/.test(el.tagName)) return true; const c=getComputedStyle(el);
+    if(Math.abs(dy)>=Math.abs(dx)){ if(/auto|scroll/.test(c.overflowY)&&el.scrollHeight>el.clientHeight+1) return dy>0?el.scrollTop>0:el.scrollTop+el.clientHeight<el.scrollHeight-1; }
+    else if(/auto|scroll/.test(c.overflowX)&&el.scrollWidth>el.clientWidth+1) return true; } return false; };
+  const C={passive:true,capture:true};
+  addEventListener('touchstart',e=>{ down=e.touches.length; x0=e.touches[0].clientX; y0=e.touches[0].clientY; own=null; },C);
+  addEventListener('touchmove',e=>{ if(!lock||!e.cancelable) return; const dx=e.touches[0].clientX-x0, dy=e.touches[0].clientY-y0; if(own===null&&Math.abs(dx)+Math.abs(dy)>2) own=e.touches.length===1&&free(e.target,dx,dy); if(!own) e.preventDefault(); },{passive:false,capture:true});
+  const up=e=>{ down=e.touches.length; look(); }; addEventListener('touchend',up,C); addEventListener('touchcancel',up,C);
+  addEventListener('load',()=>{ if(!lock) scrollTo(0,0); });
+  addEventListener('orientationchange',()=>setTimeout(()=>{ w=innerWidth; top=innerHeight; },350));
+  window.WK_FS={get lock(){ return lock; },skip:()=>set(true)};
+})();
+
+/* test hook: open any screen from outside (used to export the screens to Figma) */
+window.WK12={go,closeAll,seeAll,searchPage,creatorPage,editProfile,settingsPage,qrSheet,avatarSheet,followingPage,followersPage,toggleFollow,saves,
+  gameSheet:(id,l)=>gameSheet(GMap[id],l||'Play',()=>openGame(id)),commentsSheet:id=>commentsSheet(GMap[id]),shareSheet:id=>shareSheet(GMap[id]),thread:id=>thread(CH.find(c=>c.id===id))};
 
 addEventListener('resize',fit); if(window.visualViewport) visualViewport.addEventListener('resize',fit);
 fit();

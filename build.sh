@@ -56,6 +56,6 @@ page create | sed -E -e 's/content="black-translucent"/content="black"/' -e "s#(
 VX=12024
 page explore | sed -E -e 's/content="black-translucent"/content="black"/' -e "s#(r1127/[a-z0-9/-]+\.(js|css))\"#\1?v=$VX\"#g" > explore.html
 # 1205.html — temp version, Figma section "1205 微调": Home 1.1, Search 2.1, Play 3.1→3.3→3.4→3.6 with real games, Me 7.1; #home #search #play #me
-V12=2
+V12=3
 page 1205 | sed -E -e 's/content="black-translucent"/content="black"/' -e 's/content="#140E10"/content="#0B0C0E"/' -e "s#(r1127/[a-z0-9/-]+\.(js|css))\"#\1?v=$V12\"#g" > 1205.html
 echo "built index.html + chat.html + onboarding.html + chat-onboarding.html + 1105.html + 1110.html + me.html + play.html + me1119.html + 1122.html + 1127.html"
