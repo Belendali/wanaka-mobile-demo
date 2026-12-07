@@ -322,20 +322,25 @@ textarea.inp{height:96px;border-radius:16px;padding:12px 16px;resize:none;line-h
 .acts{display:flex;gap:6px;flex:none}
 .act{min-width:32px;height:46px;padding:0 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-weight:500;font-size:11px;line-height:14px;color:#D0D0D0}
 .act:active{opacity:.6}
+/* 3.3b: in game the four actions come back as pills where the tab bar was */
+.gacts{position:absolute;left:16px;width:361px;height:44px;bottom:calc(28px + var(--B));justify-content:space-between;opacity:0;transform:translateY(16px);pointer-events:none;transition:opacity .22s,transform .34s cubic-bezier(.2,.8,.2,1)}
+.ingame:not(.full) .fp.cur .gacts{opacity:1;transform:none;pointer-events:auto}
+.gacts .act{width:84px;min-width:0;height:44px;padding:0;flex-direction:row;gap:6px;border-radius:22px;background:var(--s1);font-size:13px;line-height:20px}
+.gacts .act:active{opacity:1;background:#202327}
 .act.on.like svg path{fill:#FF4D6D;stroke:#FF4D6D}
 .act.on.save svg path{fill:#fff;stroke:#fff}
 
 /* 3.3 in game bar */
-#gbar{position:absolute;left:0;right:0;height:46px;z-index:30;display:flex;align-items:center;padding:0 16px;gap:8px;opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .22s,transform .34s cubic-bezier(.2,.8,.2,1)}
+#gbar{position:absolute;left:0;right:0;height:45px;z-index:30;display:flex;align-items:center;padding:0 16px;gap:10px;opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .22s,transform .34s cubic-bezier(.2,.8,.2,1)}
 .ingame:not(.full) #gbar{opacity:1;transform:none;pointer-events:auto}
-#shrink{width:48px;height:45px;border-radius:23px;background:var(--s2);display:grid;place-items:center;flex:none}
+#shrink{width:53px;height:45px;border-radius:22.5px;background:var(--s2);display:grid;place-items:center;flex:none}
 #shrink:active{background:#2a2c30}
 #gname{display:block;flex:1;min-width:0;text-align:left}
 #gname b{display:flex;align-items:center;gap:4px;min-width:0;font-weight:600;font-size:15px;line-height:22px}
 #gname b em{font-style:normal;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#gname b svg{flex:none}
+#gname b svg{display:none}
 #gname span{display:block;font-size:13px;line-height:18px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#pfull{height:44px;padding:0 14px 0 12px;border-radius:22px;background:#fff;color:#111;font-weight:600;font-size:15px;display:flex;align-items:center;gap:8px;white-space:nowrap;box-shadow:0 0 18px rgba(201,239,76,.55),0 0 2px rgba(201,239,76,.9);flex:none}
+#pfull{height:42px;padding:0 16px;border-radius:21px;background:#fff;color:#111;font-weight:600;font-size:15px;display:flex;align-items:center;gap:10px;white-space:nowrap;box-shadow:0 0 18px rgba(201,239,76,.55),0 0 2px rgba(201,239,76,.9);flex:none}
 #pfull:active{transform:scale(.97)}
 
 /* 3.4 details sheet with download */
@@ -419,11 +424,11 @@ textarea.inp{height:96px;border-radius:16px;padding:12px 16px;resize:none;line-h
   <div id="tb"><img id="tbimg" src="media/1205/tab-home.png" alt=""></div>
   <div id="toast" role="status"></div>
 </div>
-<script src="r1127/src/00-base.js?v=4"></script>
-<script src="r1127/games/dungeon.js?v=4"></script>
-<script src="r1127/games/dark.js?v=4"></script>
-<script src="r1127/games/feast.js?v=4"></script>
-<script src="r1127/games/neon.js?v=4"></script>
+<script src="r1127/src/00-base.js?v=5"></script>
+<script src="r1127/games/dungeon.js?v=5"></script>
+<script src="r1127/games/dark.js?v=5"></script>
+<script src="r1127/games/feast.js?v=5"></script>
+<script src="r1127/games/neon.js?v=5"></script>
 <script>
 (()=>{
 const WK=window.WK, $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)], app=$('#app'), wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -729,11 +734,11 @@ function toggleFollow(by){ if(followed.has(by)) followed.delete(by); else follow
 
 /* ---------- likes, comments, share (shared by the feed and the details sheets) ---------- */
 function lkTxt(g){ const b=g.lk||'0'; if(/^[\d,]+$/.test(b)) return (+b.replace(/,/g,'')+(likes.has(g.id)?1:0)).toLocaleString('en-US'); return b; }
-function syncActs(id){ Z.forEach(z=>{ if(z.g.id!==id) return; const a=$$('.act',z.el);
+function syncActs(id){ Z.forEach(z=>{ if(z.g.id!==id) return; $$('.acts',z.el).forEach(grp=>{ const a=$$('.act',grp);
   a[0].classList.toggle('on',likes.has(id)); a[0].querySelector('span').textContent=lkTxt(z.g);
   a[1].querySelector('span').textContent=(cm[id]||[]).length;
   a[2].classList.toggle('on',saves.has(id)); a[2].querySelector('span').textContent=saves.has(id)?1:0;
-  a[3].querySelector('span').textContent=shares[id]||0; }); }
+  a[3].querySelector('span').textContent=shares[id]||0; }); }); }
 const icRow=g=>`<button data-k="like" class="${likes.has(g.id)?'on':''}">${IC.like}<em>${lkTxt(g)}</em></button><button data-k="cmt" aria-label="Comments">${IC.cmt}</button><button data-k="share" aria-label="Share">${IC.share}</button><button data-k="more" aria-label="More">${IC.more}</button>`;
 function wireIcons(root,g){ $('.ic',root).onclick=e=>{ const b=e.target.closest('[data-k]'); if(!b) return; const k=b.dataset.k;
   if(k==='like'){ likes.has(g.id)?likes.delete(g.id):likes.add(g.id); b.classList.toggle('on',likes.has(g.id)); $('em',b).textContent=lkTxt(g); syncActs(g.id); }
@@ -782,7 +787,8 @@ const Z=G.map((g,k)=>{
   const el=document.createElement('div'); el.className='fp';
   el.innerHTML=`<div class="card"><div class="host"></div><img class="ph" src="${g.c}" alt=""><div class="dot"><i></i><i></i><i></i></div></div>
   <div class="info"><div class="who"><button class="avb" aria-label="Creator"><img class="av" src="${AV(g.av)}" alt=""></button><button class="fol" aria-label="Follow">${IC.plus}</button><div><div class="nm"><em>${esc(g.n)}</em>${IC.chev}</div><div class="by">${esc(g.by)}</div></div></div>
-  <div class="acts"><button class="act like">${IC.like}<span>0</span></button><button class="act cm">${IC.cmt}<span>0</span></button><button class="act save">${IC.save}<span>0</span></button><button class="act sh">${IC.share}<span>0</span></button></div></div>`;
+  <div class="acts"><button class="act like">${IC.like}<span>0</span></button><button class="act cm">${IC.cmt}<span>0</span></button><button class="act save">${IC.save}<span>0</span></button><button class="act sh">${IC.share}<span>0</span></button></div></div>
+  <div class="acts gacts"><button class="act like">${IC.like}<span>0</span></button><button class="act cm">${IC.cmt}<span>0</span></button><button class="act save">${IC.save}<span>0</span></button><button class="act sh">${IC.share}<span>0</span></button></div>`;
   rail.appendChild(el);
   return {g,el,card:el.querySelector('.card'),host:el.querySelector('.host'),info:el.querySelector('.info'),inst:null,pr:null,posed:false};
 });
@@ -793,7 +799,7 @@ function layout(){
   Z.forEach((z,k)=>{ z.el.style.top=(k*H)+'px'; z.el.style.height=H+'px'; z.card.style.top=d.top+'px';
     z.card.style.height=((mode!=='browse'&&k===idx)?d.game:d.browse)+'px'; z.info.style.top=(d.top+d.browse+22)+'px'; });
   rail.style.transition='none'; rail.style.transform=`translateY(${-idx*H}px)`;
-  $('#gbar').style.top=(d.top+d.browse+22)+'px';
+  $('#gbar').style.top=(d.top+d.browse+20)+'px';
   $('#sheet').style.top=(T+86)+'px';
   Z.forEach(z=>z.inst&&z.inst.resize());
 }
@@ -816,12 +822,13 @@ function leavePlay(){ if(mode==='full') exitFull(true); else if(mode!=='browse')
 /* swipe through games (browse only); a tap on the card starts it */
 let p0=null;
 feed.addEventListener('pointerdown',e=>{
-  if(mode!=='browse'||p0) return;
+  if(p0) return; const inG=mode==='game'&&e.target.closest&&e.target.closest('.fp.cur .gacts');
+  if(mode!=='browse'&&!inG) return;
   p0={id:e.pointerId,y:e.clientY,x:e.clientX,t:performance.now(),drag:false,tgt:e.target,dy:0};
   try{ feed.setPointerCapture(e.pointerId); }catch(_){}
 });
 feed.addEventListener('pointermove',e=>{
-  if(!p0||e.pointerId!==p0.id) return;
+  if(!p0||e.pointerId!==p0.id||mode!=='browse') return;
   let dy=(e.clientY-p0.y)/s; const dx=(e.clientX-p0.x)/s;
   if(!p0.drag&&Math.abs(dy)>8&&Math.abs(dy)>Math.abs(dx)) p0.drag=true;
   if(!p0.drag) return;
