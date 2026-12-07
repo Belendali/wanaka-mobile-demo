@@ -40,6 +40,9 @@ html.xfs-on .xfs-ov{display:none}
 .im{position:relative;padding-top:var(--T);padding-bottom:calc(120px + var(--B))}
 /* Home: the board image already ends with room for the tab bar (same 36px gap as Figma 1.1), so no extra padding */
 #pg-home .im{padding-bottom:var(--B)}
+/* the Home image now starts at the very top of 1.1 (the lime/teal glow runs behind the status bar), so it is pulled up 46pt: everything keeps its place; a taller inset shows the glow's top colours */
+#pg-home .im{display:flow-root;background:linear-gradient(90deg,#262d16,#445022 25%,#47502b 50%,#3a4c3b 75%,#223533) 0 0/100% 80px no-repeat}
+#pg-home .im>img{margin-top:-46px}
 /* no scrollbars anywhere: on a phone they only read as desktop chrome */
 *{scrollbar-width:none}*::-webkit-scrollbar{display:none}
 .im>img{display:block;width:393px;height:auto}
@@ -349,10 +352,11 @@ textarea.inp{height:96px;border-radius:16px;padding:12px 16px;resize:none;line-h
 .act.on.save svg path{fill:#FFC53D;stroke:#FFC53D}
 /* like / save feedback: the icon springs, a few dots (sparkles for save) burst out, the count rolls; a saved star flies to Me */
 .act svg,.meta .ic button svg{transform-origin:50% 50%}
-.fxd,.fxs{position:absolute;z-index:130;pointer-events:none}
+.fxd,.fxs,.fxh{position:absolute;z-index:130;pointer-events:none}
+.fxh{width:34px;height:34px;margin:-17px 0 0 -17px;filter:drop-shadow(0 3px 8px rgba(255,77,109,.5))}.fxh svg{display:block}
 .fxd{border-radius:50%}
 .fxd.st{border-radius:0;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
-.fxs{width:22px;height:22px;margin:-11px 0 0 -11px;filter:drop-shadow(0 2px 6px rgba(255,197,61,.55))}
+.fxs{width:30px;height:30px;margin:-15px 0 0 -15px;filter:drop-shadow(0 2px 6px rgba(255,197,61,.55))}
 .fxs svg{display:block}
 
 /* 3.3 in game bar */
@@ -412,7 +416,7 @@ textarea.inp{height:96px;border-radius:16px;padding:12px 16px;resize:none;line-h
 <div id="sa"></div>
 <div id="app">
   <div id="sbar">9:41</div>
-  <section class="pg" id="pg-home"><div class="sc"><div class="im"><img src="media/1205/home.jpg" alt="Home: Top picks, Continue playing, Featured, Popular this week, New games, All games" draggable="false"></div></div><div class="fade"></div></section>
+  <section class="pg" id="pg-home"><div class="sc"><div class="im"><img src="media/1205/home.jpg?v=2" alt="Home: Top picks, Continue playing, Featured, Popular this week, New games, All games" draggable="false"></div></div><div class="fade"></div></section>
   <section class="pg" id="pg-search"><div class="sc"><div class="pad">
     <button class="sfield" id="sfield"></button>
     <div class="seg" id="sseg"></div>
@@ -596,7 +600,7 @@ function fit(){
   const W=innerWidth, Hh=innerHeight, desk=W>=600&&Hh>=500;
   document.body.classList.toggle('desk',desk);
   if(desk){ s=Math.min(1,(Hh-48)/852); H=852; T=46; B=0; app.style.left=((W-393*s)/2)+'px'; app.style.top=((Hh-852*s)/2)+'px'; }
-  else{ const cs=getComputedStyle($('#sa')); s=W/393; H=Hh/s; T=(parseFloat(cs.paddingTop)||0)/s; B=(parseFloat(cs.paddingBottom)||0)/s; app.style.left=app.style.top='0px'; }
+  else{ const cs=getComputedStyle($('#sa')); s=W/393; H=Hh/s; T=(parseFloat(cs.paddingTop)||0)/s; const qT=parseFloat(new URLSearchParams(location.search).get('T')); if(qT>0) T=Math.max(T,qT); /* the board frames it under its own status bar */ B=(parseFloat(cs.paddingBottom)||0)/s; app.style.left=app.style.top='0px'; }
   app.style.height=H+'px'; app.style.transform=`scale(${s})`;
   app.style.setProperty('--T',T+'px'); app.style.setProperty('--B',B+'px');
   WK.view.scale=s; layout();
@@ -772,20 +776,23 @@ function setN(el,t){ t=String(t); const o=el.textContent; if(o===t) return; if(!
   el.animate([{transform:'none',opacity:1},{transform:`translateY(${-7*d}px)`,opacity:0}],{duration:110,easing:'ease-in'}).onfinish=()=>{ el.textContent=t; el.animate([{transform:`translateY(${7*d}px)`,opacity:0},{transform:'none',opacity:1}],{duration:220,easing:'cubic-bezier(.2,.8,.2,1)'}); }; }
 const LIKE_C=['#FF4D6D','#FF8FA3','#FFB36B'], SAVE_C=['#FFC53D','#FFE08A','#FF9F2E'];
 function burst(el,cols,star){ const {x,y}=loc(el); burstAt(x,y,cols,star); }
-function burstAt(x,y,cols,star,n=star?8:7,sz=1){
-  for(let i=0;i<n;i++){ const a=-Math.PI/2+i*2*Math.PI/n+(Math.random()-.5)*.3, r1=10*sz, r2=((star?24:22)+Math.random()*6)*sz, w=(star?(i%2?6:9):(i%2?4.5:6))*Math.max(sz,.8);
+function burstAt(x,y,cols,star,n=star?10:10,sz=1){
+  for(let i=0;i<n;i++){ const a=-Math.PI/2+i*2*Math.PI/n+(Math.random()-.5)*.3, r1=12*sz, r2=((star?36:34)+Math.random()*10)*sz, w=(star?(i%2?9:14):(i%2?7:10))*Math.max(sz,.7);
     const d=h(`<i class="fxd${star?' st':''}" style="left:${x-w/2}px;top:${y-w/2}px;width:${w}px;height:${w}px;background:${cols[i%cols.length]}"></i>`); app.appendChild(d);
     const at=(r,sc,rot)=>`translate(${(Math.cos(a)*r).toFixed(1)}px,${(Math.sin(a)*r).toFixed(1)}px) rotate(${rot}deg) scale(${sc})`;
-    d.animate([{transform:at(r1,.3,0),opacity:0},{opacity:1,offset:.2},{transform:at(r2,1,star?60:0),opacity:1,offset:.6},{transform:at(r2+5,0,star?90:0),opacity:0}],{duration:640,delay:60,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'}).onfinish=()=>d.remove(); } }
+    d.animate([{transform:at(r1,.3,0),opacity:0},{opacity:1,offset:.2},{transform:at(r2,1,star?60:0),opacity:1,offset:.6},{transform:at(r2+5,0,star?90:0),opacity:0}],{duration:760,delay:60,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'}).onfinish=()=>d.remove(); } }
 function fxTap(btn,on,star){ const ic=$('svg',btn); if(!ic||!ic.animate) return;
   if(!on){ ic.animate([{transform:'scale(1)'},{transform:'scale(.78)',offset:.4},{transform:'scale(1)'}],{duration:240,easing:'ease-out'}); return; }
-  ic.animate(star?[{transform:'scale(1) rotate(0)'},{transform:'scale(.7) rotate(-20deg)',offset:.2},{transform:'scale(1.34) rotate(16deg)',offset:.52},{transform:'scale(.95) rotate(-4deg)',offset:.78},{transform:'scale(1) rotate(0)'}]
-    :[{transform:'scale(1)'},{transform:'scale(.7)',offset:.2},{transform:'scale(1.32)',offset:.52},{transform:'scale(.94)',offset:.78},{transform:'scale(1)'}],{duration:560,easing:'ease-out'});
-  burst(ic,star?SAVE_C:LIKE_C,star); buzz(star?[6,30,6]:8); }
+  ic.animate(star?[{transform:'scale(1) rotate(0)'},{transform:'scale(.7) rotate(-20deg)',offset:.2},{transform:'scale(1.5) rotate(16deg)',offset:.52},{transform:'scale(.95) rotate(-4deg)',offset:.78},{transform:'scale(1) rotate(0)'}]
+    :[{transform:'scale(1)'},{transform:'scale(.7)',offset:.2},{transform:'scale(1.5)',offset:.52},{transform:'scale(.94)',offset:.78},{transform:'scale(1)'}],{duration:560,easing:'ease-out'});
+  burst(ic,star?SAVE_C:LIKE_C,star); buzz(star?[6,30,6]:8); if(!star) floatHeart(ic); }
+/* a like also sends one heart floating up */
+function floatHeart(el){ const {x,y}=loc(el), dx=(Math.random()-.5)*24, f=h(`<i class="fxh" style="left:${x}px;top:${y}px">${svg(34,`<path d="M12 20.3S4.2 15.7 2.7 10.9C1.6 7.4 3.9 4 7.4 4C9.4 4 11 5.1 12 6.7C13 5.1 14.6 4 16.6 4C20.1 4 22.4 7.4 21.3 10.9C19.8 15.7 12 20.3 12 20.3Z" fill="#FF4D6D"/>`)}</i>`); app.appendChild(f);
+  f.animate([{transform:'translate(0,0) scale(.3)',opacity:0},{transform:`translate(${dx*.3}px,-30px) scale(1.15) rotate(${dx/2}deg)`,opacity:1,offset:.3},{transform:`translate(${dx}px,-96px) scale(.9) rotate(${dx}deg)`,opacity:0}],{duration:1000,delay:80,easing:'cubic-bezier(.3,.7,.4,1)',fill:'backwards'}).onfinish=()=>f.remove(); setTimeout(()=>f.remove(),1600); }
 /* a saved star flies along an arc into the Me tab, which answers with a small gold ring; no tab bar (in game) = no flight */
 function flyMe(btn){ const tb=$('#tb'); if(app.classList.contains('ingame')||app.classList.contains('full')||+getComputedStyle(tb).opacity<.9) return false;
   const a=app.getBoundingClientRect(), k=a.width/393, r=tb.getBoundingClientRect(), x1=(r.left-a.left)/k+301, y1=(r.top-a.top)/k+24, {x:x0,y:y0}=loc($('svg',btn));
-  const st=h(`<i class="fxs" style="left:0;top:0">${svg(22,`<path d="M12 3.2L14.6 8.6L20.5 9.4L16.2 13.5L17.3 19.4L12 16.6L6.7 19.4L7.8 13.5L3.5 9.4L9.4 8.6L12 3.2Z" fill="#FFC53D"/>`)}</i>`);
+  const st=h(`<i class="fxs" style="left:0;top:0">${svg(30,`<path d="M12 3.2L14.6 8.6L20.5 9.4L16.2 13.5L17.3 19.4L12 16.6L6.7 19.4L7.8 13.5L3.5 9.4L9.4 8.6L12 3.2Z" fill="#FFC53D"/>`)}</i>`);
   const cx=(x0+x1)/2+20, cy=Math.min(y0,y1)-110, K=[];
   for(let i=0;i<=20;i++){ const t=i/20, e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2, u=1-e, sc=t<.12?t/.12*1.15:1.15-.55*e;
     K.push({transform:`translate(${(u*u*x0+2*u*e*cx+e*e*x1).toFixed(1)}px,${(u*u*y0+2*u*e*cy+e*e*y1).toFixed(1)}px) rotate(${Math.round(e*200)}deg) scale(${sc.toFixed(3)})`}); }
