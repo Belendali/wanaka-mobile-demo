@@ -138,6 +138,7 @@ function animate(dt){ let a=2.45+Math.sin(H.ph)*.22,b=2.95+Math.sin(H.ph)*.1,l=.
  else if(st==='dash'){ a=.04; b=.02; l=.62; cr=8; sx=1.28; sy=.82; k=60; }
  else if(st==='sheath'){ a=lerp(.1,1.0,clamp(t*3,0,1)); b=lerp(0,.55,clamp(t*3,0,1)); l=.22; cr=13; }
  else if(st==='jump'){ a=-2.3; b=-2.6; l=.08; sx=.95; sy=1.06; } else if(st==='hop'){ a=2.6; b=2.9; l=-.12; }
+ else if(mode==='idle'&&H.v<40){ /* standing idle: slow breath, sword held ready, a small weight shift */ const br=Math.sin(time*2.3), sh=Math.sin(time*.9); a=1.12+br*.09+sh*.03; b=-.42+br*.08+sh*.04; l=.05+br*.03; cr=3.5+br*2.4; sx=1-br*.02; sy=1+br*.035; k=7; }
  else if(H.v<20){ a=1.1+Math.sin(time*3)*.06; b=-.35+Math.sin(time*3)*.05; l=.1; cr=4; }
  const sq=H.sq||0; H.arm=damp(H.arm,a,k,dt); H.bl=damp(H.bl,b,k,dt); H.lean=damp(H.lean,l,14,dt); H.cr=damp(H.cr,cr,16,dt); H.sx=damp(H.sx,sx+sq*.5,22,dt); H.sy=damp(H.sy,sy-sq,22,dt);
  /* scarf */ H.sv=damp(H.sv||0,clamp(H.v/172,-.5,3),6,dt); H.su=damp(H.su||0,clamp(-H.vy/300,-1,1),7,dt); const nx=H.x-5+H.lean*36, ny=H.y-49+H.cr*.7, sl=5.2+H.sv*1.5, dr=(1-clamp(H.sv,0,1))*4.5; for(let i=0;i<SC.length;i++){ const u=i/(SC.length-1); SC[i].x=nx-i*sl*(.35+.65*clamp(H.sv+.35,.25,1)); SC[i].y=ny+i*dr-H.su*-i*2.2+Math.sin(time*9.5-i*.72)*u*8+u*u*6; } }
@@ -214,8 +215,10 @@ function draw(){ c.setTransform(1,0,0,1,0,0); c.globalAlpha=1; c.globalComposite
  c.setTransform(s,0,0,s,0,0); c.fillStyle=rg(c,VW*.5,VH*.5,Math.min(VW,VH)*.35,Math.max(VW,VH)*.72,[0,'rgba(4,3,30,0)'],[1,'rgba(3,2,24,.72)']); c.fillRect(0,0,VW,VH); c.fillStyle=lg(c,0,0,0,VH,[0,'rgba(3,2,24,.5)'],[.22,'rgba(3,2,24,0)']); c.fillRect(0,0,VW,VH*.25);
  if(hurt>0){ hurt-=1/60; c.fillStyle=rg(c,VW*.5,VH*.5,Math.min(VW,VH)*.3,Math.max(VW,VH)*.7,[0,'rgba(255,40,90,0)'],[1,`rgba(255,40,90,${hurt})`]); c.fillRect(0,0,VW,VH); }
  if(flash>0){ c.globalCompositeOperation='lighter'; c.fillStyle=`rgba(170,220,255,${Math.min(.55,flash)})`; c.fillRect(0,0,VW,VH); c.globalCompositeOperation='source-over'; } }
-function update(dt0){ if(mode==='pause'){ shake=0; return; } time+=dt0; let dt=dt0; if(stop>0){ stop-=dt0; dt*=.06; } H.blink-=dt0; if(H.blink<0) H.blink=rnd(1.5,4);
- logic(dt); animate(dt);
+/* idle: the world holds still, only the hero settles and breathes */
+function still(dt){ H.t+=dt; H.v=damp(H.v,0,6,dt); H.x+=H.v*dt; H.ph+=dt*(H.v/170)*11.5; if(H.y<0||H.vy<0){ H.vy+=1150*dt; H.y+=H.vy*dt; if(H.y>=0){ H.y=0; H.vy=0; H.st='run'; } } H.sq=damp(H.sq||0,0,9,dt); for(const e of en) e.ph+=dt; }
+function update(dt0){ if(mode==='pause'){ shake=0; return; } time+=dt0; let dt=dt0; if(stop>0){ stop-=dt0; dt*=.06; } H.blink-=dt0; if(H.blink<0) H.blink=mode==='idle'&&H.blink>-1&&Math.random()<.3?.18:rnd(1.5,4);
+ if(mode==='idle') still(dt); else logic(dt); animate(dt);
  for(let i=arcs.length-1;i>=0;i--) if((arcs[i].t+=dt)>=arcs[i].T) arcs.splice(i,1); for(let i=rings.length-1;i>=0;i--) if((rings[i].t+=dt)>=rings[i].T) rings.splice(i,1); for(let i=cuts.length-1;i>=0;i--) if((cuts[i].t+=dt)>=cuts[i].T) cuts.splice(i,1); for(let i=ghosts.length-1;i>=0;i--) if((ghosts[i].t-=dt)<=0) ghosts.splice(i,1);
  for(let i=parts.length-1;i>=0;i--){ const p=parts[i]; if((p.t-=dt)<=0){ parts.splice(i,1); continue; } if(p.k==='c'){ p.x=damp(p.x,H.x-30,9,dt); p.y=damp(p.y,H.y-30,9,dt); continue; } p.vy+=p.g*dt; p.x+=p.vx*dt; p.y+=p.vy*dt; if(p.k==='p') p.r+=p.vr*dt; if((p.k==='p'||p.k==='i')&&p.y>2){ p.y=2; p.vy*=-.35; p.vx*=.6; } }
  shake=damp(shake,0,9,dt0); flash=Math.max(0,flash-dt0*2.6); const zt=H.st==='charge'?1.07+(H.big?.05:0):H.st==='dash'?1.02:1; zoom=damp(zoom,zt,H.st==='charge'?3:7,dt0);
@@ -226,7 +229,7 @@ const pad=document.createElement('div'); pad.style.cssText='position:absolute;in
 const kd=e=>{ if(mode==='play'&&(e.key===' '||e.key==='ArrowUp')){ tap=.22; e.preventDefault(); } }; window.addEventListener('keydown',kd);
 const inst={ get debug(){ return {H,en,step,time}; },
  resize(){ const w=host.clientWidth|0,h=host.clientHeight|0; if(!w||!h||(w===W&&h===Hh)) return; W=w; Hh=h; const d=Math.min(2,window.devicePixelRatio||1), a=w/h; cv.width=Math.round(w*d); cv.height=Math.round(h*d); VH=a<.75?lerp(640,590,clamp((a-.46)/.16,0,1)):a<1?470:a<1.6?384:360; VW=VH*a; S=cv.height/VH; GY=VH*(a<.75?.69:a<1.6?.79:.8); draw(); },
- setMode(m){ if(m===mode) return; const was=mode; mode=m; pad.style.pointerEvents=m==='play'?'auto':'none'; if(m==='play'&&(was!=='pause'||!pts)){ reset(); pts=combo=0; gap=.5; } }, start(){ if(running) return; running=true; last=performance.now(); raf=requestAnimationFrame(frame); }, stop(){ running=false; cancelAnimationFrame(raf); },
+ setMode(m){ if(m===mode) return; const was=mode; mode=m; pad.style.pointerEvents=m==='play'?'auto':'none'; if(m==='idle'){ /* a fresh card stands alone; a run in progress waits where it is */ if(!pts){ reset(); H.v=0; } if(H.y>=0) H.st='run'; H.t=0; tap=0; arcs=[]; } if(m==='play'&&((was!=='pause'&&was!=='idle')||!pts)){ reset(); pts=combo=0; gap=.5; } }, start(){ if(running) return; running=true; last=performance.now(); raf=requestAnimationFrame(frame); }, stop(){ running=false; cancelAnimationFrame(raf); },
  restart(){ reset(); }, snapshot(){ draw(); return cv.toDataURL('image/jpeg',.8); }, setSound(){},
  destroy(){ inst.stop(); window.removeEventListener('keydown',kd); pad.remove(); cv.remove(); cv.width=cv.height=1; for(const k of [SKY,WALL,COL,UND,FG,SHAFT,MIST]) k.width=k.height=1; } };
 inst.resize(); reset(); for(let i=0;i<90;i++){ const m=mode; mode='attract'; update(1/60); mode=m; } draw(); emit('ready'); return inst;

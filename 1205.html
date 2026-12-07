@@ -424,11 +424,11 @@ textarea.inp{height:96px;border-radius:16px;padding:12px 16px;resize:none;line-h
   <div id="tb"><img id="tbimg" src="media/1205/tab-home.png" alt=""></div>
   <div id="toast" role="status"></div>
 </div>
-<script src="r1127/src/00-base.js?v=5"></script>
-<script src="r1127/games/dungeon.js?v=5"></script>
-<script src="r1127/games/dark.js?v=5"></script>
-<script src="r1127/games/feast.js?v=5"></script>
-<script src="r1127/games/neon.js?v=5"></script>
+<script src="r1127/src/00-base.js?v=6"></script>
+<script src="r1127/games/dungeon.js?v=6"></script>
+<script src="r1127/games/dark.js?v=6"></script>
+<script src="r1127/games/feast.js?v=6"></script>
+<script src="r1127/games/neon.js?v=6"></script>
 <script>
 (()=>{
 const WK=window.WK, $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)], app=$('#app'), wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -475,7 +475,7 @@ const IMG='r1127/img/', CV='media/1205/cv/', AV=n=>IMG+'av-'+n+'.webp';
 
 /* ---------- games: the 3 playable ones first (they make up the Play feed), then the board's games ---------- */
 const GM=[
- {id:'neon',n:'Wanaka Neon',by:'Wanaka',av:'wanaka',g:'RPG',c:IMG+'c-neon.webp',pl:'12.3k',lk:'0',size:'64.7 MB',d:'A neon castle RPG. Clear every hall before dawn.',eng:'neon',pose:520},
+ {id:'neon',n:'Wanaka Neon',by:'Wanaka',av:'wanaka',g:'RPG',c:IMG+'c-neon.webp',pl:'12.3k',lk:'0',size:'64.7 MB',d:'A neon castle RPG. Clear every hall before dawn.',eng:'neon',pose:520,idle:1},
  {id:'deep',n:'Deep Feast',by:'Wanaka',av:'wanaka',g:'Arcade',c:IMG+'c-deep.webp',pl:'8.4k',lk:'0',size:'38.2 MB',d:'Eat smaller fish, dodge the big ones.',eng:'feast',pose:700},
  {id:'dark',n:'Dark Room',by:'bowie',av:'bowie',g:'Adventure',c:IMG+'c-dark.webp',pl:'5.1k',lk:'0',size:'51.3 MB',d:'Find the exit before the last torch burns out. Co-op for figuring things out together.',eng:'dark',pose:700},
  {id:'tiki',n:'Tiki Block Bay: Brainrot Heist',by:'Wanaka',av:'wanaka',g:'Adventure',c:CV+'tiki.jpg',pl:'3.2k',lk:'288',d:'Sneak across a blocky island and grab the treasure before the tiki guards wake up.'},
@@ -808,16 +808,18 @@ function ensure(k){
   if(!z.pr){ const def=WK.games[z.g.eng]; z.pr=def.create(z.host,{onEvent:()=>{}}).then(async i=>{ z.inst=i; i.resize(); await pose(z); z.card.classList.add('ready'); return i; }).catch(e=>{ console.warn(z.g.id,e); return null; }); }
   return z.pr;
 }
-async function pose(z){ const i=z.inst; if(!i||z.posed) return; i.setMode('attract'); i.setMode('play'); i.start(); await wait(z.g.pose); if(z.playing) return; i.setMode('pause'); i.stop(); z.posed=true; }
+/* games with an idle state stand and breathe on the card until tapped; only the card on screen runs */
+function wake(){ Z.forEach((z,j)=>{ if(!z.inst||!z.g.idle||z.playing) return; if(j===idx&&mode==='browse'&&tab==='play'&&!document.hidden) z.inst.start(); else z.inst.stop(); }); }
+async function pose(z){ const i=z.inst; if(!i||z.posed) return; if(z.g.idle){ i.setMode('idle'); z.posed=true; i.start(); wake(); return; } i.setMode('attract'); i.setMode('play'); i.start(); await wait(z.g.pose); if(z.playing) return; i.setMode('pause'); i.stop(); z.posed=true; }
 function arrive(){ ensure(idx); setTimeout(()=>{ ensure(idx+1); ensure(idx-1); },400); }
 function to(k,now){
   k=Math.max(0,Math.min(Z.length-1,k)); idx=k;
   Z.forEach((z,j)=>z.el.classList.toggle('cur',j===k));
   rail.style.transition=now?'none':'transform .42s cubic-bezier(.2,.8,.2,1)'; rail.style.transform=`translateY(${-k*H}px)`;
-  arrive();
+  arrive(); wake();
 }
 function enterPlay(k){ if(k!=null) idx=k; mode='browse'; app.classList.remove('ingame','sheet','full'); layout(); to(idx,true); }
-function leavePlay(){ if(mode==='full') exitFull(true); else if(mode!=='browse') shrink(true); }
+function leavePlay(){ if(mode==='full') exitFull(true); else if(mode!=='browse') shrink(true); Z.forEach(z=>{ if(z.inst&&z.g.idle) z.inst.stop(); }); }
 
 /* swipe through games (browse only); a tap on the card starts it */
 let p0=null;
@@ -869,7 +871,8 @@ function shrink(now){
   const z=Z[idx]; if(mode==='sheet') closeSheet();
   mode='browse'; z.playing=false; app.classList.remove('ingame');
   z.card.style.height=dims().browse+'px';
-  if(z.inst){ z.inst.setMode('pause'); resizeFor(z,520); setTimeout(()=>{ if(!z.playing&&z.inst) z.inst.stop(); },now?0:560); }
+  if(z.inst&&z.g.idle){ z.inst.setMode('idle'); resizeFor(z,520); wake(); }
+  else if(z.inst){ z.inst.setMode('pause'); resizeFor(z,520); setTimeout(()=>{ if(!z.playing&&z.inst) z.inst.stop(); },now?0:560); }
 }
 $('#shrink').innerHTML=IC.shrink; $('#shrink').onclick=()=>shrink();
 $('#gname b').insertAdjacentHTML('beforeend',IC.chev);
@@ -921,7 +924,7 @@ $('#fmore').onclick=()=>{ const z=fz; if(!z) return; const i=z.inst; if(i){ i.se
     ()=>{ if(fz===z&&i){ i.setMode('play'); i.start(); } }); };
 
 /* keep the live game in step with page visibility */
-document.addEventListener('visibilitychange',()=>{ const z=Z[idx]; if(!z||!z.inst) return; if(document.hidden) z.inst.stop(); else if(mode==='game'||mode==='sheet'||(mode==='full'&&!sheets.length)) z.inst.start(); });
+document.addEventListener('visibilitychange',()=>{ const z=Z[idx]; if(!z||!z.inst) return; if(document.hidden) z.inst.stop(); else if(mode==='game'||mode==='sheet'||(mode==='full'&&!sheets.length)) z.inst.start(); else wake(); });
 
 /* ---------- phone browser: one swipe up hides the browser bars, then the page locks there ---------- */
 (()=>{ const R=document.documentElement;
