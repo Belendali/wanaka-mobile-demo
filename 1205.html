@@ -424,11 +424,11 @@ textarea.inp{height:96px;border-radius:16px;padding:12px 16px;resize:none;line-h
   <div id="tb"><img id="tbimg" src="media/1205/tab-home.png" alt=""></div>
   <div id="toast" role="status"></div>
 </div>
-<script src="r1127/src/00-base.js?v=6"></script>
-<script src="r1127/games/dungeon.js?v=6"></script>
-<script src="r1127/games/dark.js?v=6"></script>
-<script src="r1127/games/feast.js?v=6"></script>
-<script src="r1127/games/neon.js?v=6"></script>
+<script src="r1127/src/00-base.js?v=7"></script>
+<script src="r1127/games/dungeon.js?v=7"></script>
+<script src="r1127/games/dark.js?v=7"></script>
+<script src="r1127/games/feast.js?v=7"></script>
+<script src="r1127/games/neon.js?v=7"></script>
 <script>
 (()=>{
 const WK=window.WK, $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)], app=$('#app'), wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -871,7 +871,7 @@ function shrink(now){
   const z=Z[idx]; if(mode==='sheet') closeSheet();
   mode='browse'; z.playing=false; app.classList.remove('ingame');
   z.card.style.height=dims().browse+'px';
-  if(z.inst&&z.g.idle){ z.inst.setMode('idle'); resizeFor(z,520); wake(); }
+  if(z.inst&&z.g.idle){ z.inst.setMode('auto'); resizeFor(z,520); wake(); }
   else if(z.inst){ z.inst.setMode('pause'); resizeFor(z,520); setTimeout(()=>{ if(!z.playing&&z.inst) z.inst.stop(); },now?0:560); }
 }
 $('#shrink').innerHTML=IC.shrink; $('#shrink').onclick=()=>shrink();

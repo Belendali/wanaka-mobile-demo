@@ -862,7 +862,7 @@ function shrink(now){
   const z=Z[idx]; if(mode==='sheet') closeSheet();
   mode='browse'; z.playing=false; app.classList.remove('ingame');
   z.card.style.height=dims().browse+'px';
-  if(z.inst&&z.g.idle){ z.inst.setMode('idle'); resizeFor(z,520); wake(); }
+  if(z.inst&&z.g.idle){ z.inst.setMode('auto'); resizeFor(z,520); wake(); }
   else if(z.inst){ z.inst.setMode('pause'); resizeFor(z,520); setTimeout(()=>{ if(!z.playing&&z.inst) z.inst.stop(); },now?0:560); }
 }
 $('#shrink').innerHTML=IC.shrink; $('#shrink').onclick=()=>shrink();
