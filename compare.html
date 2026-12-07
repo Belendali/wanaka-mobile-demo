@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Wanaka Play · Three Versions</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#0b0b0d;--fg:#f3f3f4;--mut:#8d8f96;--line:rgba(255,255,255,.08);--chip:#1b1c20;--acc:#d4f55a;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:400 14px/1.45 Poppins,system-ui,sans-serif}
+body{min-height:100vh;padding:20px max(24px,env(safe-area-inset-right,0px)) 24px max(24px,env(safe-area-inset-left,0px))}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:0 auto 18px;max-width:1500px}
+h1{margin:0;font-weight:600;font-size:20px;letter-spacing:-.1px}
+header p{margin:0;color:var(--mut);font-size:13px}
+main{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;max-width:1500px;margin:0 auto}
+.col{display:flex;flex-direction:column;align-items:center;min-width:0}
+.hd{width:100%;max-width:440px;display:flex;gap:14px;align-items:flex-start;justify-content:space-between;margin-bottom:14px}
+.ttl{display:flex;gap:12px;align-items:flex-start;min-width:0}
+.n{flex:none;width:28px;height:28px;border-radius:14px;background:var(--chip);display:grid;place-items:center;font-weight:600;font-size:14px}
+.col.us .n{background:var(--acc);color:#111}
+h2{margin:1px 0 2px;font-weight:600;font-size:17px;line-height:26px}
+.sub{color:var(--mut);font-size:13px;line-height:19px}
+ul{margin:8px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:3px}
+li{position:relative;padding-left:13px;font-size:12.5px;line-height:18px;color:#d5d6da}
+li::before{content:"";position:absolute;left:0;top:7px;width:5px;height:5px;border-radius:50%;background:#4a4c53}
+.col.us li::before{background:var(--acc)}
+.qr{flex:none;display:flex;flex-direction:column;align-items:center;gap:5px;text-decoration:none;color:var(--mut);font-size:11px}
+.qr i{display:block;width:64px;height:64px;padding:5px;border-radius:10px;background:#fff}
+.qr i img,.qr i canvas{display:block;width:54px!important;height:54px!important}
+.qr:hover{color:var(--fg)}
+/* phones: a 393 x 852 screen scaled to fit; 46pt status bar drawn here, the demo below it */
+.ph{position:relative;flex:none;border-radius:calc(48px*var(--k));box-shadow:0 0 0 calc(8px*var(--k)) #1d1e22,0 0 0 calc(9px*var(--k)) #2c2d33,0 30px 70px rgba(0,0,0,.6);overflow:hidden;background:#000;width:calc(393px*var(--k));height:calc(852px*var(--k))}
+.scr{position:absolute;left:0;top:0;width:393px;height:852px;transform:scale(var(--k));transform-origin:0 0}
+.sb{position:absolute;left:0;right:0;top:0;z-index:2;pointer-events:none;height:46px;display:flex;align-items:center;justify-content:space-between;padding:0 30px 0 44px;font:600 16px/1 Poppins,sans-serif;color:#fff}
+.sb svg{display:block}
+iframe{position:absolute;left:0;top:46px;width:393px;height:806px;border:0;background:#000}
+/* the explore page keeps its own status-bar space, so it gets the whole screen under the bar */
+.full iframe{top:0;height:852px}
+.ft{margin-top:14px;font-size:12px;color:var(--mut)}
+.ft a{color:var(--mut);text-decoration:none;border-bottom:1px solid var(--line)}
+.ft a:hover{color:var(--fg)}
+@media (max-width:900px){main{grid-template-columns:minmax(0,1fr);gap:44px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Wanaka · Play feed, three versions</h1>
+  <p>Click inside a phone to try it. Scan a code to open it on your phone.</p>
+</header>
+<main>
+  <section class="col" data-src="live.html#play">
+    <div class="hd"><div class="ttl"><span class="n">1</span><div>
+      <h2>Live now</h2><div class="sub">The current test build</div>
+      <ul><li>Feed card, actions under it, tab bar</li><li>Tap the game: Shrink + Play full game</li><li>Play full game → download → full game</li></ul>
+    </div></div><a class="qr" target="_blank" rel="noopener"><i></i>Open</a></div>
+  </section>
+  <section class="col us" data-src="1205.html#play">
+    <div class="hd"><div class="ttl"><span class="n">2</span><div>
+      <h2>Our update</h2><div class="sub">Same flow, tidied up</div>
+      <ul><li>One card size for browsing and playing</li><li>Games idle at rest; guides fit each game</li><li>Leaving a game doesn't stop it</li></ul>
+    </div></div><a class="qr" target="_blank" rel="noopener"><i></i>Open</a></div>
+  </section>
+  <section class="col" data-src="explore.html#3" data-x="3">
+    <div class="hd"><div class="ttl"><span class="n">3</span><div>
+      <h2>Big Save</h2><div class="sub">Keeping a game is one tap</div>
+      <ul><li>A big Save button on every card</li><li>Saved games land in the game center</li><li>Swipe up for the next game or video</li></ul>
+    </div></div><a class="qr" target="_blank" rel="noopener"><i></i>Open</a></div>
+  </section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const SB=`<div class="sb"><span>9:41</span><svg width="72" height="13" viewBox="0 0 72 13" fill="#fff"><rect x="0" y="8" width="3.4" height="4.5" rx="1"/><rect x="5" y="5.5" width="3.4" height="7" rx="1"/><rect x="10" y="3" width="3.4" height="9.5" rx="1"/><rect x="15" y=".5" width="3.4" height="12" rx="1"/><path d="M32 3.2a9.6 9.6 0 0 1 12.6 0l-1.4 1.5a7.6 7.6 0 0 0-9.8 0zM34.6 6a5.6 5.6 0 0 1 7.4 0l-1.4 1.5a3.6 3.6 0 0 0-4.6 0zM38.3 12l-2.2-2.4a3.2 3.2 0 0 1 4.4 0z"/><rect x="48.5" y=".8" width="21" height="11.4" rx="3.4" fill="none" stroke="#fff" stroke-opacity=".4"/><rect x="50.5" y="2.8" width="17" height="7.4" rx="1.8"/><rect x="70.6" y="4.4" width="1.4" height="4.2" rx=".7" fill-opacity=".4"/></svg></div>`;
+const cols=[...document.querySelectorAll('.col')];
+cols.forEach(c=>{
+  const src=c.dataset.src, url=new URL(src,location.href).href;
+  const ph=document.createElement('div'); ph.className='ph'+(c.dataset.x?' full':''); ph.innerHTML=`<div class="scr">${SB}<iframe src="${src}" title="${c.querySelector('h2').textContent}" allow="autoplay; fullscreen"></iframe></div>`;
+  c.appendChild(ph);
+  const ft=document.createElement('div'); ft.className='ft'; ft.innerHTML=`<a href="${src}" target="_blank" rel="noopener">${src.replace(/#.*/,'')}</a>`; c.appendChild(ft);
+  const q=c.querySelector('.qr'); q.href=src;
+  try{ new QRCode(q.querySelector('i'),{text:url,width:108,height:108,correctLevel:QRCode.CorrectLevel.M}); }catch(_){ q.style.display='none'; }
+  /* version 3 lives on the explore page: hide its 1 2 3 4 switch so the phone stays on this version */
+  if(c.dataset.x){ const f=ph.querySelector('iframe'); f.addEventListener('load',()=>{ try{ f.contentDocument.head.insertAdjacentHTML('beforeend','<style>.xsw{display:none!important}</style>'); }catch(_){} }); }
+});
+/* one size for all three phones, and the phones line up under headers of equal height */
+function fit(){
+  const one=innerWidth<=900, hds=cols.map(c=>c.querySelector('.hd'));
+  hds.forEach(h=>h.style.minHeight=''); if(!one){ const m=Math.max(...hds.map(h=>h.offsetHeight)); hds.forEach(h=>h.style.minHeight=m+'px'); }
+  const top=Math.max(...cols.map(c=>c.querySelector('.ph').getBoundingClientRect().top+scrollY));
+  const byW=Math.min(...cols.map(c=>(c.clientWidth-20)/393)), byH=(innerHeight-(one?60:top)-56)/852;
+  const k=Math.max(.42,Math.min(1,byW,one?Math.max(byH,.6):byH)).toFixed(4);
+  cols.forEach(c=>c.querySelector('.ph').style.setProperty('--k',k));
+}
+addEventListener('resize',fit); fit(); requestAnimationFrame(fit);
+</script>
+</body>
+</html>

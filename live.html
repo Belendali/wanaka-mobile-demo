@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#000000">
+<title>Wanaka · Live build</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500&display=swap">
+<style>
+/* The current test build, as a click-through of its own screenshots (status bar cropped off) */
+html,body{margin:0;height:100%;background:#000;overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+#stage{position:fixed;inset:0;display:grid;place-items:center}
+#scr{position:relative;width:393px;height:808px;transform-origin:50% 50%;overflow:hidden;background:#000}
+#scr img.s{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .18s;pointer-events:none;-webkit-user-drag:none}
+#scr img.s.on{opacity:1}
+.hs{position:absolute;display:none;cursor:pointer;border-radius:14px}
+.hs.on{display:block}
+.hs:active{background:rgba(255,255,255,.06)}
+/* download sheet: the bar fills, then the full game opens */
+#dl{position:absolute;left:0;right:0;top:722px;height:40px;display:none;pointer-events:none}
+#dl.on{display:block}
+#dpc{position:absolute;right:101px;top:6px;width:44px;height:18px;background:#000;color:#f4f4f4;font:400 13px/18px Poppins,sans-serif;text-align:right}
+#dfl{position:absolute;left:21.5px;top:31.3px;height:2.7px;width:0;border-radius:2px;background:#fff}
+</style>
+</head>
+<body>
+<div id="stage"><div id="scr">
+  <img class="s" data-s="home" src="media/live/s1.jpg" alt="Home">
+  <img class="s" data-s="search" src="media/live/s2.jpg" alt="Search">
+  <img class="s" data-s="play" src="media/live/s3.jpg" alt="Play">
+  <img class="s" data-s="game" src="media/live/s4.jpg" alt="Play · in game">
+  <img class="s" data-s="sheet" src="media/live/s5.jpg" alt="Play full game · downloading">
+  <img class="s" data-s="full" src="media/live/s6.jpg" alt="Full game">
+  <img class="s" data-s="me" src="media/live/s7.jpg" alt="Me">
+  <div id="dl"><div id="dpc">0%</div><div id="dfl"></div></div>
+</div></div>
+<script>
+/* hotspots in 393-wide screen points: [screens, x, y, w, h, action] */
+const TAB=['home','search','play','me'];
+const H=[
+ [TAB,40,734,56,56,'home'],[TAB,104,734,56,56,'search'],[TAB,168,734,56,56,'play'],[TAB,295,734,56,56,'me'],
+ [['home'],13,61,147,82,'play'],[['home'],10,218,371,195,'play'],[['home'],10,429,179,111,'play'],[['home'],199,429,182,111,'play'],[['home'],13,605,147,98,'play'],[['home'],169,605,144,98,'play'],
+ [['search'],20,123,355,267,'play'],[['search'],20,413,355,264,'play'],
+ [['me'],12,295,180,115,'play'],[['me'],202,295,179,115,'play'],[['me'],12,465,180,118,'play'],
+ [['play'],10,12,375,675,'game'],
+ [['game'],14,716,52,52,'play'],[['game'],205,720,174,46,'sheet'],
+ [['sheet'],0,0,393,84,'game'],[['sheet'],302,715,78,52,'cancel'],
+ [['full'],8,22,48,48,'game']
+];
+const scr=document.getElementById('scr'), dl=document.getElementById('dl'), dpc=document.getElementById('dpc'), dfl=document.getElementById('dfl');
+const spots=H.map(([on,x,y,w,h,a])=>{ const d=document.createElement('div'); d.className='hs'; Object.assign(d.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'}); d.onclick=()=>act(a); scr.appendChild(d); return [on,d]; });
+let cur='', raf=0;
+function show(s){ cur=s; document.querySelectorAll('img.s').forEach(i=>i.classList.toggle('on',i.dataset.s===s)); spots.forEach(([on,d])=>d.classList.toggle('on',on.includes(s))); dl.classList.toggle('on',s==='sheet'); if(s==='sheet') download(); else cancelAnimationFrame(raf); }
+function download(){ const t0=performance.now()+300, dur=4200; dpc.textContent='0%'; dfl.style.width='0';
+  const step=()=>{ const p=Math.max(0,Math.min(1,(performance.now()-t0)/dur)), e=1-Math.pow(1-p,1.6); dpc.textContent=Math.round(e*100)+'%'; dfl.style.width=(e*269.8)+'px';
+    if(p<1) raf=requestAnimationFrame(step); else setTimeout(()=>{ if(cur==='sheet') show('full'); },500); };
+  raf=requestAnimationFrame(step); }
+function act(a){ if(a==='cancel') show('game'); else show(a); }
+function fit(){ const k=Math.min(innerWidth/393,innerHeight/808); scr.style.transform=`scale(${k})`; }
+addEventListener('resize',fit); fit();
+show(/^#(home|search|play|me)$/.test(location.hash)?location.hash.slice(1):'play');
+</script>
+</body>
+</html>
