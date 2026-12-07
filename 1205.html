@@ -59,6 +59,9 @@ html.xfs-on .xfs-ov{display:none}
 .hs:active{background:rgba(255,255,255,.08)}
 .fade{position:absolute;left:0;right:0;bottom:0;height:130px;pointer-events:none;background:linear-gradient(to bottom,rgba(11,12,14,0),rgba(11,12,14,.85) 55%,var(--bg))}
 .pad{padding:calc(var(--T) + 12px) 16px calc(120px + var(--B))}
+/* a soft brand glow at the top of Search, Chats and every page that slides in: the orange, gold, sage and blue of the "New project" button, kept faint (Home has its own lime glow, Me its blurred avatar) */
+:root{--glow:radial-gradient(210px 240px at 30px -30px,rgba(236,141,64,.24),rgba(236,141,64,.09) 45%,rgba(236,141,64,0)),radial-gradient(190px 220px at 150px -60px,rgba(232,186,88,.18),rgba(232,186,88,.06) 50%,rgba(232,186,88,0)),radial-gradient(180px 210px at 260px -50px,rgba(181,193,170,.14),rgba(181,193,170,.05) 50%,rgba(181,193,170,0)),radial-gradient(210px 240px at 370px -30px,rgba(139,176,191,.22),rgba(139,176,191,.08) 45%,rgba(139,176,191,0))}
+#pg-search .pad,#pg-chats .pad{background:var(--glow);background-repeat:no-repeat}
 
 /* shared controls */
 .sfield{display:flex;align-items:center;gap:10px;width:361px;height:44px;border-radius:22px;background:#1C1D20;padding:0 16px;box-sizing:border-box;color:#8E8E93;font-size:15px;text-align:left}
@@ -98,9 +101,9 @@ textarea.inp{height:96px;border-radius:16px;padding:12px 16px;resize:none;line-h
 .snd{width:42px;height:42px;border-radius:50%;background:var(--lime);color:#111;display:grid;place-items:center;flex:none}
 
 /* pushed pages */
-.pp{position:absolute;inset:0;z-index:70;background:var(--bg);transform:translateX(100%);transition:transform .34s cubic-bezier(.2,.8,.2,1);box-shadow:-10px 0 30px rgba(0,0,0,.45)}
+.pp{position:absolute;inset:0;z-index:70;background:var(--glow),var(--bg);background-repeat:no-repeat;transform:translateX(100%);transition:transform .34s cubic-bezier(.2,.8,.2,1);box-shadow:-10px 0 30px rgba(0,0,0,.45)}
 .pp.in{transform:none}
-.pp .hdr{position:absolute;left:0;right:0;top:0;height:calc(var(--T) + 52px);padding-top:var(--T);box-sizing:border-box;display:flex;align-items:center;background:var(--bg);z-index:2}
+.pp .hdr{position:absolute;left:0;right:0;top:0;height:calc(var(--T) + 52px);padding-top:var(--T);box-sizing:border-box;display:flex;align-items:center;background:none;z-index:2}
 .pp .bk{width:52px;height:52px;display:grid;place-items:center;flex:none;color:#fff}
 .pp .ttl{flex:1;min-width:0;text-align:center;font-weight:600;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pp .rt{min-width:52px;height:52px;padding:0 16px 0 8px;font-weight:600;font-size:15px;color:var(--lime);flex:none}
@@ -462,11 +465,11 @@ textarea.inp{height:96px;border-radius:16px;padding:12px 16px;resize:none;line-h
   <div id="tb"><img id="tbimg" src="media/1205/tab-home.png" alt=""></div>
   <div id="toast" role="status"></div>
 </div>
-<script src="r1127/src/00-base.js?v=13"></script>
-<script src="r1127/games/dungeon.js?v=13"></script>
-<script src="r1127/games/dark.js?v=13"></script>
-<script src="r1127/games/feast.js?v=13"></script>
-<script src="r1127/games/neon.js?v=13"></script>
+<script src="r1127/src/00-base.js?v=14"></script>
+<script src="r1127/games/dungeon.js?v=14"></script>
+<script src="r1127/games/dark.js?v=14"></script>
+<script src="r1127/games/feast.js?v=14"></script>
+<script src="r1127/games/neon.js?v=14"></script>
 <script>
 (()=>{
 const WK=window.WK, $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)], app=$('#app'), wait=ms=>new Promise(r=>setTimeout(r,ms));
