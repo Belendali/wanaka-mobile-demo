@@ -11,8 +11,26 @@
 html,body{margin:0;height:100%;background:#000;overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 #stage{position:fixed;inset:0;display:grid;place-items:center}
 #scr{position:relative;width:393px;height:808px;transform-origin:50% 50%;overflow:hidden;background:#000}
-#scr img.s{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .18s;pointer-events:none;-webkit-user-drag:none}
-#scr img.s.on{opacity:1}
+#scr .s{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .18s;pointer-events:none;-webkit-user-drag:none}
+#scr .s.on{opacity:1}
+/* Play feed as in the live build: the card takes the screen, so only the thin strip under it (and the gap above) scrolls the feed */
+#feed{touch-action:none}
+#feed.on{pointer-events:auto}
+#vp{position:absolute;left:0;top:0;width:393px;height:740px;overflow:hidden}
+#rail{position:absolute;left:0;top:0;width:393px;will-change:transform}
+.pg{position:absolute;left:0;width:393px;height:740px;overflow:hidden}
+.p1{background:url(media/live/s3.jpg) 0 0/393px 808px no-repeat}
+.cd{position:absolute;left:7.8px;top:14.3px;width:376.7px;height:674px;border-radius:13px;background:#111 center/cover no-repeat}
+.av{position:absolute;left:11.7px;top:694.1px;width:43px;height:40.4px}
+.av2{position:absolute;left:15.6px;top:698px;width:31.3px;height:31.3px;border-radius:50%;object-fit:cover}
+.pl{position:absolute;left:35.9px;top:694px;width:16.3px;height:16.3px;border-radius:50%;background:#c0f000}
+.pl::before,.pl::after{content:'';position:absolute;left:50%;top:50%;width:9px;height:1.6px;margin:-.8px 0 0 -4.5px;background:#000;border-radius:1px}.pl::after{transform:rotate(90deg)}
+.nm{position:absolute;left:68.4px;top:698px;font:500 13px/16px Poppins,sans-serif;color:#f2f2f2;white-space:nowrap;display:flex;align-items:center;gap:22px}
+.nm span{max-width:100px;overflow:hidden;text-overflow:ellipsis}
+.nm svg{flex:none;display:block}
+.by{position:absolute;left:68.4px;top:716px;font:400 12px/15px Poppins,sans-serif;color:#a3999c;font-style:normal}
+.ac{position:absolute;left:211.8px;top:695.4px;width:181.2px;height:37.8px}
+#tbar{position:absolute;left:0;top:740px;width:393px;height:68px;background:url(media/live/s3.jpg) 0 -740px/393px 808px no-repeat}
 .hs{position:absolute;display:none;cursor:pointer;border-radius:14px}
 .hs.on{display:block}
 .hs:active{background:rgba(255,255,255,.06)}
@@ -27,7 +45,11 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;-webkit-tap-highl
 <div id="stage"><div id="scr">
   <img class="s" data-s="home" src="media/live/s1.jpg" alt="Home">
   <img class="s" data-s="search" src="media/live/s2.jpg" alt="Search">
-  <img class="s" data-s="play" src="media/live/s3.jpg" alt="Play">
+  <div class="s" id="feed" data-s="play"><div id="vp"><div id="rail">
+    <div class="pg p1" style="top:0"></div>
+    <div class="pg" style="top:740px"><div class="cd" style="background-image:url(r1127/img/c-dark.webp)"></div><img class="av" src="media/live/av-bowie.png" alt=""><b class="nm"><span>Dark Room</span>${CH}</b><em class="by">bowie</em><img class="ac" src="media/live/acts.png" alt=""></div>
+    <div class="pg" style="top:1480px"><div class="cd" style="background-image:url(media/1122/reel-sling.webp)"></div><img class="av2" src="r1127/img/av-leon.webp" alt=""><i class="pl"></i><b class="nm"><span>Slingshot Menace</span>${CH}</b><em class="by">Leon</em><img class="ac" src="media/live/acts.png" alt=""></div>
+  </div></div><div id="tbar"></div></div>
   <img class="s" data-s="game" src="media/live/s4.jpg" alt="Play · in game">
   <img class="s" data-s="sheet" src="media/live/s5.jpg" alt="Play full game · downloading">
   <img class="s" data-s="full" src="media/live/s6.jpg" alt="Full game">
@@ -37,12 +59,14 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;-webkit-tap-highl
 <script>
 /* hotspots in 393-wide screen points: [screens, x, y, w, h, action] */
 const TAB=['home','search','play','me'];
+/* the name chevron, drawn like the live one */
+const CH='<svg width="7" height="12" viewBox="0 0 7 12" fill="none" stroke="#d6d6d6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1.2 1.2 5.8 6l-4.6 4.8"/></svg>';
+document.querySelectorAll('.nm').forEach(n=>n.innerHTML=n.innerHTML.replace('${CH}',CH));
 const H=[
  [TAB,40,734,56,56,'home'],[TAB,104,734,56,56,'search'],[TAB,168,734,56,56,'play'],[TAB,295,734,56,56,'me'],
  [['home'],13,61,147,82,'play'],[['home'],10,218,371,195,'play'],[['home'],10,429,179,111,'play'],[['home'],199,429,182,111,'play'],[['home'],13,605,147,98,'play'],[['home'],169,605,144,98,'play'],
  [['search'],20,123,355,267,'play'],[['search'],20,413,355,264,'play'],
  [['me'],12,295,180,115,'play'],[['me'],202,295,179,115,'play'],[['me'],12,465,180,118,'play'],
- [['play'],10,12,375,675,'game'],
  [['game'],14,716,52,52,'play'],[['game'],205,720,174,46,'sheet'],
  [['sheet'],0,0,393,84,'game'],[['sheet'],302,715,78,52,'cancel'],
  [['full'],8,22,48,48,'game']
@@ -50,12 +74,27 @@ const H=[
 const scr=document.getElementById('scr'), dl=document.getElementById('dl'), dpc=document.getElementById('dpc'), dfl=document.getElementById('dfl');
 const spots=H.map(([on,x,y,w,h,a])=>{ const d=document.createElement('div'); d.className='hs'; Object.assign(d.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'}); d.onclick=()=>act(a); scr.appendChild(d); return [on,d]; });
 let cur='', raf=0;
-function show(s){ cur=s; document.querySelectorAll('img.s').forEach(i=>i.classList.toggle('on',i.dataset.s===s)); spots.forEach(([on,d])=>d.classList.toggle('on',on.includes(s))); dl.classList.toggle('on',s==='sheet'); if(s==='sheet') download(); else cancelAnimationFrame(raf); }
+function show(s){ if(s==='play'&&cur==='game'){ fi=0; setY(0,false); } cur=s; document.querySelectorAll('.s').forEach(i=>i.classList.toggle('on',i.dataset.s===s)); spots.forEach(([on,d])=>d.classList.toggle('on',on.includes(s))); dl.classList.toggle('on',s==='sheet'); if(s==='sheet') download(); else cancelAnimationFrame(raf); }
 function download(){ const t0=performance.now()+300, dur=4200; dpc.textContent='0%'; dfl.style.width='0';
   const step=()=>{ const p=Math.max(0,Math.min(1,(performance.now()-t0)/dur)), e=1-Math.pow(1-p,1.6); dpc.textContent=Math.round(e*100)+'%'; dfl.style.width=(e*269.8)+'px';
     if(p<1) raf=requestAnimationFrame(step); else setTimeout(()=>{ if(cur==='sheet') show('full'); },500); };
   raf=requestAnimationFrame(step); }
 function act(a){ if(a==='cancel') show('game'); else show(a); }
+/* feed: a drag that starts on the card is the game's (nothing scrolls); only the strip scrolls to the next game */
+const feed=document.getElementById('feed'), rail=document.getElementById('rail'), N=3, PH=740, CT=14.3, CB=688.2;
+let fi=0, drag=null, wheelT=0;
+function setY(y,anim){ rail.style.transition=anim?'transform .4s cubic-bezier(.2,.8,.2,1)':'none'; rail.style.transform=`translateY(${y}px)`; }
+function toPage(i){ fi=Math.max(0,Math.min(N-1,i)); setY(-fi*PH,true); }
+function local(e){ const r=scr.getBoundingClientRect(), k=r.width/393; return [(e.clientX-r.left)/k,(e.clientY-r.top)/k]; }
+feed.addEventListener('pointerdown',e=>{ if(drag) return; const [,y]=local(e); if(y>=PH) return; drag={id:e.pointerId,y0:y,t:performance.now(),moved:false,zone:(y<CT||y>CB)?'strip':'card'}; try{ feed.setPointerCapture(e.pointerId); }catch(_){} });
+feed.addEventListener('pointermove',e=>{ if(!drag||e.pointerId!==drag.id) return; const dy=local(e)[1]-drag.y0; if(Math.abs(dy)>6) drag.moved=true; if(drag.zone!=='strip') return;
+  let off=-fi*PH+dy; const min=-(N-1)*PH; if(off>0) off*=.35; if(off<min) off=min+(off-min)*.35; setY(off,false); });
+const lift=e=>{ if(!drag||e.pointerId!==drag.id) return; const d=drag; drag=null; const dy=local(e)[1]-d.y0, v=dy/Math.max(1,performance.now()-d.t);
+  if(e.type==='pointercancel'){ setY(-fi*PH,true); return; }
+  if(d.zone==='strip'){ if(d.moved) toPage(dy<-60||v<-.5?fi+1:dy>60||v>.5?fi-1:fi); return; }
+  if(!d.moved&&fi===0) show('game'); };
+feed.addEventListener('pointerup',lift); feed.addEventListener('pointercancel',lift);
+feed.addEventListener('wheel',e=>{ e.preventDefault(); const y=local(e)[1]; if(y>=PH||(y>=CT&&y<=CB)) return; const now=performance.now(); if(now-wheelT<600||Math.abs(e.deltaY)<8) return; wheelT=now; toPage(fi+(e.deltaY>0?1:-1)); },{passive:false});
 function fit(){ const k=Math.min(innerWidth/393,innerHeight/808); scr.style.transform=`scale(${k})`; }
 addEventListener('resize',fit); fit();
 show(/^#(home|search|play|me)$/.test(location.hash)?location.hash.slice(1):'play');
