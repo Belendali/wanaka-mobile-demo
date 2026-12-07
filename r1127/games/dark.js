@@ -205,7 +205,7 @@ async create(host,opts){
 
   /* ----- frame ----- */
   function update(dt,run){
-    const t=st.t; if(run){ burst=Math.max(0,burst-dt); burstCD=Math.max(0,burstCD-dt); stepGirl(dt); gobs.forEach(g=>stepGob(g,dt)); stepKnight(dt); poseAll(dt,t); lightAll(dt,t); particles(dt,t); F.update(dt,t); F.write(); shake=damp(shake,0,7,dt); }
+    const t=st.t; if(run){ burst=Math.max(0,burst-dt); burstCD=Math.max(0,burstCD-dt); if(st.mode==='idle'){ girl.vx=damp(girl.vx,0,10,dt); girl.vz=damp(girl.vz,0,10,dt); girl.sp=damp(girl.sp,0,12,dt); } else { stepGirl(dt); gobs.forEach(g=>stepGob(g,dt)); stepKnight(dt); } poseAll(dt,t); lightAll(dt,t); particles(dt,t); F.update(dt,t); F.write(); shake=damp(shake,0,7,dt); }
     else if(st.dirty){ poseAll(.0001,t); lightAll(0,t); F.write(); shake=0; }
     const px=pxu(st.w,st.h); cam.px=px; cam.shake=shake; let tx=girl.x+girl.vx*.18,tz=girl.z+girl.vz*.18,oy=camOy(),ox=0;
     if(edit){ ox=edit.ox*st.w/px; oy=edit.oy*st.h/px; }
@@ -231,7 +231,7 @@ async create(host,opts){
 
   const inst={
     resize(){ st.resize(); },
-    setMode(m){ if(m===st.mode&&inst._m) return; const p=inst._m; inst._m=m; st.mode=m; hud.enable(m==='play'); hud.hush(); if(m==='play'){ if(p==='attract'||!p) reset(); edit=null; focus=null; } if(m==='attract'){ if(p!=='attract') reset(); } st.dirty=true; },
+    setMode(m){ if(m===st.mode&&inst._m) return; const p=inst._m; inst._m=m; st.mode=m; hud.enable(m==='play'); hud.hush(); if(m==='play'){ if(p==='attract'||!p) reset(); edit=null; focus=null; } if(m==='attract'){ if(p!=='attract') reset(); } if(m==='idle'){ if(p==='attract'||!p) reset(); } st.dirty=true; },
     start(){ st.start(); }, stop(){ st.stop(); }, restart(){ reset(); }, setSound(){},
     destroy(){ hud.destroy(); st.destroy(); W.dispose(); F.dispose(); },
     snapshot(){ return st.snapshot(.8); },

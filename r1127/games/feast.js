@@ -288,7 +288,7 @@ function bot(){ let best=null,bs=1e9; const px=P.x,py=P.y; for(const f of fishes
  let dang=0; for(const f of fishes){ if(f.size<=P.size*1.05) continue; const dx=px-f.x,dy=py-f.y,d=Math.hypot(dx,dy), r=f.size*1.5+P.size+3; if(d<r){ const w=Math.pow((r-d)/r,1.3)*3.4; ax+=dx/d*w-(dy/d)*w*.35*(ax*-dy+ay*dx>0?1:-1); ay+=dy/d*w+(dx/d)*w*.35*(ax*-dy+ay*dx>0?1:-1); dang=Math.max(dang,(r-d)/r); } }
  const m=3.2; if(px>WX-m) ax-=(px-WX+m)*.9; if(px<-WX+m) ax+=(-WX+m-px)*.9; if(py>WT-m) ay-=(py-WT+m)*.9; if(py<WB+m) ay+=(WB+m-py)*.9;
  P.scare=dang; const l=Math.hypot(ax,ay)||1; return [ax/l*Math.min(1,l+.25),ay/l*Math.min(1,l+.25)]; }
-function steer(){ if(mode!=='play') return calm?[Math.sin(time*.55)*.5,Math.sin(time*.9)*.14]:bot(); let x=0,y=0; const k=inp.keys; if(k.l) x-=1; if(k.r) x+=1; if(k.u) y+=1; if(k.d) y-=1; if(x||y){ const l=Math.hypot(x,y); return [x/l,y/l]; } if(inp.on){ let dx=inp.x-inp.ox,dy=inp.y-inp.oy; const l=Math.hypot(dx,dy); if(l<4) return [0,0]; const m=Math.min(1,l/46); return [dx/l*m,-dy/l*m]; } return [0,0]; }
+function steer(){ if(mode!=='play') return calm||mode==='idle'?[Math.sin(time*.55)*.5,Math.sin(time*.9)*.14]:bot(); let x=0,y=0; const k=inp.keys; if(k.l) x-=1; if(k.r) x+=1; if(k.u) y+=1; if(k.d) y-=1; if(x||y){ const l=Math.hypot(x,y); return [x/l,y/l]; } if(inp.on){ let dx=inp.x-inp.ox,dy=inp.y-inp.oy; const l=Math.hypot(dx,dy); if(l<4) return [0,0]; const m=Math.min(1,l/46); return [dx/l*m,-dy/l*m]; } return [0,0]; }
 
 /* ---------- update ---------- */
 function update(dt0){ if(mode==='pause'){ shake=0; return; } time+=dt0; U.uTime.value=time;
@@ -298,7 +298,7 @@ function update(dt0){ if(mode==='pause'){ shake=0; return; } time+=dt0; U.uTime.
  if(!P.dead&&!over){ const [ix,iy]=steer(), sp=9.2+G.lv*.75; P.vx=damp(P.vx,ix*sp,ix||iy?6.5:3,dt); P.vy=damp(P.vy,iy*sp,ix||iy?6.5:3,dt); P.x+=P.vx*dt; P.y+=P.vy*dt; if(P.x>WX){P.x=WX;P.vx*=-.2;} if(P.x<-WX){P.x=-WX;P.vx*=-.2;} if(P.y>WT){P.y=WT;P.vy*=-.2;} if(P.y<WB){P.y=WB;P.vy*=-.2;}
    if(mode==='play'){ let d=0; for(const f of fishes) if(f.size>P.size*1.05){ const r=f.size*1.4+P.size+2.6, q=Math.hypot(f.x-P.x,f.y-P.y); if(q<r) d=Math.max(d,(r-q)/r); } P.scare=d; }
  } else { P.vx*=Math.exp(-3*dt); P.vy*=Math.exp(-3*dt); if(over&&!P.dead){ P.x+=P.vx*dt; P.y+=P.vy*dt; } }
- const spd=Math.hypot(P.vx,P.vy); P.ph-=dt*(5+spd*1.5); if(P.inv>0) P.inv-=dt; if(calm&&mode!=='play') P.inv=.5;
+ const spd=Math.hypot(P.vx,P.vy); P.ph-=dt*(5+spd*1.5); if(P.inv>0) P.inv-=dt; if((calm||mode==='idle')&&mode!=='play') P.inv=.5;
  if(Math.abs(P.vx)>.6) P.face=P.vx>0?1:-1; const yt=(P.face||1)>0?-.42:-(Math.PI-.42); P.yaw=damp(P.yaw,yt,11,dt); P.pit=damp(P.pit,clamp(Math.atan2(P.vy,Math.abs(P.vx)+2.2)*.85,-.8,.8),9,dt);
  P.size=damp(P.size,PS[G.lv],4,dt); P.sqv+=-P.sq*190*dt; P.sqv*=Math.exp(-9*dt); P.sq+=P.sqv*dt;
  if(Math.random()<dt*(1+spd*.35)&&!P.dead) bubble(P.x-Math.sign(P.vx||1)*P.size,P.y,0,1,.5,.16+P.size*.07);
@@ -318,7 +318,7 @@ function update(dt0){ if(mode==='pause'){ shake=0; return; } time+=dt0; U.uTime.
    if(f.k==='ang'&&f.z<-.4) f.z=damp(f.z,0,1.1,dt);
    /* contact */
    if(!P.dead&&!over){ const fx=Math.cos(P.yaw)*P.size*.55, reach=P.size*.95+f.size*.62; const md=Math.hypot(P.x+fx-f.x,P.y-f.y);
-     if(small&&!(calm&&mode!=='play')){ if(md<reach+1.1) near=Math.max(near,1-(md-reach)/1.1); if(md<reach*.82+.15){ f.x+=(P.x+fx-f.x)*Math.min(1,dt*9); f.y+=(P.y-f.y)*Math.min(1,dt*9); } if(md<reach*.74||d<P.size*.8){ eat(f); fishes.splice(i,1); continue; } }
+     if(small&&!((calm||mode==='idle')&&mode!=='play')){ if(md<reach+1.1) near=Math.max(near,1-(md-reach)/1.1); if(md<reach*.82+.15){ f.x+=(P.x+fx-f.x)*Math.min(1,dt*9); f.y+=(P.y-f.y)*Math.min(1,dt*9); } if(md<reach*.74||d<P.size*.8){ eat(f); fishes.splice(i,1); continue; } }
      else if(big){ const mx=f.x+Math.cos(f.yaw)*f.size*.6; if(Math.hypot(mx-P.x,f.y-P.y)<f.size*.62+P.size*.42&&P.inv<=0) die(f); }
      else if(d<(f.size+P.size)*.55){ const k=((f.size+P.size)*.55-d); f.x-=dx/d*k; f.y-=dy/d*k; P.vx+=dx/d*2; P.vy+=dy/d*2; P.sqv+=1.5; } }
    const off=Math.abs(f.x-camX)>hw+14+f.size*2||Math.abs(f.y-camY)>hh+14+f.size*2; if(off||Math.abs(f.x)>WX+12) fishes.splice(i,1); }
@@ -326,7 +326,7 @@ function update(dt0){ if(mode==='pause'){ shake=0; return; } time+=dt0; U.uTime.
  if(P.chomp>0){ P.chomp-=dt; P.jaw=damp(P.jaw,0,40,dt); } else P.jaw=damp(P.jaw,.24+Math.sin(time*2.2)*.05+near*.68+(P.scare>.25?.18:0),16,dt);
  P.mood=damp(P.mood,0,1.6,dt);
  /* director */
- if(!over){ G.t-=mode==='play'?dt:dt*.75; if(G.comboT>0){ G.comboT-=dt; if(G.comboT<=0) G.combo=0; }
+ if(!over){ G.t-=mode==='play'?dt:mode==='idle'?0:dt*.75; if(G.comboT>0){ G.comboT-=dt; if(G.comboT<=0) G.combo=0; }
    G.spawn-=dt; let onScr=0; for(const f of fishes) if(f.size<P.size*.92&&Math.abs(f.x-camX)<hw+7&&Math.abs(f.y-camY)<hh+7) onScr++; if(G.spawn<=0&&fishes.length<40){ spawn(false, onScr<8?pick(['min','teal','gold','blue','vio'].filter(q=>SP[q].size<P.size*.9).slice(-2)):null); G.spawn=onScr<8?.14:.4; }
    G.sh-=dt; if(G.sh<=0&&G.lv<5){ if(count('shark')<1){ const f=spawn(false,'shark'); f.huntN=mode==='play'&&G.t>38?1:0; } G.sh=rnd(8,12); } if(G.lv>=5&&G.sh<=0){ spawn(false,'shark'); G.sh=4; }
    G.ang-=dt; if(G.ang<=0){ if(!count('ang')){ const s=Math.random()<.5?-1:1; const f=spawn(false,'ang'); f.x=camX+s*(hw+5.5); f.y=camY-hh*.35; f.dir=-s; f.yaw=f.dir>0?-.28:-(Math.PI-.28); f.z=-9; } G.ang=rnd(13,17); }
@@ -385,7 +385,7 @@ window.addEventListener('keydown',kd); window.addEventListener('keyup',ku);
 const inst={
  resize(){ const w=host.clientWidth|0,h=host.clientHeight|0; if(!w||!h||(w===W&&h===H)) return; W=w; H=h; R.setSize(w,h,false); const a=w/h; vh=Math.sqrt(225/a); if(a>1) vh=Math.max(vh,11.5); cam.aspect=a; cam.updateProjectionMatrix(); U.uAsp.value=a; const px=h*R.getPixelRatio()/(2*Math.tan(cam.fov*Math.PI/360)); for(const m of [planktonM,bubM,puffM]) m.uniforms.uPx.value=px; hTop.style.top=(h>700?58:14)+'px'; hTop.style.left=(a>1.6?58:18)+'px'; camY=clampCam(camY,zoom); if(G.t!==undefined) draw(); },
  setMode(m){ if(m===mode) return; const was=mode; mode=m; const pl=m==='play'; hud.style.display=pl?'block':'none'; pad.style.pointerEvents=pl?'auto':'none'; inp.on=false; inp.keys={}; ring.style.opacity=0;
-   if(pl){ if(demo){ demo=false; reset(false); } hudSync(true); } else if(m==='attract'){ if(!demo||G.t===undefined){ demo=true; reset(true); } } },
+   if(pl){ if(demo){ demo=false; reset(false); } hudSync(true); } else if(m==='idle'){ /* idle: the fish waits in its own run; play picks it up */ if(demo||G.t===undefined){ demo=false; reset(false); } } else if(m==='attract'){ if(!demo||G.t===undefined){ demo=true; reset(true); } } },
  start(){ if(running) return; running=true; last=performance.now(); raf=requestAnimationFrame(frame); },
  stop(){ running=false; cancelAnimationFrame(raf); },
  restart(){ reset(demo); },

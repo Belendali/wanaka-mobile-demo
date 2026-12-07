@@ -47,6 +47,9 @@ html.xfs-on .xfs-ov{display:none}
 .pg.on{visibility:visible}
 .sc{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
 .im{position:relative;padding-top:var(--T);padding-bottom:calc(120px + var(--B))}
+/* Home: the board image already ends with room for the tab bar (same 36px gap as Figma 1.1), so no extra padding */
+#pg-home .im{padding-bottom:var(--B)}
+#pg-home .sc{scrollbar-width:none}#pg-home .sc::-webkit-scrollbar{display:none}
 .im>img{display:block;width:393px;height:auto}
 .hs{position:absolute;display:block;border-radius:14px;z-index:1}
 .hs:active{background:rgba(255,255,255,.08)}
@@ -107,7 +110,11 @@ textarea.inp{height:96px;border-radius:16px;padding:12px 16px;resize:none;line-h
 .bsw.in .scr{opacity:1}
 .bs{position:absolute;left:0;right:0;bottom:0;max-height:calc(100% - var(--T) - 40px);display:flex;flex-direction:column;background:#141518;border-radius:22px 22px 0 0;padding:0 16px calc(18px + var(--B));box-sizing:border-box;transform:translateY(100%);transition:transform .36s cubic-bezier(.2,.8,.2,1);box-shadow:0 -10px 40px rgba(0,0,0,.5)}
 .bsw.in .bs{transform:none}
-.bs.tall{top:calc(var(--T) + 86px);max-height:none}
+.bs.tall{top:calc(var(--T) + 86px);max-height:none;transition:transform .36s cubic-bezier(.2,.8,.2,1),top .34s cubic-bezier(.2,.8,.2,1)}
+/* a swipe up first pins the sheet to the top; only then does the page inside scroll */
+.bs.tall.pin,#sheet.pin{top:var(--T)}
+.drag{transition:none!important}
+.pinx{overflow:hidden!important;touch-action:none!important}
 .bs.mid{height:64%}
 .grab{height:26px;display:flex;justify-content:center;flex:none}
 .grab i{margin-top:10px;width:36px;height:4px;border-radius:2px;background:rgba(255,255,255,.28)}
@@ -301,10 +308,21 @@ textarea.inp{height:96px;border-radius:16px;padding:12px 16px;resize:none;line-h
 .card .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.8);transition:opacity .3s}
 .card.ready .ph{opacity:0;pointer-events:none}
 .dot{position:absolute;left:calc(69% - 36px);top:calc(59.6% - 36px);width:72px;height:72px;pointer-events:none;transition:opacity .25s}
-.dot i{position:absolute;border-radius:50%;background:rgba(255,255,255,.3)}
-.dot i:nth-child(1){inset:0;animation:breathe 1.8s ease-in-out infinite}
-.dot i:nth-child(2){inset:8px}
-.dot i:nth-child(3){inset:18px;background:rgba(255,255,255,.6)}
+.dot>i{position:absolute;border-radius:50%;background:rgba(255,255,255,.3)}
+.dot>i:nth-child(1){inset:0;animation:breathe 1.8s ease-in-out infinite}
+.dot>i:nth-child(2){inset:8px}
+.dot>i:nth-child(3){inset:18px;background:rgba(255,255,255,.6)}
+/* guides follow each game's input. tap: the soft dot. stick: the game's own joystick spot (bottom left), the knob walks. drag: a ring appears where you press and the knob pulls */
+.dot b{position:absolute;inset:0;border-radius:50%;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.28)}
+.dot b i{position:absolute;border-radius:50%;background:rgba(255,255,255,.5)}
+.dot.g-stick{left:26px;top:calc(100% - 178px);width:108px;height:108px}
+.g-stick b i{left:31px;top:31px;width:46px;height:46px;animation:gstick 3.6s ease-in-out infinite}
+@keyframes gstick{0%,6%{transform:none}18%,30%{transform:translateY(-28px)}40%{transform:none}52%,62%{transform:translateX(28px)}72%{transform:none}84%,92%{transform:translateX(-28px)}100%{transform:none}}
+.dot.g-drag{left:calc(50% - 52px);top:calc(56% - 52px);width:104px;height:104px}
+.g-drag b{background:rgba(255,255,255,.06);animation:gring 3.2s ease-in-out infinite}
+.g-drag b i{left:34px;top:34px;width:36px;height:36px;animation:gdrag 3.2s ease-in-out infinite}
+@keyframes gring{0%,4%{opacity:0;transform:scale(.82)}14%,78%{opacity:1;transform:none}90%,100%{opacity:0;transform:scale(.92)}}
+@keyframes gdrag{0%,16%{transform:none}34%,42%{transform:translate(32px,-14px)}60%,66%{transform:translate(-32px,12px)}80%,100%{transform:none}}
 @keyframes breathe{0%,100%{transform:scale(.9);opacity:.75}50%{transform:scale(1.08);opacity:1}}
 .ingame .fp.cur .dot,.full .fp.cur .dot{opacity:0}
 .info{position:absolute;left:16px;width:361px;height:46px;display:flex;align-items:center;justify-content:space-between;gap:12px;transition:opacity .22s,transform .34s cubic-bezier(.2,.8,.2,1)}
@@ -344,7 +362,7 @@ textarea.inp{height:96px;border-radius:16px;padding:12px 16px;resize:none;line-h
 #pfull:active{transform:scale(.97)}
 
 /* 3.4 details sheet with download */
-#sheet{position:absolute;left:0;right:0;bottom:0;z-index:50;background:#0F1012;border-radius:22px 22px 0 0;transform:translateY(105%);transition:transform .42s cubic-bezier(.2,.8,.2,1);box-shadow:0 -10px 40px rgba(0,0,0,.5)}
+#sheet{position:absolute;left:0;right:0;top:calc(var(--T) + 86px);bottom:0;z-index:50;background:#0F1012;border-radius:22px 22px 0 0;transform:translateY(105%);transition:transform .42s cubic-bezier(.2,.8,.2,1),top .34s cubic-bezier(.2,.8,.2,1);box-shadow:0 -10px 40px rgba(0,0,0,.5)}
 .sheet #sheet{transform:none}
 #sheet .hd{position:absolute;left:0;right:0;top:0;height:30px;display:flex;justify-content:center}
 #sheet .hd i{margin-top:13px;width:36px;height:4px;border-radius:2px;background:rgba(255,255,255,.28)}
@@ -424,11 +442,11 @@ textarea.inp{height:96px;border-radius:16px;padding:12px 16px;resize:none;line-h
   <div id="tb"><img id="tbimg" src="media/1205/tab-home.png" alt=""></div>
   <div id="toast" role="status"></div>
 </div>
-<script src="r1127/src/00-base.js?v=7"></script>
-<script src="r1127/games/dungeon.js?v=7"></script>
-<script src="r1127/games/dark.js?v=7"></script>
-<script src="r1127/games/feast.js?v=7"></script>
-<script src="r1127/games/neon.js?v=7"></script>
+<script src="r1127/src/00-base.js?v=9"></script>
+<script src="r1127/games/dungeon.js?v=9"></script>
+<script src="r1127/games/dark.js?v=9"></script>
+<script src="r1127/games/feast.js?v=9"></script>
+<script src="r1127/games/neon.js?v=9"></script>
 <script>
 (()=>{
 const WK=window.WK, $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)], app=$('#app'), wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -475,9 +493,9 @@ const IMG='r1127/img/', CV='media/1205/cv/', AV=n=>IMG+'av-'+n+'.webp';
 
 /* ---------- games: the 3 playable ones first (they make up the Play feed), then the board's games ---------- */
 const GM=[
- {id:'neon',n:'Wanaka Neon',by:'Wanaka',av:'wanaka',g:'RPG',c:IMG+'c-neon.webp',pl:'12.3k',lk:'0',size:'64.7 MB',d:'A neon castle RPG. Clear every hall before dawn.',eng:'neon',pose:520,idle:1},
- {id:'deep',n:'Deep Feast',by:'Wanaka',av:'wanaka',g:'Arcade',c:IMG+'c-deep.webp',pl:'8.4k',lk:'0',size:'38.2 MB',d:'Eat smaller fish, dodge the big ones.',eng:'feast',pose:700},
- {id:'dark',n:'Dark Room',by:'bowie',av:'bowie',g:'Adventure',c:IMG+'c-dark.webp',pl:'5.1k',lk:'0',size:'51.3 MB',d:'Find the exit before the last torch burns out. Co-op for figuring things out together.',eng:'dark',pose:700},
+ {id:'neon',n:'Wanaka Neon',by:'Wanaka',av:'wanaka',g:'RPG',c:IMG+'c-neon.webp',pl:'12.3k',lk:'0',size:'64.7 MB',d:'A neon castle RPG. Clear every hall before dawn.',eng:'neon',pose:520,idle:1,back:'auto',guide:'tap'},
+ {id:'deep',n:'Deep Feast',by:'Wanaka',av:'wanaka',g:'Arcade',c:IMG+'c-deep.webp',pl:'8.4k',lk:'0',size:'38.2 MB',d:'Eat smaller fish, dodge the big ones.',eng:'feast',pose:700,idle:1,guide:'drag'},
+ {id:'dark',n:'Dark Room',by:'bowie',av:'bowie',g:'Adventure',c:IMG+'c-dark.webp',pl:'5.1k',lk:'0',size:'51.3 MB',d:'Find the exit before the last torch burns out. Co-op for figuring things out together.',eng:'dark',pose:700,idle:1,guide:'stick'},
  {id:'tiki',n:'Tiki Block Bay: Brainrot Heist',by:'Wanaka',av:'wanaka',g:'Adventure',c:CV+'tiki.jpg',pl:'3.2k',lk:'288',d:'Sneak across a blocky island and grab the treasure before the tiki guards wake up.'},
  {id:'party',n:'Wana 休闲派对 · Wana Party',by:'bowie',av:'bowie',g:'Action',c:CV+'party.jpg',pl:'427',lk:'0',d:'Hop the floating path up to the castle. Short rounds, made for friends.'},
  {id:'seed',n:'Seed Weekend · Fable 5.2 · Featured',by:'bowie',av:'bowie',g:'Simulation',c:CV+'seed.jpg',pl:'263',lk:'0',d:'Plant, water and compost your way through a calm garden weekend.'},
@@ -747,9 +765,37 @@ function wireIcons(root,g){ $('.ic',root).onclick=e=>{ const b=e.target.closest(
 function wireMore(root){ const d=$('.desc',root), m=$('.more',root); d.classList.remove('open'); m.textContent='Read more'; m.style.display='';
   requestAnimationFrame(()=>{ if(d.scrollHeight<=d.clientHeight+2) m.style.display='none'; });
   m.onclick=()=>{ const o=d.classList.toggle('open'); m.textContent=o?'Show less':'Read more'; }; }
+/* details sheet gesture: up pins it to the top (then the page scrolls), down at the top unpins, further down closes */
+function pinSheet(pn,sc,close){
+  const D=86; let g=null, eat=false;
+  const pinned=()=>pn.classList.contains('pin');
+  const settle=p=>{ pn.classList.remove('drag'); pn.style.top=''; pn.style.transform=''; pn.classList.toggle('pin',p); sc.classList.toggle('pinx',!p); };
+  const begin=y=>{ g={y0:y,ly:y,t:performance.now(),v:0,m:null,st:sc.scrollTop,cur:pinned()?0:D,p0:pinned()}; };
+  const move=(y,touch)=>{ if(!g) return false; const now=performance.now(), dy=(y-g.y0)/s; g.v=(y-g.ly)/s/Math.max(1,now-g.t); g.ly=y; g.t=now;
+    if(!g.m){ if(Math.abs(dy)<(touch?1:5)) return false; g.m=!pinned()||(dy>0&&sc.scrollTop<=0)?'sheet':'scroll'; eat=true; }
+    if(g.m==='scroll'){ if(!touch) sc.scrollTop=g.st-dy; return false; }
+    const c=(pinned()?0:D)+dy; g.cur=c; pn.classList.add('drag');
+    if(c<=D){ pn.style.top=`calc(var(--T) + ${Math.max(0,c)}px)`; pn.style.transform=''; } else { pn.style.top=`calc(var(--T) + ${D}px)`; pn.style.transform=`translateY(${c-D}px)`; }
+    return true; };
+  const end=()=>{ if(!g) return; const q=g; g=null; if(q.m!=='sheet') return;
+    if(q.cur>(q.p0?D+170:D+90)||(!q.p0&&q.v>.6&&q.cur>D+10)){ pn.classList.remove('drag'); pn.style.top=''; pn.style.transform=''; close(); return; }
+    settle(q.cur<D*.62||q.v<-.25); };
+  pn.addEventListener('touchstart',e=>{ if(e.touches.length===1) begin(e.touches[0].clientY); },{passive:true});
+  pn.addEventListener('touchmove',e=>{ if(g&&move(e.touches[0].clientY,true)) e.preventDefault(); },{passive:false});
+  pn.addEventListener('touchend',end); pn.addEventListener('touchcancel',end);
+  pn.addEventListener('pointerdown',e=>{ if(e.pointerType!=='mouse'||e.button) return; begin(e.clientY);
+    const mv=ev=>move(ev.clientY,false), up=()=>{ removeEventListener('pointermove',mv); removeEventListener('pointerup',up); end(); };
+    addEventListener('pointermove',mv); addEventListener('pointerup',up); });
+  pn.addEventListener('click',e=>{ if(eat){ eat=false; e.stopPropagation(); e.preventDefault(); } },true);
+  pn.addEventListener('pointerdown',()=>{ eat=false; },true);
+  let acc=0; pn.addEventListener('wheel',e=>{ if(!pinned()&&e.deltaY>0){ e.preventDefault(); settle(true); acc=0; return; }
+    if(pinned()&&sc.scrollTop<=0&&e.deltaY<0){ acc+=e.deltaY; if(acc<-60){ settle(false); acc=0; } } else acc=0; },{passive:false});
+  settle(false); return {reset(){ g=null; settle(false); sc.scrollTop=0; }};
+}
 function gameSheet(g,label,fn){
   const S=sheet(`<div class="dsb"><img class="hero" src="${g.c}" alt=""><h2>${esc(g.n)}</h2><div class="meta"><div><b>${esc(g.by)}</b><div class="g"><span>${g.g}</span><em>4+</em></div></div><div class="ic">${icRow(g)}</div></div><p class="desc">${esc(g.d)}</p><button class="more">Read more</button></div><div class="dft"><button class="big">${IC.play}<span>${label}</span></button></div>`,{cls:'tall dsh'});
   wireIcons(S.el,g); wireMore(S.el); $('.dft .big',S.el).onclick=()=>{ S.close(); fn(); };
+  pinSheet($('.bs',S.el),$('.dsb',S.el),()=>S.close());
 }
 function commentsSheet(g){
   const list=cm[g.id]||(cm[g.id]=[]);
@@ -785,7 +831,7 @@ let idx=0, mode='browse', guard=0;
 app.addEventListener('click',e=>{ if(performance.now()-guard<500&&!feed.contains(e.target)){ e.stopPropagation(); e.preventDefault(); } },true);
 const Z=G.map((g,k)=>{
   const el=document.createElement('div'); el.className='fp';
-  el.innerHTML=`<div class="card"><div class="host"></div><img class="ph" src="${g.c}" alt=""><div class="dot"><i></i><i></i><i></i></div></div>
+  el.innerHTML=`<div class="card"><div class="host"></div><img class="ph" src="${g.c}" alt=""><div class="dot g-${g.guide||'tap'}">${g.guide==='drag'||g.guide==='stick'?'<b><i></i></b>':'<i></i><i></i><i></i>'}</div></div>
   <div class="info"><div class="who"><button class="avb" aria-label="Creator"><img class="av" src="${AV(g.av)}" alt=""></button><button class="fol" aria-label="Follow">${IC.plus}</button><div><div class="nm"><em>${esc(g.n)}</em>${IC.chev}</div><div class="by">${esc(g.by)}</div></div></div>
   <div class="acts"><button class="act like">${IC.like}<span>0</span></button><button class="act cm">${IC.cmt}<span>0</span></button><button class="act save">${IC.save}<span>0</span></button><button class="act sh">${IC.share}<span>0</span></button></div></div>
   <div class="acts gacts"><button class="act like">${IC.like}<span>0</span></button><button class="act cm">${IC.cmt}<span>0</span></button><button class="act save">${IC.save}<span>0</span></button><button class="act sh">${IC.share}<span>0</span></button></div>`;
@@ -800,7 +846,6 @@ function layout(){
     z.card.style.height=((mode!=='browse'&&k===idx)?d.game:d.browse)+'px'; z.info.style.top=(d.top+d.browse+22)+'px'; });
   rail.style.transition='none'; rail.style.transform=`translateY(${-idx*H}px)`;
   $('#gbar').style.top=(d.top+d.browse+20)+'px';
-  $('#sheet').style.top=(T+86)+'px';
   Z.forEach(z=>z.inst&&z.inst.resize());
 }
 function ensure(k){
@@ -871,7 +916,7 @@ function shrink(now){
   const z=Z[idx]; if(mode==='sheet') closeSheet();
   mode='browse'; z.playing=false; app.classList.remove('ingame');
   z.card.style.height=dims().browse+'px';
-  if(z.inst&&z.g.idle){ z.inst.setMode('auto'); resizeFor(z,520); wake(); }
+  if(z.inst&&z.g.idle){ z.inst.setMode(z.g.back||'idle'); resizeFor(z,520); wake(); }
   else if(z.inst){ z.inst.setMode('pause'); resizeFor(z,520); setTimeout(()=>{ if(!z.playing&&z.inst) z.inst.stop(); },now?0:560); }
 }
 $('#shrink').innerHTML=IC.shrink; $('#shrink').onclick=()=>shrink();
@@ -890,7 +935,7 @@ function openSheet(){
   $('#sic').innerHTML=icRow(g); wireIcons($('#sheet'),g); wireMore($('#sheet'));
   let shot=''; try{ shot=z.inst&&z.inst.snapshot(); }catch(_){}
   $('#sshot').src=shot||g.c;
-  $('#sheet .bd').scrollTop=0;
+  dpin.reset();
   const bar=$('#dbar'); bar.classList.remove('done'); $('#dlab').textContent='Downloading...'; $('#dpc').textContent='0%'; $('#dfl').style.width='0';
   app.classList.add('sheet');
   const t0=performance.now()+350, dur=5200;
@@ -904,6 +949,7 @@ function openSheet(){
 function closeSheet(){ if(dl){ cancelAnimationFrame(dl.raf); clearTimeout(dl.to); dl=null; } app.classList.remove('sheet'); if(mode==='sheet') mode='game'; }
 $('#dcan').onclick=()=>{ closeSheet(); toast('Download canceled'); };
 $('#shd').onclick=()=>closeSheet();
+const dpin=pinSheet($('#sheet'),$('#sheet .bd'),()=>closeSheet());
 
 /* 3.6: full screen game; ··· pauses it and opens the menu, ◎ closes it */
 let fz=null;
