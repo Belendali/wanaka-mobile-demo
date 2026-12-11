@@ -430,7 +430,7 @@
     const now = performance.now();
     if (dragging || Math.abs(ty - lastTy) > .3) movedAt = now;      // tab bar: small while the feed is moving
     lastTy = ty;
-    dock.classList.toggle('mini', now - movedAt < 140);
+    dock.classList.toggle('mini', idx > 0 || now - movedAt < 140);   // once you've scrolled on it stays small; full size only at rest on the first card
   }
   function showUI() {                                               // Wana is out: now a drag on the card moves the feed
     uiShown = true;
