@@ -34,19 +34,24 @@
     transform-origin: 201px 395.5px; scale: .86; }                 /* starts at the reel's zoom */
   .feed.on { visibility: visible; }
   .feed.zoom { transition: scale .7s cubic-bezier(.2,.9,.25,1); scale: 1; }
-  .feed.on .welcome img { animation: breathe 7s ease-in-out infinite alternate; }   /* keeps the still cover alive */
-  @keyframes breathe { from { transform: scale(1) } to { transform: scale(1.035) } }
   .fcard { position: absolute; left: 8px; width: 386px; border-radius: 20px; overflow: hidden; background: #15171c; }
   .fcard img, .fcard video { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .fcard iframe { display: block; width: 386px; height: 643px; border: 0; background: #f4d4c2; }
   .identity { left: 0; top: 717px; width: 402px; height: 83px; opacity: 0; transform: translateY(16px); }
   .identity.in { transition: opacity .4s ease, transform .5s cubic-bezier(.22,1,.36,1); opacity: 1; transform: none; }
 
+  /* bottom hint: "press & hold" while the box is closed, "swipe up" once Wana is out */
   .hint { position: absolute; left: 0; top: 731px; width: 402px; height: 46px; z-index: 5; text-align: center;
-    color: #fff; font: 500 14px/21px "Poppins", sans-serif; letter-spacing: 0; opacity: 0; pointer-events: none;
+    color: #fff; font: 500 14px/21px "Poppins", sans-serif; letter-spacing: 0; pointer-events: none;
     text-shadow: 0 1px 6px rgba(0,0,0,.35); }
-  .hint.in { transition: opacity .4s ease .1s; opacity: 1; }
-  .hint svg { display: block; margin: 0 auto; width: 24px; height: 24px; animation: bob 1.5s ease-in-out infinite; }
-  .hint span { display: block; }
+  .hint > div { position: absolute; left: 0; right: 0; opacity: 0; transition: opacity .35s ease; }
+  .hint > div.on { opacity: 1; }
+  .hint .hold { top: 12px; }
+  .hint .hold b { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #C0F000; margin-right: 8px;
+    vertical-align: 0; animation: dot 1s ease-in-out infinite; }
+  @keyframes dot { 50% { transform: scale(1.6); opacity: .5 } }
+  .hint .swipe svg { display: block; margin: 0 auto; width: 24px; height: 24px; animation: bob 1.5s ease-in-out infinite; }
+  .hint .swipe span { display: block; }
   @keyframes bob { 0%, 100% { transform: translateY(0); opacity: 1 } 50% { transform: translateY(-6px); opacity: .7 } }
 
   .dock { left: 0; top: 780px; width: 402px; height: 94px; z-index: 6; opacity: 0; transform: translateY(40px); pointer-events: none; }
@@ -81,12 +86,15 @@
       <div class="reel-vignette" id="vignette"></div>
 
       <div class="feed" id="feed">
-        <div class="fcard welcome" style="top:74px;height:643px"><img src="r1210/img/welcome.webp" alt=""></div>
+        <div class="fcard welcome" id="welcome" style="top:74px;height:643px"><iframe id="game" src="r1210/game/welcome-game.html" title="Welcome to Wanaka game" scrolling="no"></iframe></div>
         <img class="abs identity" id="identity" src="r1210/img/identity.webp" alt="">
         <div class="fcard" style="top:882px;height:637px"><video id="nextVid" src="r1127/vid/sling.mp4" poster="r1210/img/game-sling.webp" muted loop playsinline autoplay preload="auto"></video></div>
-        <div class="hint" id="hint">
-          <svg viewBox="0 0 24 24" fill="none"><path d="M18 15L12 9L6 15" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <span>swipe up here to start</span>
+        <div class="hint">
+          <div class="hold" id="holdHint"><b></b>Press &amp; hold to help Wana out</div>
+          <div class="swipe" id="swipeHint">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M18 15L12 9L6 15" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>swipe up here to start</span>
+          </div>
         </div>
       </div>
 
@@ -187,7 +195,9 @@
   // ---------- feed, hint, dock, cat ----------
   const feed = document.getElementById('feed'), identity = document.getElementById('identity');
   const nextVid = document.getElementById('nextVid');
-  const hint = document.getElementById('hint'), dock = document.getElementById('dock');
+  const holdHint = document.getElementById('holdHint'), swipeHint = document.getElementById('swipeHint'), dock = document.getElementById('dock');
+  const welcome = document.getElementById('welcome'), gameFrame = document.getElementById('game');
+  const G = () => { try { return gameFrame.contentWindow.WG || null; } catch (e) { return null; } };   // the welcome game's hooks
   const catbtn = document.getElementById('catbtn'), hi = document.getElementById('hi'), idle = document.getElementById('idle');
 
   const blobs = {};
@@ -208,27 +218,12 @@
   }
   catbtn.addEventListener('click', () => { if (catbtn.classList.contains('in')) sayHi(); });
 
-  // peek: pull the next game up a little, then spring back
-  const PEEK = 210;
-  let peekTimer = 0, peekAnim = null, dragging = false, live = false;
-  function schedulePeek(ms) { clearTimeout(peekTimer); peekTimer = setTimeout(peek, ms); }
-  function peek() {
-    if (dragging || !live) return;
-    peekAnim = feed.animate([
-      { transform: 'translateY(0)', easing: 'cubic-bezier(.33,0,.2,1)' },
-      { transform: `translateY(${-PEEK}px)`, offset: .38, easing: 'linear' },
-      { transform: `translateY(${-PEEK}px)`, offset: .48, easing: 'cubic-bezier(.3,1.55,.5,1)' },
-      { transform: 'translateY(0)' }
-    ], { duration: 1500 });
-    peekAnim.onfinish = () => { peekAnim = null; schedulePeek(2600); };
-  }
   // drag with rubber band, always springs back (first visit)
-  let y0 = 0, cur = 0;
+  let y0 = 0, cur = 0, dragging = false, live = false;
   const rubber = d => d < 0 ? -(-d * .62) / (1 + (-d) / 900) : d * .18;
   feed.addEventListener('pointerdown', e => {
     if (!live) return;
-    dragging = true; clearTimeout(peekTimer);
-    if (peekAnim) { peekAnim.cancel(); peekAnim = null; }
+    dragging = true;
     feed.getAnimations().forEach(a => a.cancel());
     y0 = e.clientY; cur = 0; feed.setPointerCapture(e.pointerId);
   });
@@ -242,9 +237,27 @@
     feed.style.transform = '';
     feed.animate([{ transform: `translateY(${cur}px)` }, { transform: 'translateY(0)' }],
       { duration: 620, easing: 'cubic-bezier(.3,1.5,.5,1)' });
-    schedulePeek(2400);
   };
   feed.addEventListener('pointerup', release); feed.addEventListener('pointercancel', release);
+
+  // ---------- the welcome game: hold to open the box; Wana leaps out and pushes the card, then the app UI comes in ----------
+  let wraf = 0, uiShown = false, holdOK = false;
+  function watch() {
+    const g = G();
+    if (g) {
+      const y = g.cardY;                                           // Wana's push (and a finger dragging the card)
+      welcome.style.transform = Math.abs(y) > .2 ? `translateY(${y.toFixed(2)}px)` : '';
+      holdHint.classList.toggle('on', holdOK && g.state === 'idle');
+      if (g.state === 'done' && !uiShown) showUI();
+    }
+    wraf = requestAnimationFrame(watch);
+  }
+  function showUI() {
+    uiShown = true;
+    later(() => { identity.classList.add('in'); dock.classList.add('in'); }, 450);   // after the first push
+    later(() => swipeHint.classList.add('on'), 700);
+    later(() => { catbtn.classList.add('in'); sayHi(); live = true; }, 850);
+  }
 
   // ---------- timeline ----------
   const easeOutCubic = t => 1 - Math.pow(1 - t, 3);                 // belt visibly slows card by card
@@ -254,12 +267,15 @@
   const later = (fn, ms) => timers.push(setTimeout(fn, ms));
 
   function reset() {
-    cancelAnimationFrame(raf); timers.forEach(clearTimeout); timers = []; clearTimeout(hiTimer); clearTimeout(peekTimer);
-    live = false; dragging = false; feed.getAnimations().forEach(a => a.cancel()); feed.style.transform = '';
+    cancelAnimationFrame(raf); cancelAnimationFrame(wraf); timers.forEach(clearTimeout); timers = []; clearTimeout(hiTimer);
+    live = false; dragging = false; uiShown = false; holdOK = false;
+    feed.getAnimations().forEach(a => a.cancel()); feed.style.transform = ''; welcome.style.transform = '';
     cv.style.visibility = ''; cv.style.filter = ''; blur.setAttribute('stdDeviation', '0 0'); vignette.classList.remove('off');
     Hb = H_FAST; Zm = Z0; pitch = CH + GAP_FAST;
-    feed.classList.remove('on', 'zoom'); identity.classList.remove('in'); hint.classList.remove('in'); dock.classList.remove('in');
+    feed.classList.remove('on', 'zoom'); identity.classList.remove('in'); dock.classList.remove('in');
+    holdHint.classList.remove('on'); swipeHint.classList.remove('on');
     catbtn.classList.remove('in'); hi.classList.remove('on'); idle.classList.remove('on');
+    const g = G(); if (g && g.state !== 'load') { g.reset(); g.pause(true); }   // box closed again, still while the reel spins
     [...coverVids, slingVid].forEach(v => v.play().catch(() => {}));
   }
 
@@ -290,14 +306,13 @@
     feed.classList.add('on'); cv.style.visibility = 'hidden';
     cv.style.filter = ''; blur.setAttribute('stdDeviation', '0 0'); vignette.classList.add('off');
     coverVids.forEach(v => v.pause());
+    const g = G(); if (g) g.pause(false);                           // the card is now the live game
     requestAnimationFrame(() => requestAnimationFrame(() => feed.classList.add('zoom')));
-    identity.classList.add('in'); dock.classList.add('in');         // bottom bar comes in with the zoom, so it is never bare
-    later(() => hint.classList.add('in'), 250);
-    later(() => { catbtn.classList.add('in'); sayHi(); }, 380);
-    later(() => { live = true; schedulePeek(0); }, 380 + 2600);
+    later(() => { holdOK = true; }, 500);
+    wraf = requestAnimationFrame(watch);
   }
 
-  window.__onb = { render, play, land, peek, reset, M, set: o => { if ('Hb' in o) Hb = o.Hb; if ('Zm' in o) Zm = o.Zm; if ('gap' in o) pitch = CH + o.gap; } };     // for checking frames
+  window.__onb = { render, play, land, reset, showUI, G, M, set: o => { if ('Hb' in o) Hb = o.Hb; if ('Zm' in o) Zm = o.Zm; if ('gap' in o) pitch = CH + o.gap; } };     // for checking frames
   document.getElementById('replay').addEventListener('click', play);
   const ready = v => new Promise(res => {                          // wait until a video can draw, but never hang on one
     if (v.readyState >= 2) return res();
@@ -305,8 +320,25 @@
   });
   [...coverVids, slingVid].forEach(v => v.play().catch(() => {}));
   const imgs = [...document.querySelectorAll('.phone img')].filter(i => i.src).map(i => i.decode().catch(() => {}));
+  // the reel's welcome card is a still of the live game (box closed on the shore); falls back to the old still
+  const gameReady = new Promise(res => {
+    const t0 = performance.now();
+    const poll = () => {
+      const g = G();
+      if (g && g.ready) return g.ready.then(() => res(g));
+      if (performance.now() - t0 > 15000) return res(null);
+      setTimeout(poll, 100);
+    };
+    poll();
+  });
+  const poster = Promise.race([gameReady, new Promise(r => setTimeout(() => r(null), 15000))]).then(g => {
+    if (!g) return welcomeImg.decode().catch(() => {});
+    g.pause(true);
+    welcomeImg.src = g.snap();
+    return welcomeImg.decode().catch(() => {});
+  });
   Promise.all([load('hi', 'r1210/img/cat-sayhi.webp'), load('idle', 'r1210/img/cat-idle.webp'),
-               welcomeImg.decode().catch(() => {}), ...imgs, ...[...coverVids, slingVid].map(ready)])
+               poster, ...imgs, ...[...coverVids, slingVid].map(ready)])
     .then(() => setTimeout(play, 300));
 })();
 </script>
