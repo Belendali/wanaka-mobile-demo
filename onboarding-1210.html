@@ -408,7 +408,7 @@
   // ---------- a little thickness: each card is a slab; the face toward the screen's middle shows as it moves away ----------
   // (the bottom edge of a card going up, the top edge of the one coming in), drawn as stacked hard shadows
   const slingCard = document.getElementById('slingCard'), cards = [[welcome, 74], [slingCard, 882], [document.getElementById('feastCard'), 1690]];
-  const E0 = [76, 74, 90], E1 = [32, 31, 40];                       // edge: lit just under the face, darker toward the back
+  const E0 = [124, 120, 146], E1 = [42, 40, 54], RIM = 'rgb(176,172,198)';   // edge: a bright rim at the face, then lit to dark toward the back
   let lastTy = 0, movedAt = 0;
   function edge(t, below) {
     if (t < .4) return '';
@@ -417,12 +417,13 @@
       const y = t * i / n, s = y * .4, c = E0.map((v, j) => Math.round(v + (E1[j] - v) * i / n));
       out.push(`0 ${(sg * (y + s)).toFixed(2)}px 0 ${(-s).toFixed(2)}px rgb(${c})`);   // narrower toward the back
     }
+    out.unshift(`0 ${sg}px 0 0 ${RIM}`);                            // the face's own edge catches the light
     return out.join(',');
   }
   function depth(push) {
     const ty = new DOMMatrixReadOnly(getComputedStyle(feed).transform).m42;
     cards.forEach(([el, top], k) => {
-      const dc = top + (k ? 0 : push) + CH / 2 + ty - YC, t = Math.min(12, Math.abs(dc) * .014);
+      const dc = top + (k ? 0 : push) + CH / 2 + ty - YC, t = 15 * (1 - Math.exp(-Math.abs(dc) / 150));   // shows as soon as the card moves, then levels off
       const sh = edge(t, dc < 0);
       if (el.dataset.sh !== sh) { el.dataset.sh = sh; el.style.boxShadow = sh; }
     });
