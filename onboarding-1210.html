@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Wanaka · Onboarding 1210</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap">
 <style>
   :root { color-scheme: dark; }
   html, body { margin: 0; height: 100%; background: #0b0b0f; overflow: hidden;
@@ -37,11 +37,29 @@
   .fcard { position: absolute; left: 8px; width: 386px; border-radius: 20px; overflow: hidden; background: #15171c; }
   .fcard img, .fcard video { display: block; width: 100%; height: 100%; object-fit: cover; }
   .fcard iframe { display: block; width: 386px; height: 643px; border: 0; background: #f4d4c2; }
-  .identity { left: 0; top: 717px; width: 402px; height: 83px; opacity: 0; transform: translateY(16px); }
-  .identity.in { transition: opacity .4s ease, transform .5s cubic-bezier(.22,1,.36,1); opacity: 1; transform: none; }
+  /* feed row under each game (kit: Dev/Trial identity) */
+  .idrow { position: absolute; left: 16px; width: 370px; height: 52px; display: flex; align-items: center; gap: 10px; }
+  .idrow .av { width: 44px; height: 44px; border-radius: 50%; flex: none; overflow: hidden; display: grid; place-items: center;
+    color: #fff; font: 600 17px/24px "Poppins", sans-serif; }
+  .idrow .av img { width: 100%; height: 100%; object-fit: cover; }
+  .idrow .who { width: 174px; flex: none; display: flex; align-items: center; gap: 4px; }
+  .idrow .tc { width: 157px; flex: none; }
+  .idrow .t, .idrow .c { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .idrow .t { color: #fff; font: 600 17px/24px "Poppins", sans-serif; }
+  .idrow .c { color: #a79da0; font: 400 14px/18px "Poppins", sans-serif; }
+  .idrow .who svg { width: 13px; height: 13px; flex: none; }
+  .idrow .rx { display: flex; gap: 12px; margin-left: auto; }
+  .idrow .rx div { width: 24px; display: flex; flex-direction: column; align-items: center; }
+  .idrow .rx svg { width: 24px; height: 24px; display: block; }
+  .idrow .rx span { color: #c7bcbe; font: 400 11px/14px "Poppins", sans-serif; margin-top: 1px; }
+  .idrow.first { opacity: 0; transform: translateY(16px); }
+  .idrow.first.in { transition: opacity .4s ease, transform .5s cubic-bezier(.22,1,.36,1); opacity: 1; transform: none; }
 
-  /* bottom hint: "press & hold" while the box is closed, "swipe up" once Wana is out */
-  .hint { position: absolute; left: 0; top: 731px; width: 402px; height: 46px; z-index: 5; text-align: center;
+  /* hint at the foot of the welcome card: "press & hold" while the box is closed, "swipe up" once Wana is out */
+  .scrim { position: absolute; left: 0; right: 0; bottom: 0; height: 150px; pointer-events: none; opacity: 0; transition: opacity .4s ease;
+    background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,.5) 100%); }
+  .scrim.on { opacity: 1; }
+  .hint { position: absolute; left: 0; top: 583px; width: 386px; height: 46px; z-index: 5; text-align: center;
     color: #fff; font: 500 14px/21px "Poppins", sans-serif; letter-spacing: 0; pointer-events: none;
     text-shadow: 0 1px 6px rgba(0,0,0,.35); }
   .hint > div { position: absolute; left: 0; right: 0; opacity: 0; transition: opacity .35s ease; }
@@ -54,14 +72,12 @@
   .hint .swipe span { display: block; }
   @keyframes bob { 0%, 100% { transform: translateY(0); opacity: 1 } 50% { transform: translateY(-6px); opacity: .7 } }
 
-  .dock { left: 0; top: 780px; width: 402px; height: 94px; z-index: 6; opacity: 0; transform: translateY(40px); pointer-events: none; }
-  .dock.in { transition: opacity .35s ease, transform .55s cubic-bezier(.22,1,.36,1); opacity: 1; transform: none; }
+  .dock { left: 0; top: 780px; width: 402px; height: 94px; z-index: 6; pointer-events: none; }   /* fixed from the start */
 
   /* AI cat: round, soft-edged crop (Figma: 64 circle + radial mask) */
   .catbtn { position: absolute; left: 322px; top: 788px; width: 64px; height: 64px; border-radius: 50%; overflow: hidden; z-index: 7;
     -webkit-mask-image: radial-gradient(closest-side, #000 84.6%, transparent 100%); mask-image: radial-gradient(closest-side, #000 84.6%, transparent 100%);
-    transform: scale(0); cursor: pointer; }
-  .catbtn.in { transition: transform .5s cubic-bezier(.34,1.56,.64,1); transform: scale(1); }
+    cursor: pointer; }
   .catbtn img { position: absolute; opacity: 0; transition: opacity .16s linear; }
   .catbtn img.on { opacity: 1; }
   .catbtn .hi   { left: -12.3px; top: -1.6px; width: 89px; height: 89px; }
@@ -86,16 +102,20 @@
       <div class="reel-vignette" id="vignette"></div>
 
       <div class="feed" id="feed">
-        <div class="fcard welcome" id="welcome" style="top:74px;height:643px"><iframe id="game" src="r1210/game/welcome-game.html" title="Welcome to Wanaka game" scrolling="no"></iframe></div>
-        <img class="abs identity" id="identity" src="r1210/img/identity.webp" alt="">
-        <div class="fcard" style="top:882px;height:637px"><video id="nextVid" src="r1127/vid/sling.mp4" poster="r1210/img/game-sling.webp" muted loop playsinline autoplay preload="auto"></video></div>
-        <div class="hint">
-          <div class="hold" id="holdHint"><b></b>Press &amp; hold to help Wana out</div>
-          <div class="swipe" id="swipeHint">
-            <svg viewBox="0 0 24 24" fill="none"><path d="M18 15L12 9L6 15" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            <span>swipe up here to start</span>
+        <div class="fcard welcome" id="welcome" style="top:74px;height:643px">
+          <iframe id="game" src="r1210/game/welcome-game.html" title="Welcome to Wanaka game" scrolling="no"></iframe>
+          <div class="scrim" id="scrim"></div>
+          <div class="hint">
+            <div class="hold" id="holdHint"><b></b>Press &amp; hold to help Wana out</div>
+            <div class="swipe" id="swipeHint">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M18 15L12 9L6 15" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>swipe up to start</span>
+            </div>
           </div>
         </div>
+        <div class="idrow first" style="top:730px"><div class="av"><img src="r1210/img/av-wanaka.webp" alt="Wanaka"></div><div class="who"><div class="tc"><div class="t">Welcome to Wanaka</div><div class="c">Wanaka Official</div></div><svg viewBox="0 0 13 13" fill="none"><path transform="translate(4 3)" d="M0.163835 6.66381C-0.00545198 6.83308 -0.0435476 7.02776 0.0495432 7.24778C0.142677 7.46781 0.307724 7.57782 0.544681 7.57782C0.697036 7.57782 0.823986 7.52706 0.925526 7.4255L4.17555 4.17556C4.27712 4.07399 4.32792 3.94703 4.32792 3.79466C4.32792 3.64234 4.27712 3.51537 4.17555 3.41381L0.925526 0.163837C0.756277 -0.00544977 0.561619 -0.0435506 0.341556 0.0495457C0.121499 0.142642 0.011464 0.307688 0.011464 0.544683C0.011464 0.697038 0.0622564 0.823983 0.163835 0.925529L3.03302 3.79466L0.163835 6.66381Z" fill="#A79DA0"/></svg></div><div class="rx"><div><svg viewBox="0 0 24 24" fill="none" aria-label="heart"><g transform="translate(.56 1.9)"><path d="M13.2187 3.2813C14.0938 2.40623 15.1485 1.9687 16.3828 1.9687C17.6172 1.9687 18.6797 2.41403 19.5703 3.3047C20.461 4.1953 20.9063 5.2578 20.9063 6.4922C20.9063 7.7265 20.4688 8.7812 19.5937 9.6563C18.875 10.375 16.1562 13.0938 11.4375 17.8125C11.0312 17.4062 9.8359 16.2109 7.8516 14.2266C5.8672 12.2422 4.35937 10.7188 3.3281 9.6563C2.42183 8.7812 1.9687 7.7265 1.9687 6.4922C1.9687 5.2578 2.41403 4.1953 3.3047 3.3047C4.1953 2.41403 5.2578 1.9687 6.4922 1.9687C7.72653 1.9687 8.78123 2.40623 9.6563 3.2813L10.7344 4.3594C10.9219 4.54687 11.1562 4.6406 11.4375 4.6406C11.7188 4.6406 11.9531 4.54687 12.1406 4.3594L13.2187 3.2813ZM21 11.0625C22.25 9.8125 22.875 8.2891 22.875 6.4922C22.875 4.69533 22.2422 3.16407 20.9766 1.8984C19.7109 0.6328 18.1797 0 16.3828 0C14.5859 0 13.0625 0.625 11.8125 1.875L11.4375 2.25L11.0625 1.875C9.8125 0.625 8.28907 0 6.4922 0C4.69533 0 3.16407 0.6328 1.8984 1.8984C0.6328 3.16407 0 4.69533 0 6.4922C0 8.2891 0.625 9.8125 1.875 11.0625C2.59373 11.7812 5.54687 14.7344 10.7344 19.9219C10.9219 20.1094 11.1562 20.2031 11.4375 20.2031C11.7188 20.2031 11.9531 20.1094 12.1406 19.9219C12.6093 19.4531 13.914 18.1484 16.0547 16.0078C18.1953 13.8672 19.8437 12.2188 21 11.0625Z" fill="#fff"/></g></svg><span>0</span></div><div><svg viewBox="0 0 24 24" fill="none" aria-label="comments"><g transform="translate(2.01 2.01)"><path d="M18.0108 9.5156C18.0108 11.5469 17.2842 13.2969 15.8311 14.7656C14.378 16.2343 12.5889 16.9687 10.464 16.9687C9.30768 16.9687 8.19828 16.7031 7.13579 16.1719C6.82333 16.0156 6.51083 16.0312 6.19829 16.2187C5.72956 16.375 4.52646 16.7656 2.58899 17.3906L3.85459 13.5937C3.94832 13.3437 3.93269 13.0937 3.80769 12.8437C3.27642 11.7812 3.01079 10.625 3.01079 9.375C3.01079 7.40627 3.72173 5.6797 5.14359 4.1953C6.56546 2.7109 8.38578 1.9687 10.6046 1.9687C12.6358 1.9687 14.3389 2.65623 15.714 4.0313C17.0889 5.40623 17.8545 7.04683 18.0108 8.9531L17.9171 9.375C17.9171 9.375 17.9327 9.3438 17.964 9.2813L18.0108 9.0937C18.0108 9.1562 18.0108 9.2188 18.0108 9.2813C18.0108 9.3438 18.0108 9.3984 18.0108 9.4453C18.0108 9.4922 18.0108 9.5156 18.0108 9.5156ZM10.464 18.9844C13.1202 18.9844 15.3702 18.0547 17.214 16.1953C19.0577 14.336 19.9796 12.0938 19.9796 9.4687C19.9796 9.125 19.9796 8.9375 19.9796 8.9063C19.8546 6.46877 18.8858 4.375 17.0733 2.625C15.2608 0.875 13.0733 0 10.5108 0C7.88579 0 5.64363 0.92187 3.78429 2.7656C1.92489 4.6094 0.995189 6.84377 0.995189 9.4687C0.995189 10.8438 1.27646 12.1407 1.83899 13.3594L0.0576886 18.6563C-0.0673114 19.0625 0.0108286 19.4062 0.292089 19.6875C0.573359 19.9688 0.917089 20.0469 1.32329 19.9219C3.85456 19.0782 5.62019 18.4844 6.62019 18.1406C7.83893 18.7031 9.12018 18.9844 10.464 18.9844Z" fill="#fff"/></g></svg><span>0</span></div><div><svg viewBox="0 0 24 24" fill="none" aria-label="star"><g transform="translate(1.34 1.73)"><path d="M10.6572 1.14286L13.5715 7.14286L20.1715 8.17139L15.3715 12.8L16.4857 19.4L10.6572 16.3142L4.82861 19.4L5.94289 12.8L1.14289 8.17139L7.74289 7.14286L10.6572 1.14286Z" stroke-width="2.28572" stroke-linecap="round" stroke-linejoin="round" stroke="#fff" fill="none"/></g></svg><span>0</span></div><div><svg viewBox="0 0 24 24" fill="none" aria-label="share"><g transform="translate(1.95 1.95)"><path d="M12.042 1.05H17.55C18.378 1.05 19.05 1.71 19.05 2.55V8.046M10.95 9.15L17.634 2.454M19.05 13.05V13.65C19.05 15.0822 18.4811 16.4557 17.4684 17.4684C16.4557 18.4811 15.0822 19.05 13.65 19.05H6.45C5.01783 19.05 3.64432 18.4811 2.63162 17.4684C1.61893 16.4557 1.05 15.0822 1.05 13.65V6.45C1.05 5.01783 1.61893 3.64432 2.63162 2.63162C3.64432 1.61893 5.01783 1.05 6.45 1.05H7.05" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" stroke="#fff" fill="none"/></g></svg><span>0</span></div></div></div>
+        <div class="fcard" style="top:882px;height:643px"><video id="nextVid" src="r1127/vid/sling.mp4" poster="r1210/img/game-sling.webp" muted loop playsinline autoplay preload="auto"></video></div>
+        <div class="idrow" style="top:1538px"><div class="av" style="background:#21997f">L</div><div class="who"><div class="tc"><div class="t">Slingshot Menace</div><div class="c">Leon</div></div><svg viewBox="0 0 13 13" fill="none"><path transform="translate(4 3)" d="M0.163835 6.66381C-0.00545198 6.83308 -0.0435476 7.02776 0.0495432 7.24778C0.142677 7.46781 0.307724 7.57782 0.544681 7.57782C0.697036 7.57782 0.823986 7.52706 0.925526 7.4255L4.17555 4.17556C4.27712 4.07399 4.32792 3.94703 4.32792 3.79466C4.32792 3.64234 4.27712 3.51537 4.17555 3.41381L0.925526 0.163837C0.756277 -0.00544977 0.561619 -0.0435506 0.341556 0.0495457C0.121499 0.142642 0.011464 0.307688 0.011464 0.544683C0.011464 0.697038 0.0622564 0.823983 0.163835 0.925529L3.03302 3.79466L0.163835 6.66381Z" fill="#A79DA0"/></svg></div><div class="rx"><div><svg viewBox="0 0 24 24" fill="none" aria-label="heart"><g transform="translate(.56 1.9)"><path d="M13.2187 3.2813C14.0938 2.40623 15.1485 1.9687 16.3828 1.9687C17.6172 1.9687 18.6797 2.41403 19.5703 3.3047C20.461 4.1953 20.9063 5.2578 20.9063 6.4922C20.9063 7.7265 20.4688 8.7812 19.5937 9.6563C18.875 10.375 16.1562 13.0938 11.4375 17.8125C11.0312 17.4062 9.8359 16.2109 7.8516 14.2266C5.8672 12.2422 4.35937 10.7188 3.3281 9.6563C2.42183 8.7812 1.9687 7.7265 1.9687 6.4922C1.9687 5.2578 2.41403 4.1953 3.3047 3.3047C4.1953 2.41403 5.2578 1.9687 6.4922 1.9687C7.72653 1.9687 8.78123 2.40623 9.6563 3.2813L10.7344 4.3594C10.9219 4.54687 11.1562 4.6406 11.4375 4.6406C11.7188 4.6406 11.9531 4.54687 12.1406 4.3594L13.2187 3.2813ZM21 11.0625C22.25 9.8125 22.875 8.2891 22.875 6.4922C22.875 4.69533 22.2422 3.16407 20.9766 1.8984C19.7109 0.6328 18.1797 0 16.3828 0C14.5859 0 13.0625 0.625 11.8125 1.875L11.4375 2.25L11.0625 1.875C9.8125 0.625 8.28907 0 6.4922 0C4.69533 0 3.16407 0.6328 1.8984 1.8984C0.6328 3.16407 0 4.69533 0 6.4922C0 8.2891 0.625 9.8125 1.875 11.0625C2.59373 11.7812 5.54687 14.7344 10.7344 19.9219C10.9219 20.1094 11.1562 20.2031 11.4375 20.2031C11.7188 20.2031 11.9531 20.1094 12.1406 19.9219C12.6093 19.4531 13.914 18.1484 16.0547 16.0078C18.1953 13.8672 19.8437 12.2188 21 11.0625Z" fill="#fff"/></g></svg><span>0</span></div><div><svg viewBox="0 0 24 24" fill="none" aria-label="comments"><g transform="translate(2.01 2.01)"><path d="M18.0108 9.5156C18.0108 11.5469 17.2842 13.2969 15.8311 14.7656C14.378 16.2343 12.5889 16.9687 10.464 16.9687C9.30768 16.9687 8.19828 16.7031 7.13579 16.1719C6.82333 16.0156 6.51083 16.0312 6.19829 16.2187C5.72956 16.375 4.52646 16.7656 2.58899 17.3906L3.85459 13.5937C3.94832 13.3437 3.93269 13.0937 3.80769 12.8437C3.27642 11.7812 3.01079 10.625 3.01079 9.375C3.01079 7.40627 3.72173 5.6797 5.14359 4.1953C6.56546 2.7109 8.38578 1.9687 10.6046 1.9687C12.6358 1.9687 14.3389 2.65623 15.714 4.0313C17.0889 5.40623 17.8545 7.04683 18.0108 8.9531L17.9171 9.375C17.9171 9.375 17.9327 9.3438 17.964 9.2813L18.0108 9.0937C18.0108 9.1562 18.0108 9.2188 18.0108 9.2813C18.0108 9.3438 18.0108 9.3984 18.0108 9.4453C18.0108 9.4922 18.0108 9.5156 18.0108 9.5156ZM10.464 18.9844C13.1202 18.9844 15.3702 18.0547 17.214 16.1953C19.0577 14.336 19.9796 12.0938 19.9796 9.4687C19.9796 9.125 19.9796 8.9375 19.9796 8.9063C19.8546 6.46877 18.8858 4.375 17.0733 2.625C15.2608 0.875 13.0733 0 10.5108 0C7.88579 0 5.64363 0.92187 3.78429 2.7656C1.92489 4.6094 0.995189 6.84377 0.995189 9.4687C0.995189 10.8438 1.27646 12.1407 1.83899 13.3594L0.0576886 18.6563C-0.0673114 19.0625 0.0108286 19.4062 0.292089 19.6875C0.573359 19.9688 0.917089 20.0469 1.32329 19.9219C3.85456 19.0782 5.62019 18.4844 6.62019 18.1406C7.83893 18.7031 9.12018 18.9844 10.464 18.9844Z" fill="#fff"/></g></svg><span>0</span></div><div><svg viewBox="0 0 24 24" fill="none" aria-label="star"><g transform="translate(1.34 1.73)"><path d="M10.6572 1.14286L13.5715 7.14286L20.1715 8.17139L15.3715 12.8L16.4857 19.4L10.6572 16.3142L4.82861 19.4L5.94289 12.8L1.14289 8.17139L7.74289 7.14286L10.6572 1.14286Z" stroke-width="2.28572" stroke-linecap="round" stroke-linejoin="round" stroke="#fff" fill="none"/></g></svg><span>0</span></div><div><svg viewBox="0 0 24 24" fill="none" aria-label="share"><g transform="translate(1.95 1.95)"><path d="M12.042 1.05H17.55C18.378 1.05 19.05 1.71 19.05 2.55V8.046M10.95 9.15L17.634 2.454M19.05 13.05V13.65C19.05 15.0822 18.4811 16.4557 17.4684 17.4684C16.4557 18.4811 15.0822 19.05 13.65 19.05H6.45C5.01783 19.05 3.64432 18.4811 2.63162 17.4684C1.61893 16.4557 1.05 15.0822 1.05 13.65V6.45C1.05 5.01783 1.61893 3.64432 2.63162 2.63162C3.64432 1.61893 5.01783 1.05 6.45 1.05H7.05" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" stroke="#fff" fill="none"/></g></svg><span>0</span></div></div></div>
       </div>
 
       <img class="abs dock" id="dock" src="r1210/img/dock.webp" alt="">
@@ -128,6 +148,7 @@
   const GAP_FAST = 20, GAP_REST = 165;                            // tight spacing while scrolling, the feed's spacing once settled
   const YC = 395.5, BW = 400, H_FAST = 230;                        // the bulge: centre, half-height, how far it swells at full speed
   const P = 1100, OX = 201, OY = 395.5, Z0 = .86;                  // perspective distance and centre, starting zoom
+  const SX = .45;                                                   // sideways swell: keeps ~15px clear of each screen edge at the crest
   const covers = ['r1127/vid/dark.mp4', 'r1127/vid/feast.mp4', 'r1127/vid/neon.mp4', 'r1127/vid/still.mp4'];   // clean game captures only
   const M = 7;                                                      // belt index of the welcome card
   const vids = document.getElementById('vids');
@@ -147,6 +168,7 @@
   let Hb = H_FAST, Zm = Z0, pitch = CH + GAP_FAST;                  // current bulge, zoom and card spacing
   const bumpZ = y => { const u = (y - YC) / BW; return Math.abs(u) >= 1 ? 0 : Hb * Math.cos(u * Math.PI / 2) ** 2; };
   const proj = y => { const z = bumpZ(y), k = P / (P - z) * Zm; return [OY + (y - OY) * k, k, z]; };   // screen y, scale, depth
+  const kx = k => Zm + (k - Zm) * SX;                               // width scale for a row with depth scale k
   const corner = d => d < RAD ? RAD - Math.sqrt(RAD * RAD - (RAD - d) * (RAD - d)) : 0;
   function crop(src) {                                              // source rect for object-fit: cover
     const w = src.videoWidth || src.naturalWidth, h = src.videoHeight || src.naturalHeight;
@@ -162,8 +184,8 @@
     };
     const flat = (a, b) => {                                        // a stretch that lies flat: one rounded rectangle
       if (b <= a) return;
-      const [y0, k] = proj(a), [y1] = proj(b), w = CW * k, x = OX - w / 2;
-      const rt = a === top ? RAD * k : 0, rb = b === bottom ? RAD * k : 0;
+      const [y0, k] = proj(a), [y1] = proj(b), w = CW * kx(k), x = OX - w / 2;
+      const rt = a === top ? RAD * kx(k) : 0, rb = b === bottom ? RAD * kx(k) : 0;
       ctx.save(); ctx.beginPath(); ctx.roundRect(x, y0, w, y1 - y0, [rt, rt, rb, rb]); ctx.clip();
       paint((a - top) / CH, (b - top) / CH, x, y0, w, y1 - y0);
       ctx.restore();
@@ -174,7 +196,7 @@
     for (let y = Math.max(top, YC - BW), end = Math.min(bottom, YC + BW); y < end; ) {   // over the bulge: thin rows
       const y2 = Math.min(end, y + 5);
       const [Y0, k0, z0] = proj(y), [Y1, k1, z1] = proj(y2);
-      const k = (k0 + k1) / 2, mid = (y + y2) / 2;
+      const k = kx((k0 + k1) / 2), mid = (y + y2) / 2;
       const inset = Math.max(corner(mid - top), corner(bottom - mid)) * k;
       const x = OX - CW * k / 2 + inset, w = CW * k - inset * 2, h = Y1 - Y0 + .6;
       paint((y - top) / CH, (y2 - top) / CH, x, Y0, w, h);
@@ -193,7 +215,7 @@
   }
 
   // ---------- feed, hint, dock, cat ----------
-  const feed = document.getElementById('feed'), identity = document.getElementById('identity');
+  const feed = document.getElementById('feed'), identity = document.querySelector('.idrow.first'), scrim = document.getElementById('scrim');
   const nextVid = document.getElementById('nextVid');
   const holdHint = document.getElementById('holdHint'), swipeHint = document.getElementById('swipeHint'), dock = document.getElementById('dock');
   const welcome = document.getElementById('welcome'), gameFrame = document.getElementById('game');
@@ -216,29 +238,42 @@
       }, 1920 - 80);
     });
   }
-  catbtn.addEventListener('click', () => { if (catbtn.classList.contains('in')) sayHi(); });
+  catbtn.addEventListener('click', sayHi);
 
-  // drag with rubber band, always springs back (first visit)
-  let y0 = 0, cur = 0, dragging = false, live = false;
-  const rubber = d => d < 0 ? -(-d * .62) / (1 + (-d) / 900) : d * .18;
+  // ---------- feed: swipe up goes to the next game, swipe down comes back; past the ends it rubber-bands ----------
+  const FEED_PITCH = 808, LAST = 1;                                 // card + row + gap; two games in this demo
+  let idx = 0, y0 = 0, tDown = 0, cur = 0, dragging = false, live = false;
+  const band = d => Math.sign(d) * (Math.abs(d) * .55) / (1 + Math.abs(d) / 700);
+  const setY = (y, ease) => {
+    feed.style.transition = (ease ? `transform ${ease}, ` : '') + 'scale .7s cubic-bezier(.2,.9,.25,1)';   // keep the landing zoom's own transition
+    feed.style.transform = y ? `translateY(${y.toFixed(1)}px)` : '';
+  };
   feed.addEventListener('pointerdown', e => {
     if (!live) return;
-    dragging = true;
-    feed.getAnimations().forEach(a => a.cancel());
-    y0 = e.clientY; cur = 0; feed.setPointerCapture(e.pointerId);
+    dragging = true; y0 = e.clientY; tDown = performance.now(); cur = 0;
+    try { feed.setPointerCapture(e.pointerId); } catch (_) {}
   });
   feed.addEventListener('pointermove', e => {
     if (!dragging) return;
-    cur = rubber((e.clientY - y0) / S);
-    feed.style.transform = `translateY(${cur}px)`;
+    const d = (e.clientY - y0) / S;
+    cur = (idx === 0 && d > 0) || (idx === LAST && d < 0) ? band(d) : d;
+    setY(-idx * FEED_PITCH + cur);
   });
   const release = () => {
     if (!dragging) return; dragging = false;
-    feed.style.transform = '';
-    feed.animate([{ transform: `translateY(${cur}px)` }, { transform: 'translateY(0)' }],
-      { duration: 620, easing: 'cubic-bezier(.3,1.5,.5,1)' });
+    const v = cur / Math.max(1, performance.now() - tDown);         // px per ms, negative = up
+    let to = idx;
+    if ((cur < -70 || (cur < -20 && v < -.4)) && idx < LAST) to = idx + 1;
+    else if ((cur > 70 || (cur > 20 && v > .4)) && idx > 0) to = idx - 1;
+    goTo(to);
   };
   feed.addEventListener('pointerup', release); feed.addEventListener('pointercancel', release);
+  function goTo(i) {
+    const moved = i !== idx; idx = i;
+    setY(-i * FEED_PITCH, moved ? '.5s cubic-bezier(.2,.8,.25,1)' : '.6s cubic-bezier(.3,1.5,.5,1)');
+    const g = G(); if (g && g.state !== 'load') g.pause(i !== 0);   // the welcome game rests while it is off screen
+    if (i === 1) nextVid.play().catch(() => {});
+  }
 
   // ---------- the welcome game: hold to open the box; Wana leaps out and pushes the card, then the app UI comes in ----------
   let wraf = 0, uiShown = false, holdOK = false;
@@ -248,15 +283,15 @@
       const y = g.cardY;                                           // Wana's push (and a finger dragging the card)
       welcome.style.transform = Math.abs(y) > .2 ? `translateY(${y.toFixed(2)}px)` : '';
       holdHint.classList.toggle('on', holdOK && g.state === 'idle');
+      scrim.classList.toggle('on', (holdOK && g.state === 'idle') || uiShown);
       if (g.state === 'done' && !uiShown) showUI();
     }
     wraf = requestAnimationFrame(watch);
   }
-  function showUI() {
+  function showUI() {                                               // Wana is out: now a drag on the card moves the feed
     uiShown = true;
-    later(() => { identity.classList.add('in'); dock.classList.add('in'); }, 450);   // after the first push
-    later(() => swipeHint.classList.add('on'), 700);
-    later(() => { catbtn.classList.add('in'); sayHi(); live = true; }, 850);
+    gameFrame.style.pointerEvents = 'none';
+    later(() => swipeHint.classList.add('on'), 600);                // after the first push
   }
 
   // ---------- timeline ----------
@@ -268,13 +303,14 @@
 
   function reset() {
     cancelAnimationFrame(raf); cancelAnimationFrame(wraf); timers.forEach(clearTimeout); timers = []; clearTimeout(hiTimer);
-    live = false; dragging = false; uiShown = false; holdOK = false;
-    feed.getAnimations().forEach(a => a.cancel()); feed.style.transform = ''; welcome.style.transform = '';
+    live = false; dragging = false; uiShown = false; holdOK = false; idx = 0;
+    feed.getAnimations().forEach(a => a.cancel()); feed.style.transition = ''; feed.style.transform = ''; welcome.style.transform = '';
+    gameFrame.style.pointerEvents = '';
     cv.style.visibility = ''; cv.style.filter = ''; blur.setAttribute('stdDeviation', '0 0'); vignette.classList.remove('off');
     Hb = H_FAST; Zm = Z0; pitch = CH + GAP_FAST;
-    feed.classList.remove('on', 'zoom'); identity.classList.remove('in'); dock.classList.remove('in');
-    holdHint.classList.remove('on'); swipeHint.classList.remove('on');
-    catbtn.classList.remove('in'); hi.classList.remove('on'); idle.classList.remove('on');
+    feed.classList.remove('on', 'zoom'); identity.classList.remove('in');
+    holdHint.classList.remove('on'); swipeHint.classList.remove('on'); scrim.classList.remove('on');
+    hi.classList.remove('on'); if (idle.src) idle.classList.add('on');   // the dock cat stays, idling
     const g = G(); if (g && g.state !== 'load') { g.reset(); g.pause(true); }   // box closed again, still while the reel spins
     [...coverVids, slingVid].forEach(v => v.play().catch(() => {}));
   }
@@ -308,11 +344,14 @@
     coverVids.forEach(v => v.pause());
     const g = G(); if (g) g.pause(false);                           // the card is now the live game
     requestAnimationFrame(() => requestAnimationFrame(() => feed.classList.add('zoom')));
+    identity.classList.add('in');                                   // the Wanaka Official row comes in with the zoom
+    later(sayHi, 380);                                              // the dock cat greets as the game lands
     later(() => { holdOK = true; }, 500);
+    later(() => { live = true; }, 700);
     wraf = requestAnimationFrame(watch);
   }
 
-  window.__onb = { render, play, land, reset, showUI, G, M, set: o => { if ('Hb' in o) Hb = o.Hb; if ('Zm' in o) Zm = o.Zm; if ('gap' in o) pitch = CH + o.gap; } };     // for checking frames
+  window.__onb = { render, play, land, reset, showUI, goTo, G, M, set: o => { if ('Hb' in o) Hb = o.Hb; if ('Zm' in o) Zm = o.Zm; if ('gap' in o) pitch = CH + o.gap; } };     // for checking frames
   document.getElementById('replay').addEventListener('click', play);
   const ready = v => new Promise(res => {                          // wait until a video can draw, but never hang on one
     if (v.readyState >= 2) return res();
@@ -339,7 +378,7 @@
   });
   Promise.all([load('hi', 'r1210/img/cat-sayhi.webp'), load('idle', 'r1210/img/cat-idle.webp'),
                poster, ...imgs, ...[...coverVids, slingVid].map(ready)])
-    .then(() => setTimeout(play, 300));
+    .then(() => { idle.src = fresh('idle'); idle.classList.add('on'); setTimeout(play, 300); });
 })();
 </script>
 </body>
