@@ -4,62 +4,102 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Wanaka · Onboarding 1210</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600&display=swap">
 <style>
   :root { color-scheme: dark; }
   html, body { margin: 0; height: 100%; background: #0b0b0f; overflow: hidden;
-    font-family: -apple-system, BlinkMacSystemFont, "Poppins", sans-serif; }
+    font-family: "Poppins", -apple-system, BlinkMacSystemFont, sans-serif; }
   .wrap { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
   .phone-box { position: relative; }
   .phone { position: absolute; left: 0; top: 0; width: 402px; height: 874px; transform-origin: 0 0;
-    border-radius: 56px; overflow: hidden; background: #000; box-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 30px 80px rgba(0,0,0,.6); }
+    border-radius: 56px; overflow: hidden; background: #000; isolation: isolate;
+    box-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 30px 80px rgba(0,0,0,.6); touch-action: none; }
   .phone img { display: block; user-select: none; -webkit-user-drag: none; }
-  .bg { position: absolute; inset: 0; width: 402px; height: 874px; }
-  .statusbar { position: absolute; left: 0; top: 0; width: 402px; height: 62px; z-index: 5; }
+  .abs { position: absolute; }
+  .bg { left: 0; top: 0; width: 402px; height: 874px; }
+  .statusbar { left: 0; top: 0; width: 402px; height: 62px; z-index: 9; pointer-events: none; }
 
-  /* the reel: cards stacked vertically, zoom pivot = welcome card centre */
-  .reel { position: absolute; inset: 0; transform-origin: 201px 395.5px; transform: scale(.86); }
-  .reel.zoom { transition: transform .62s cubic-bezier(.22,1,.36,1); transform: scale(1); }
-  .strip { position: absolute; left: 0; top: 0; width: 402px; will-change: transform; }
-  .card { position: absolute; left: 8px; width: 386px; height: 643px; border-radius: 20px; overflow: hidden; background: #15171c; }
-  .card img { width: 100%; height: 100%; object-fit: cover; }
+  /* ---------- intro: 3D drum reel ---------- */
+  .reel-wrap { position: absolute; inset: 0; transform-origin: 201px 395.5px; transform: scale(.86); z-index: 2; }
+  .reel-wrap.zoom { transition: transform .7s cubic-bezier(.2,.9,.25,1); transform: scale(1); }
+  .stage { position: absolute; inset: 0; perspective: 1050px; perspective-origin: 201px 395.5px; }
+  .drum { position: absolute; left: 201px; top: 395.5px; width: 0; height: 0; transform-style: preserve-3d; }
+  .slot { position: absolute; left: -193px; top: -321.5px; width: 386px; height: 643px; border-radius: 20px; overflow: hidden;
+    background: #15171c; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  .slot img { width: 100%; height: 100%; object-fit: cover; }
+  .slot i { position: absolute; inset: 0; background: #000; pointer-events: none; }            /* drum shading */
+  .slot b { position: absolute; inset: 0; pointer-events: none;                                  /* glossy sheen */
+    background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,0) 22%, rgba(255,255,255,0) 78%, rgba(255,255,255,.06)); }
+  .slot.fade { transition: opacity .35s ease; opacity: 0; }
+  .reel-vignette { position: absolute; inset: 0; pointer-events: none; z-index: 3;
+    background: linear-gradient(180deg, #000 0%, rgba(0,0,0,.55) 9%, rgba(0,0,0,0) 26%, rgba(0,0,0,0) 74%, rgba(0,0,0,.55) 91%, #000 100%); }
+  .reel-vignette.off { transition: opacity .45s ease; opacity: 0; }
 
-  .bottom { position: absolute; left: 0; top: 717px; width: 402px; height: 157px; z-index: 3;
-    opacity: 0; transform: translateY(22px); }
-  .bottom.in { transition: opacity .42s ease, transform .5s cubic-bezier(.22,1,.36,1); opacity: 1; transform: none; }
+  /* ---------- feed after the reel lands ---------- */
+  .feed { position: absolute; inset: 0; z-index: 4; visibility: hidden; will-change: transform; }
+  .feed.on { visibility: visible; }
+  .fcard { position: absolute; left: 8px; width: 386px; border-radius: 20px; overflow: hidden; background: #15171c; }
+  .fcard img { width: 100%; height: 100%; object-fit: cover; }
+  .identity { left: 0; top: 717px; width: 402px; height: 83px; opacity: 0; transform: translateY(16px); }
+  .identity.in { transition: opacity .4s ease, transform .5s cubic-bezier(.22,1,.36,1); opacity: 1; transform: none; }
 
-  .cat { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
-  .cat-hit { position: absolute; left: 305px; top: 780px; width: 97px; height: 94px; pointer-events: auto; cursor: pointer; }
-  .pop { position: absolute; inset: 0; transform-origin: 354px 872px; }
-  .pop.start { transform: scale(.4); opacity: 0; }
-  .pop.go { transition: transform .45s cubic-bezier(.34,1.56,.64,1), opacity .2s ease; transform: none; opacity: 1; }
-  .pop img { position: absolute; opacity: 0; transition: opacity .16s linear; }
-  .pop img.on { opacity: 1; }
-  .pop .hi   { left: 309.7px; top: 786.4px; width: 89px; height: 89px; }
-  .pop .idle { left: 319px;   top: 788px;   width: 70px; height: 88px; }
+  .hint { position: absolute; left: 0; top: 731px; width: 402px; height: 46px; z-index: 5; text-align: center;
+    color: #fff; font: 500 14px/21px "Poppins", sans-serif; letter-spacing: 0; opacity: 0; pointer-events: none;
+    text-shadow: 0 1px 6px rgba(0,0,0,.35); }
+  .hint.in { transition: opacity .4s ease .1s; opacity: 1; }
+  .hint svg { display: block; margin: 0 auto; width: 24px; height: 24px; animation: bob 1.5s ease-in-out infinite; }
+  .hint span { display: block; }
+  @keyframes bob { 0%, 100% { transform: translateY(0); opacity: 1 } 50% { transform: translateY(-6px); opacity: .7 } }
+
+  .dock { left: 0; top: 780px; width: 402px; height: 94px; z-index: 6; opacity: 0; transform: translateY(40px); pointer-events: none; }
+  .dock.in { transition: opacity .35s ease, transform .55s cubic-bezier(.22,1,.36,1); opacity: 1; transform: none; }
+
+  /* AI cat: round, soft-edged crop (Figma: 64 circle + radial mask) */
+  .catbtn { position: absolute; left: 322px; top: 788px; width: 64px; height: 64px; border-radius: 50%; overflow: hidden; z-index: 7;
+    -webkit-mask-image: radial-gradient(closest-side, #000 84.6%, transparent 100%); mask-image: radial-gradient(closest-side, #000 84.6%, transparent 100%);
+    transform: scale(0); cursor: pointer; }
+  .catbtn.in { transition: transform .5s cubic-bezier(.34,1.56,.64,1); transform: scale(1); }
+  .catbtn img { position: absolute; opacity: 0; transition: opacity .16s linear; }
+  .catbtn img.on { opacity: 1; }
+  .catbtn .hi   { left: -12.3px; top: -1.6px; width: 89px; height: 89px; }
+  .catbtn .idle { left: -3px; top: 0; width: 70px; height: 88px; }
 
   .replay { appearance: none; border: 0; border-radius: 16px; padding: 10px 18px; background: #fff; color: #000;
-    font: 600 14px/20px "Poppins", -apple-system, sans-serif; cursor: pointer; }
+    font: 600 14px/20px "Poppins", sans-serif; cursor: pointer; }
   .note { color: #a79da0; font-size: 12px; }
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute">
-  <filter id="mb" x="0" y="-5%" width="100%" height="110%"><feGaussianBlur id="mbBlur" stdDeviation="0 0"/></filter>
+  <filter id="mb" x="-2%" y="-10%" width="104%" height="120%"><feGaussianBlur id="mbBlur" stdDeviation="0 0"/></filter>
 </svg>
 <div class="wrap">
   <div class="phone-box" id="box">
     <div class="phone" id="phone">
-      <img class="bg" src="r1210/img/bg.webp" alt="">
-      <div class="reel" id="reel"><div class="strip" id="strip"></div></div>
-      <img class="bottom" id="bottom" src="r1210/img/bottom.webp" alt="">
-      <div class="cat">
-        <div class="pop start" id="pop">
-          <img class="hi" id="hi" alt="">
-          <img class="idle" id="idle" alt="">
-        </div>
-        <div class="cat-hit" id="cat" title="Tap to say hi again"></div>
+      <img class="abs bg" src="r1210/img/bg.webp" alt="">
+
+      <div class="reel-wrap" id="reelWrap">
+        <div class="stage" id="stage"><div class="drum" id="drum"></div></div>
+        <div class="reel-vignette" id="vignette"></div>
       </div>
-      <img class="statusbar" src="r1210/img/statusbar.webp" alt="">
+
+      <div class="feed" id="feed">
+        <div class="fcard" style="top:74px;height:643px"><img src="r1210/img/welcome.webp" alt=""></div>
+        <img class="abs identity" id="identity" src="r1210/img/identity.webp" alt="">
+        <div class="fcard" style="top:882px;height:637px"><img src="r1210/img/game-sling.webp" alt=""></div>
+        <div class="hint" id="hint">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M18 15L12 9L6 15" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>swipe up here to start</span>
+        </div>
+      </div>
+
+      <img class="abs dock" id="dock" src="r1210/img/dock.webp" alt="">
+      <div class="catbtn" id="catbtn" title="Tap to say hi again">
+        <img class="hi" id="hi" alt="">
+        <img class="idle" id="idle" alt="">
+      </div>
+      <img class="abs statusbar" src="r1210/img/statusbar.webp" alt="">
     </div>
   </div>
   <button class="replay" id="replay">Replay</button>
@@ -67,97 +107,167 @@
 </div>
 <script>
 (() => {
-  const W = 402, H = 874, CARD_TOP = 74, PITCH = 657;
-  // games from the board (Play feed), the Wanaka welcome game last
-  const games = [
-    'r1127/img/st-dark.webp', 'r1127/img/c-m3.webp', 'r1127/img/st-neon.webp', 'r1127/img/c-fire.webp',
-    'r1210/img/game-sling.webp', 'r1127/img/c-m7.webp', 'r1127/img/st-deep.webp', 'r1127/img/c-candy.webp',
-    'r1127/img/c-m10.webp', 'r1210/img/welcome.webp'
-  ];
-  const last = games.length - 1;
-
-  // fit the phone to the window
+  const W = 402, H = 874;
+  // ---------- phone fit ----------
   const box = document.getElementById('box'), phone = document.getElementById('phone');
+  let S = 1;
   function fit() {
-    const s = Math.min((innerHeight - 90) / H, (innerWidth - 24) / W, 1);
-    phone.style.transform = `scale(${s})`;
-    box.style.width = W * s + 'px'; box.style.height = H * s + 'px';
+    S = Math.min((innerHeight - 90) / H, (innerWidth - 24) / W, 1);
+    phone.style.transform = `scale(${S})`;
+    box.style.width = W * S + 'px'; box.style.height = H * S + 'px';
   }
   addEventListener('resize', fit); fit();
 
-  const strip = document.getElementById('strip'), reel = document.getElementById('reel');
-  const blur = document.getElementById('mbBlur');
-  games.forEach((src, i) => {
-    const c = document.createElement('div'); c.className = 'card'; c.style.top = (CARD_TOP + i * PITCH) + 'px';
-    const im = new Image(); im.src = src; im.alt = ''; c.appendChild(im); strip.appendChild(c);
-  });
+  // ---------- drum reel ----------
+  const N = 8, STEP = 360 / N;                                    // 8 slots on the cylinder
+  const R = (643 + 22) / (2 * Math.sin(Math.PI / N));             // radius so cards sit edge to edge
+  const games = ['st-dark','c-m3','st-neon','c-fire','c-m7','st-deep','c-candy','c-m10','c-m4','c-m6','c-neon','c-m2','c-m11','c-deep']
+    .map(n => `r1127/img/${n}.webp`);
+  const M = 15;                                                    // virtual index of the welcome card
+  const srcFor = v => v === M ? 'r1210/img/welcome.webp' : v === M + 1 ? 'r1210/img/game-sling.webp'
+    : games[((v % games.length) + games.length) % games.length];
 
-  // cat GIFs as blobs, so each play restarts at frame 0
+  const drum = document.getElementById('drum'), stage = document.getElementById('stage');
+  const reelWrap = document.getElementById('reelWrap'), vignette = document.getElementById('vignette');
+  const blur = document.getElementById('mbBlur');
+  const slots = [];
+  for (let s = 0; s < N; s++) {
+    const el = document.createElement('div'); el.className = 'slot';
+    const img = new Image(); img.alt = ''; const shade = document.createElement('i'); const sheen = document.createElement('b');
+    el.append(img, shade, sheen); drum.appendChild(el);
+    slots.push({ el, img, shade, v: null });
+  }
+  function layout(A) {                                             // A = drum angle in degrees
+    const f = A / STEP;
+    drum.style.transform = `translateZ(${-R}px) rotateX(${A}deg)`;
+    for (let s = 0; s < N; s++) {
+      const sl = slots[s];
+      const v = s + N * Math.round((f - s) / N);                  // nearest virtual card for this slot
+      if (v !== sl.v) { sl.v = v; sl.img.src = srcFor(v); }       // swaps only happen on the hidden back side
+      sl.el.style.transform = `rotateX(${-v * STEP}deg) translateZ(${R}px)`;
+      const rel = (v - f) * STEP * Math.PI / 180;
+      sl.shade.style.opacity = Math.min(.92, (1 - Math.cos(rel)) * 1.9).toFixed(3);
+    }
+  }
+
+  // ---------- feed, hint, dock, cat ----------
+  const feed = document.getElementById('feed'), identity = document.getElementById('identity');
+  const hint = document.getElementById('hint'), dock = document.getElementById('dock');
+  const catbtn = document.getElementById('catbtn'), hi = document.getElementById('hi'), idle = document.getElementById('idle');
+
   const blobs = {};
   const load = (k, url) => fetch(url).then(r => r.blob()).then(b => { blobs[k] = b; });
-  const hi = document.getElementById('hi'), idle = document.getElementById('idle'), pop = document.getElementById('pop');
-  const SAY_HI_MS = 1920;
   let hiTimer = 0, urls = [];
-  function freshURL(k) { const u = URL.createObjectURL(blobs[k]); urls.push(u); return u; }
+  const fresh = k => { const u = URL.createObjectURL(blobs[k]); urls.push(u); return u; };
   function sayHi() {
     clearTimeout(hiTimer);
     urls.forEach(u => setTimeout(() => URL.revokeObjectURL(u), 3000)); urls = [];
-    hi.src = freshURL('hi');
+    hi.src = fresh('hi');
     hi.decode().catch(() => {}).then(() => {
       hi.classList.add('on'); idle.classList.remove('on');
       hiTimer = setTimeout(() => {
-        idle.src = freshURL('idle');
+        idle.src = fresh('idle');
         idle.decode().catch(() => {}).then(() => { idle.classList.add('on'); hi.classList.remove('on'); });
-      }, SAY_HI_MS - 80);
+      }, 1920 - 80);
     });
   }
-  document.getElementById('cat').addEventListener('click', () => { if (pop.classList.contains('go')) sayHi(); });
+  catbtn.addEventListener('click', () => { if (catbtn.classList.contains('in')) sayHi(); });
 
-  const bottom = document.getElementById('bottom');
-  const ease = t => 1 - Math.pow(1 - t, 5);           // fast start, long settle
+  // peek: pull the next game up a little, then spring back
+  const PEEK = 210;
+  let peekTimer = 0, peekAnim = null, dragging = false, live = false;
+  function schedulePeek(ms) { clearTimeout(peekTimer); peekTimer = setTimeout(peek, ms); }
+  function peek() {
+    if (dragging || !live) return;
+    peekAnim = feed.animate([
+      { transform: 'translateY(0)', easing: 'cubic-bezier(.33,0,.2,1)' },
+      { transform: `translateY(${-PEEK}px)`, offset: .38, easing: 'linear' },
+      { transform: `translateY(${-PEEK}px)`, offset: .48, easing: 'cubic-bezier(.3,1.55,.5,1)' },
+      { transform: 'translateY(0)' }
+    ], { duration: 1500 });
+    peekAnim.onfinish = () => { peekAnim = null; schedulePeek(2600); };
+  }
+  // drag with rubber band, always springs back (first visit)
+  let y0 = 0, cur = 0;
+  const rubber = d => d < 0 ? -(-d * .62) / (1 + (-d) / 900) : d * .18;
+  feed.addEventListener('pointerdown', e => {
+    if (!live) return;
+    dragging = true; clearTimeout(peekTimer);
+    if (peekAnim) { peekAnim.cancel(); peekAnim = null; }
+    feed.getAnimations().forEach(a => a.cancel());
+    y0 = e.clientY; cur = 0; feed.setPointerCapture(e.pointerId);
+  });
+  feed.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    cur = rubber((e.clientY - y0) / S);
+    feed.style.transform = `translateY(${cur}px)`;
+  });
+  const release = () => {
+    if (!dragging) return; dragging = false;
+    feed.style.transform = '';
+    feed.animate([{ transform: `translateY(${cur}px)` }, { transform: 'translateY(0)' }],
+      { duration: 620, easing: 'cubic-bezier(.3,1.5,.5,1)' });
+    schedulePeek(2400);
+  };
+  feed.addEventListener('pointerup', release); feed.addEventListener('pointercancel', release);
+
+  // ---------- timeline ----------
+  const easeOutCubic = t => 1 - Math.pow(1 - t, 3);                 // drum visibly ticks down card by card
+  const easeInOut = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
   let raf = 0, timers = [];
+  const later = (fn, ms) => timers.push(setTimeout(fn, ms));
 
   function reset() {
-    cancelAnimationFrame(raf); timers.forEach(clearTimeout); timers = []; clearTimeout(hiTimer);
-    reel.classList.remove('zoom'); bottom.classList.remove('in');
-    pop.classList.remove('go'); pop.classList.add('start');
-    hi.classList.remove('on'); idle.classList.remove('on');
-    strip.style.filter = ''; blur.setAttribute('stdDeviation', '0 0');
+    cancelAnimationFrame(raf); timers.forEach(clearTimeout); timers = []; clearTimeout(hiTimer); clearTimeout(peekTimer);
+    live = false; dragging = false; feed.getAnimations().forEach(a => a.cancel()); feed.style.transform = '';
+    reelWrap.style.display = ''; reelWrap.classList.remove('zoom'); vignette.classList.remove('off');
+    slots.forEach(s => s.el.classList.remove('fade'));
+    stage.style.filter = ''; blur.setAttribute('stdDeviation', '0 0');
+    feed.classList.remove('on'); identity.classList.remove('in'); hint.classList.remove('in'); dock.classList.remove('in');
+    catbtn.classList.remove('in'); hi.classList.remove('on'); idle.classList.remove('on');
   }
 
   function play() {
     reset();
-    const from = H + 40;                 // first game starts just below the screen
-    const to = -last * PITCH;            // welcome card lands in the feed slot
-    const dur = 2500;
-    strip.style.transform = `translateY(${from}px)`;
-    let t0 = 0, prev = from;
-    strip.style.filter = 'url(#mb)';
+    const A0 = -2.2 * STEP, A1 = M * STEP, OVER = 5;               // spin past by a few degrees, then click back
+    const SPIN = 2200, BACK = 380;
+    layout(A0);
+    stage.style.filter = 'url(#mb)';
+    let t0 = 0, prevA = A0;
     const step = now => {
       if (!t0) t0 = now;
-      const t = Math.min((now - t0) / dur, 1);
-      const y = from + (to - from) * ease(t);
-      strip.style.transform = `translateY(${y}px)`;
-      const v = Math.abs(y - prev); prev = y;
-      blur.setAttribute('stdDeviation', `0 ${Math.min(v * 0.16, 14).toFixed(2)}`);
-      if (t < 1) raf = requestAnimationFrame(step);
-      else { strip.style.filter = ''; blur.setAttribute('stdDeviation', '0 0'); settle(); }
+      const el = now - t0;
+      let A;
+      if (el < SPIN) A = A0 + (A1 + OVER - A0) * easeOutCubic(el / SPIN);
+      else A = A1 + OVER - OVER * easeInOut(Math.min((el - SPIN) / BACK, 1));
+      layout(A);
+      const v = Math.abs(A - prevA) * Math.PI / 180 * R;           // px moved on the front face this frame
+      prevA = A;
+      blur.setAttribute('stdDeviation', `0 ${Math.min(v * .22, 18).toFixed(2)}`);
+      if (el < SPIN + BACK) raf = requestAnimationFrame(step);
+      else land();
     };
     raf = requestAnimationFrame(step);
   }
 
-  function settle() {
-    timers.push(setTimeout(() => reel.classList.add('zoom'), 120));          // slight zoom into the main screen
-    timers.push(setTimeout(() => bottom.classList.add('in'), 520));          // feed UI + dock
-    timers.push(setTimeout(() => {                                           // cat says hi, then idles
-      pop.classList.remove('start'); void pop.offsetWidth; pop.classList.add('go'); sayHi();
-    }, 760));
+  function land() {
+    stage.style.filter = ''; blur.setAttribute('stdDeviation', '0 0');
+    layout(M * STEP);
+    slots.forEach(s => { if (s.v !== M) s.el.classList.add('fade'); });
+    vignette.classList.add('off');
+    later(() => reelWrap.classList.add('zoom'), 140);                // slight zoom into the main screen
+    later(() => { feed.classList.add('on'); reelWrap.style.display = 'none'; }, 140 + 720);
+    later(() => { identity.classList.add('in'); hint.classList.add('in'); dock.classList.add('in'); }, 140 + 600);
+    later(() => { catbtn.classList.add('in'); sayHi(); }, 140 + 900);
+    later(() => { live = true; schedulePeek(0); }, 140 + 900 + 2200);
   }
 
+  window.__onb = { layout, play, land, peek, reset, STEP, M };     // for checking frames
   document.getElementById('replay').addEventListener('click', play);
-  const imgs = [...strip.querySelectorAll('img'), ...document.querySelectorAll('.phone > img')];
-  Promise.all([load('hi', 'r1210/img/cat-sayhi.webp'), load('idle', 'r1210/img/cat-idle.webp'),
-    ...imgs.map(i => i.decode().catch(() => {}))]).then(() => setTimeout(play, 350));
+  const pre = [...games, 'r1210/img/welcome.webp', 'r1210/img/game-sling.webp'].map(src => { const i = new Image(); i.src = src; return i.decode().catch(() => {}); });
+  const imgs = [...document.querySelectorAll('.phone img')].filter(i => i.src).map(i => i.decode().catch(() => {}));
+  Promise.all([load('hi', 'r1210/img/cat-sayhi.webp'), load('idle', 'r1210/img/cat-idle.webp'), ...pre, ...imgs])
+    .then(() => setTimeout(play, 300));
 })();
 </script>
 </body>
