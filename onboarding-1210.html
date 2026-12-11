@@ -20,7 +20,7 @@
   .bg { left: 0; top: 0; width: 402px; height: 874px; }
   .statusbar { left: 0; top: 0; width: 402px; height: 62px; z-index: 9; pointer-events: none; }
 
-  /* ---------- intro: a flat belt of games that rolls back over a drum near the top ----------
+  /* ---------- intro: a soft feed — flat above and below, bulging toward you in the middle while it scrolls ----------
      drawn on a canvas so every cover can be a playing video */
   .reel { position: absolute; left: 0; top: 0; width: 402px; height: 874px; z-index: 2; }
   .reel-vignette { position: absolute; inset: 0; pointer-events: none; z-index: 3;
@@ -114,11 +114,10 @@
   }
   addEventListener('resize', fit); fit();
 
-  // ---------- belt: games slide up flat, then roll back over a drum near the top ----------
+  // ---------- soft feed: games come up flat, swell over a bulge in the middle, then carry on flat and straight up ----------
   // Drawn on a canvas so every cover can be a playing video.
   const CW = 386, CH = 643, PITCH = 808, TOP = 74, RAD = 20;       // card size, spacing (same as the feed), landed top, corners
-  const R = 150, PHI = 72 * Math.PI / 180;                          // drum radius; how far the belt wraps before running off flat
-  const YR_FAST = 300, YR_REST = 50;                                // where the drum sits while racing / once it settles
+  const YC = 395.5, BW = 300, H_FAST = 170;                        // the bulge: centre, half-height, how far it swells at full speed
   const P = 1100, OX = 201, OY = 395.5, Z0 = .86;                  // perspective distance and centre, starting zoom
   const covers = ['r1127/vid/dark.mp4', 'r1127/vid/feast.mp4', 'r1127/vid/neon.mp4', 'r1127/vid/still.mp4'];   // clean game captures only
   const M = 7;                                                      // belt index of the welcome card
@@ -136,15 +135,9 @@
 
   const cv = document.getElementById('reel'), ctx = cv.getContext('2d');
   const vignette = document.getElementById('vignette'), blur = document.getElementById('mbBlur');
-  let Yr = YR_FAST, Zm = Z0;
-  function belt(s) {                                                // belt position -> [y, z, angle, run-off length]
-    if (s >= Yr) return [s, 0, 0, 0];
-    const d = Yr - s, arc = R * PHI;
-    if (d <= arc) { const th = d / R; return [Yr - R * Math.sin(th), -R * (1 - Math.cos(th)), th, 0]; }
-    const e = d - arc;
-    return [Yr - R * Math.sin(PHI) - e * Math.cos(PHI), -R * (1 - Math.cos(PHI)) - e * Math.sin(PHI), PHI, e];
-  }
-  const proj = (y, z) => { const k = P / (P - z) * Zm; return [OY + (y - OY) * k, k]; };   // screen y, scale
+  let Hb = H_FAST, Zm = Z0;                                         // current bulge and zoom
+  const bumpZ = y => { const u = (y - YC) / BW; return Math.abs(u) >= 1 ? 0 : Hb * Math.cos(u * Math.PI / 2) ** 2; };
+  const proj = y => { const z = bumpZ(y), k = P / (P - z) * Zm; return [OY + (y - OY) * k, k, z]; };   // screen y, scale, depth
   const corner = d => d < RAD ? RAD - Math.sqrt(RAD * RAD - (RAD - d) * (RAD - d)) : 0;
   function crop(src) {                                              // source rect for object-fit: cover
     const w = src.videoWidth || src.naturalWidth, h = src.videoHeight || src.naturalHeight;
@@ -158,31 +151,29 @@
       if (cr) ctx.drawImage(src, cr[0], cr[1] + cr[3] * u0, cr[2], cr[3] * (u1 - u0), x, y, w, h);
       else { ctx.fillStyle = '#15171c'; ctx.fillRect(x, y, w, h); }
     };
-    const fTop = Math.max(top, Yr);                                 // flat part: one rounded rectangle
-    if (bottom > fTop) {
-      const [y0, k] = proj(fTop, 0), [y1] = proj(bottom, 0), w = CW * k, x = OX - w / 2;
-      const rt = fTop === top ? RAD * k : 0, rb = RAD * k;
+    const flat = (a, b) => {                                        // a stretch that lies flat: one rounded rectangle
+      if (b <= a) return;
+      const [y0, k] = proj(a), [y1] = proj(b), w = CW * k, x = OX - w / 2;
+      const rt = a === top ? RAD * k : 0, rb = b === bottom ? RAD * k : 0;
       ctx.save(); ctx.beginPath(); ctx.roundRect(x, y0, w, y1 - y0, [rt, rt, rb, rb]); ctx.clip();
-      paint((fTop - top) / CH, 1, x, y0, w, y1 - y0);
+      paint((a - top) / CH, (b - top) / CH, x, y0, w, y1 - y0);
       ctx.restore();
-    }
-    let s = Math.min(bottom, Yr);                                   // bent part: thin rows over the drum, coarser as it runs off
-    while (s > top) {
-      const s0 = Math.max(top, s - (Yr - s < R * PHI ? 4 : 10));
-      const [ya, za, th, e] = belt(s0), [yb, zb] = belt(s);
-      const [Y0, k0] = proj(ya, za), [Y1, k1] = proj(yb, zb);
-      const shade = Math.min(1, .62 * (1 - Math.cos(th)) + e / 950);
-      if (shade >= .985) break;                                     // everything further up is dark
-      if (Y1 > Y0) {
-        const k = (k0 + k1) / 2, mid = (s0 + s) / 2;
-        const inset = Math.max(corner(mid - top), corner(bottom - mid)) * k;
-        const x = OX - CW * k / 2 + inset, w = CW * k - inset * 2, h = Y1 - Y0 + .6;
-        paint((s0 - top) / CH, (s - top) / CH, x, Y0, w, h);
-        if (shade > .005) { ctx.fillStyle = `rgba(0,0,0,${shade.toFixed(3)})`; ctx.fillRect(x, Y0, w, h); }
-        const glint = .14 * Math.exp(-Math.pow((th - .42) / .22, 2));   // soft light line on the drum
-        if (glint > .005) { ctx.fillStyle = `rgba(255,255,255,${glint.toFixed(3)})`; ctx.fillRect(x, Y0, w, h); }
-      }
-      s = s0;
+    };
+    if (Hb < .5) { flat(top, bottom); return; }
+    flat(top, Math.min(bottom, YC - BW));
+    flat(Math.max(top, YC + BW), bottom);
+    for (let y = Math.max(top, YC - BW), end = Math.min(bottom, YC + BW); y < end; ) {   // over the bulge: thin rows
+      const y2 = Math.min(end, y + 5);
+      const [Y0, k0, z0] = proj(y), [Y1, k1, z1] = proj(y2);
+      const k = (k0 + k1) / 2, mid = (y + y2) / 2;
+      const inset = Math.max(corner(mid - top), corner(bottom - mid)) * k;
+      const x = OX - CW * k / 2 + inset, w = CW * k - inset * 2, h = Y1 - Y0 + .6;
+      paint((y - top) / CH, (y2 - top) / CH, x, Y0, w, h);
+      const ang = Math.atan((z1 - z0) / (y2 - y));                // >0 on the upper side (faces up), <0 on the lower side
+      const dark = ang < 0 ? Math.min(.38, -ang * .5) : 0, lite = ang > 0 ? Math.min(.13, ang * .18) : 0;
+      if (dark > .005) { ctx.fillStyle = `rgba(0,0,0,${dark.toFixed(3)})`; ctx.fillRect(x, Y0, w, h); }
+      if (lite > .005) { ctx.fillStyle = `rgba(255,255,255,${lite.toFixed(3)})`; ctx.fillRect(x, Y0, w, h); }
+      y = y2;
     }
   }
   function render(f) {                                              // f = scroll in cards; card v's top sits at TOP + (v - f) * PITCH
@@ -265,7 +256,7 @@
     cancelAnimationFrame(raf); timers.forEach(clearTimeout); timers = []; clearTimeout(hiTimer); clearTimeout(peekTimer);
     live = false; dragging = false; feed.getAnimations().forEach(a => a.cancel()); feed.style.transform = '';
     cv.style.visibility = ''; cv.style.filter = ''; blur.setAttribute('stdDeviation', '0 0'); vignette.classList.remove('off');
-    Yr = YR_FAST; Zm = Z0;
+    Hb = H_FAST; Zm = Z0;
     feed.classList.remove('on', 'zoom'); identity.classList.remove('in'); hint.classList.remove('in'); dock.classList.remove('in');
     catbtn.classList.remove('in'); hi.classList.remove('on'); idle.classList.remove('on');
     [...coverVids, slingVid].forEach(v => v.play().catch(() => {}));
@@ -281,7 +272,7 @@
       const el = now - t0, tp = Math.min(el / SPIN, 1);
       const f = el < SPIN ? F0 + (M + OVER - F0) * easeOutCubic(tp)
                           : M + OVER - OVER * easeInOut(Math.min((el - SPIN) / BACK, 1));
-      Yr = YR_REST + (YR_FAST - YR_REST) * (1 - sm(Math.min(Math.max((tp - .4) / .55, 0), 1)));   // drum lifts away as it slows
+      Hb = H_FAST * (1 - sm(Math.min(Math.max((tp - .35) / .6, 0), 1)));   // the bulge relaxes flat as it slows
       render(f);
       const v = Math.abs(f - prevF) * PITCH * Zm; prevF = f;        // screen px moved this frame
       blur.setAttribute('stdDeviation', `0 ${Math.min(v * .16, 10).toFixed(2)}`);
@@ -292,7 +283,7 @@
   }
 
   function land() {                                                 // hand over to the real screen, which zooms in with its UI
-    Yr = YR_REST; render(M);
+    Hb = 0; render(M);
     try { nextVid.currentTime = slingVid.currentTime; } catch (e) {}
     feed.classList.add('on'); cv.style.visibility = 'hidden';
     cv.style.filter = ''; blur.setAttribute('stdDeviation', '0 0'); vignette.classList.add('off');
@@ -304,7 +295,7 @@
     later(() => { live = true; schedulePeek(0); }, 380 + 2600);
   }
 
-  window.__onb = { render, play, land, peek, reset, M, set: o => { if ('Yr' in o) Yr = o.Yr; if ('Zm' in o) Zm = o.Zm; } };     // for checking frames
+  window.__onb = { render, play, land, peek, reset, M, set: o => { if ('Hb' in o) Hb = o.Hb; if ('Zm' in o) Zm = o.Zm; } };     // for checking frames
   document.getElementById('replay').addEventListener('click', play);
   const ready = v => new Promise(res => {                          // wait until a video can draw, but never hang on one
     if (v.readyState >= 2) return res();
