@@ -116,8 +116,9 @@
 
   // ---------- soft feed: games come up flat, swell over a bulge in the middle, then carry on flat and straight up ----------
   // Drawn on a canvas so every cover can be a playing video.
-  const CW = 386, CH = 643, PITCH = 808, TOP = 74, RAD = 20;       // card size, spacing (same as the feed), landed top, corners
-  const YC = 395.5, BW = 300, H_FAST = 170;                        // the bulge: centre, half-height, how far it swells at full speed
+  const CW = 386, CH = 643, TOP = 74, RAD = 20;                   // card size, landed card top, corners
+  const GAP_FAST = 20, GAP_REST = 165;                            // tight spacing while scrolling, the feed's spacing once settled
+  const YC = 395.5, BW = 400, H_FAST = 230;                        // the bulge: centre, half-height, how far it swells at full speed
   const P = 1100, OX = 201, OY = 395.5, Z0 = .86;                  // perspective distance and centre, starting zoom
   const covers = ['r1127/vid/dark.mp4', 'r1127/vid/feast.mp4', 'r1127/vid/neon.mp4', 'r1127/vid/still.mp4'];   // clean game captures only
   const M = 7;                                                      // belt index of the welcome card
@@ -135,7 +136,7 @@
 
   const cv = document.getElementById('reel'), ctx = cv.getContext('2d');
   const vignette = document.getElementById('vignette'), blur = document.getElementById('mbBlur');
-  let Hb = H_FAST, Zm = Z0;                                         // current bulge and zoom
+  let Hb = H_FAST, Zm = Z0, pitch = CH + GAP_FAST;                  // current bulge, zoom and card spacing
   const bumpZ = y => { const u = (y - YC) / BW; return Math.abs(u) >= 1 ? 0 : Hb * Math.cos(u * Math.PI / 2) ** 2; };
   const proj = y => { const z = bumpZ(y), k = P / (P - z) * Zm; return [OY + (y - OY) * k, k, z]; };   // screen y, scale, depth
   const corner = d => d < RAD ? RAD - Math.sqrt(RAD * RAD - (RAD - d) * (RAD - d)) : 0;
@@ -176,11 +177,11 @@
       y = y2;
     }
   }
-  function render(f) {                                              // f = scroll in cards; card v's top sits at TOP + (v - f) * PITCH
+  function render(f) {                                              // f = scroll in cards; card v's top sits at TOP + (v - f) * pitch
     ctx.setTransform(2, 0, 0, 2, 0, 0);
     ctx.clearRect(0, 0, 402, 874);
     const base = Math.floor(f);
-    for (let v = base - 2; v <= base + 2; v++) drawCard(v, TOP + (v - f) * PITCH);
+    for (let v = base - 2; v <= base + 2; v++) drawCard(v, TOP + (v - f) * pitch);
   }
 
   // ---------- feed, hint, dock, cat ----------
@@ -256,7 +257,7 @@
     cancelAnimationFrame(raf); timers.forEach(clearTimeout); timers = []; clearTimeout(hiTimer); clearTimeout(peekTimer);
     live = false; dragging = false; feed.getAnimations().forEach(a => a.cancel()); feed.style.transform = '';
     cv.style.visibility = ''; cv.style.filter = ''; blur.setAttribute('stdDeviation', '0 0'); vignette.classList.remove('off');
-    Hb = H_FAST; Zm = Z0;
+    Hb = H_FAST; Zm = Z0; pitch = CH + GAP_FAST;
     feed.classList.remove('on', 'zoom'); identity.classList.remove('in'); hint.classList.remove('in'); dock.classList.remove('in');
     catbtn.classList.remove('in'); hi.classList.remove('on'); idle.classList.remove('on');
     [...coverVids, slingVid].forEach(v => v.play().catch(() => {}));
@@ -264,7 +265,7 @@
 
   function play() {
     reset();
-    const F0 = M - 6, OVER = .04, SPIN = 3400, BACK = 460;          // glide up six games, overshoot a touch, settle back
+    const F0 = M - 6, OVER = .04, SPIN = 3800, BACK = 480;          // glide up six games, overshoot a touch, settle back
     cv.style.filter = 'url(#mb)';
     let t0 = 0, prevF = F0;
     const step = now => {
@@ -273,8 +274,9 @@
       const f = el < SPIN ? F0 + (M + OVER - F0) * easeOutCubic(tp)
                           : M + OVER - OVER * easeInOut(Math.min((el - SPIN) / BACK, 1));
       Hb = H_FAST * (1 - sm(Math.min(Math.max((tp - .35) / .6, 0), 1)));   // the bulge relaxes flat as it slows
+      pitch = CH + GAP_FAST + (GAP_REST - GAP_FAST) * sm(Math.min(Math.max((tp - .55) / .45, 0), 1));   // neighbours ease apart to feed spacing
       render(f);
-      const v = Math.abs(f - prevF) * PITCH * Zm; prevF = f;        // screen px moved this frame
+      const v = Math.abs(f - prevF) * pitch * Zm; prevF = f;        // screen px moved this frame
       blur.setAttribute('stdDeviation', `0 ${Math.min(v * .16, 10).toFixed(2)}`);
       if (el < SPIN + BACK) raf = requestAnimationFrame(step);
       else land();
@@ -283,7 +285,7 @@
   }
 
   function land() {                                                 // hand over to the real screen, which zooms in with its UI
-    Hb = 0; render(M);
+    Hb = 0; pitch = CH + GAP_REST; render(M);
     try { nextVid.currentTime = slingVid.currentTime; } catch (e) {}
     feed.classList.add('on'); cv.style.visibility = 'hidden';
     cv.style.filter = ''; blur.setAttribute('stdDeviation', '0 0'); vignette.classList.add('off');
@@ -295,7 +297,7 @@
     later(() => { live = true; schedulePeek(0); }, 380 + 2600);
   }
 
-  window.__onb = { render, play, land, peek, reset, M, set: o => { if ('Hb' in o) Hb = o.Hb; if ('Zm' in o) Zm = o.Zm; } };     // for checking frames
+  window.__onb = { render, play, land, peek, reset, M, set: o => { if ('Hb' in o) Hb = o.Hb; if ('Zm' in o) Zm = o.Zm; if ('gap' in o) pitch = CH + o.gap; } };     // for checking frames
   document.getElementById('replay').addEventListener('click', play);
   const ready = v => new Promise(res => {                          // wait until a video can draw, but never hang on one
     if (v.readyState >= 2) return res();
