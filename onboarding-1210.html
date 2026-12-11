@@ -86,6 +86,9 @@
   /* ---------- playing (board: Play · playing → loading → Play now → Full game) ---------- */
   .dock, .catbtn, #slingRow { transition: opacity .25s ease; }
   .off { opacity: 0 !important; pointer-events: none !important; }
+  /* while the feed moves the tab bar tucks in a little (iOS 26 style), then springs back */
+  .dock { transform-origin: 161px 48px; transition: opacity .25s ease, transform .5s cubic-bezier(.3,1.45,.5,1); }
+  .dock.mini { transform: scale(.88); transition: opacity .25s ease, transform .32s cubic-bezier(.2,.8,.3,1); }
   .sw { opacity: 0; visibility: hidden; pointer-events: none;
     transition: opacity .25s ease, transform .45s cubic-bezier(.22,1,.36,1), visibility 0s linear .25s; }
   .sw.on { opacity: 1; visibility: visible; pointer-events: auto; transform: none !important;
@@ -341,7 +344,34 @@
       scrim.classList.toggle('on', (holdOK && g.state === 'idle') || uiShown);
       if (g.state === 'done' && !uiShown) showUI();
     }
+    depth(g ? g.cardY : 0);
     wraf = requestAnimationFrame(watch);
+  }
+  // ---------- a little thickness: each card is a slab; the face toward the screen's middle shows as it moves away ----------
+  // (the bottom edge of a card going up, the top edge of the one coming in), drawn as stacked hard shadows
+  const slingCard = document.getElementById('slingCard'), cards = [[welcome, 74], [slingCard, 882]];
+  const E0 = [76, 74, 90], E1 = [32, 31, 40];                       // edge: lit just under the face, darker toward the back
+  let lastTy = 0, movedAt = 0;
+  function edge(t, below) {
+    if (t < .4) return '';
+    const n = Math.ceil(t), sg = below ? 1 : -1, out = [];
+    for (let i = 1; i <= n; i++) {
+      const y = t * i / n, s = y * .4, c = E0.map((v, j) => Math.round(v + (E1[j] - v) * i / n));
+      out.push(`0 ${(sg * (y + s)).toFixed(2)}px 0 ${(-s).toFixed(2)}px rgb(${c})`);   // narrower toward the back
+    }
+    return out.join(',');
+  }
+  function depth(push) {
+    const ty = new DOMMatrixReadOnly(getComputedStyle(feed).transform).m42;
+    cards.forEach(([el, top], k) => {
+      const dc = top + (k ? 0 : push) + CH / 2 + ty - YC, t = Math.min(12, Math.abs(dc) * .014);
+      const sh = edge(t, dc < 0);
+      if (el.dataset.sh !== sh) { el.dataset.sh = sh; el.style.boxShadow = sh; }
+    });
+    const now = performance.now();
+    if (dragging || Math.abs(ty - lastTy) > .3) movedAt = now;      // tab bar: small while the feed is moving
+    lastTy = ty;
+    dock.classList.toggle('mini', now - movedAt < 140);
   }
   function showUI() {                                               // Wana is out: now a drag on the card moves the feed
     uiShown = true;
@@ -481,7 +511,8 @@
     gameFrame.style.pointerEvents = '';
     cv.style.visibility = ''; cv.style.filter = ''; blur.setAttribute('stdDeviation', '0 0'); vignette.classList.remove('off');
     Hb = H_FAST; Zm = Z0; pitch = CH + GAP_FAST;
-    feed.classList.remove('on', 'zoom'); identity.classList.remove('in'); resetPlay();
+    feed.classList.remove('on', 'zoom'); identity.classList.remove('in'); resetPlay(); dock.classList.remove('mini');
+    cards.forEach(([el]) => { el.dataset.sh = ''; el.style.boxShadow = ''; });
     holdHint.classList.remove('on'); swipeHint.classList.remove('on'); scrim.classList.remove('on');
     hi.classList.remove('on'); if (idle.src) idle.classList.add('on');   // the dock cat stays, idling
     const g = G(); if (g && g.state !== 'load') { g.reset(); g.pause(true); }   // box closed again, still while the reel spins
