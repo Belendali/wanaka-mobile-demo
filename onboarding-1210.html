@@ -127,7 +127,7 @@
     </div>
   </div>
   <button class="replay" id="replay">Replay</button>
-  <div class="note">Onboarding · first time in Play</div>
+  <div class="note" id="note">Onboarding · first time in Play</div>
 </div>
 <script>
 (() => {
@@ -294,6 +294,42 @@
     later(() => swipeHint.classList.add('on'), 600);                // after the first push
   }
 
+  // ---------- sound: a picker-wheel ratchet while the reel spins, a cassette-latch clunk when it lands ----------
+  let AC = null, NB = null;
+  function audio() {
+    if (!AC) {
+      try {
+        AC = new (window.AudioContext || window.webkitAudioContext)();
+        NB = AC.createBuffer(1, AC.sampleRate * .25, AC.sampleRate);
+        const d = NB.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      } catch (e) { AC = null; }
+    }
+    if (AC && AC.state !== 'running') AC.resume().catch(() => {});
+    return AC;
+  }
+  addEventListener('pointerdown', audio, { capture: true });         // browsers only allow sound after a tap
+  function click(t, { f = 3200, q = 1.6, vol = .2, dur = .016, ping = 2400, pv = .04 } = {}) {
+    if (!AC || AC.state !== 'running') return;
+    const src = AC.createBufferSource(), bp = AC.createBiquadFilter(), g = AC.createGain();
+    src.buffer = NB; bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = q;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .0008); g.gain.exponentialRampToValueAtTime(.0005, t + dur);
+    src.connect(bp).connect(g).connect(AC.destination); src.start(t, Math.random() * .12); src.stop(t + dur + .01);
+    if (pv) {                                                       // a tiny pitched body, so it reads as plastic, not noise
+      const o = AC.createOscillator(), og = AC.createGain();
+      o.type = 'triangle'; o.frequency.setValueAtTime(ping, t); o.frequency.exponentialRampToValueAtTime(ping * .7, t + dur);
+      og.gain.setValueAtTime(0, t); og.gain.linearRampToValueAtTime(pv, t + .001); og.gain.exponentialRampToValueAtTime(.0005, t + dur * 1.4);
+      o.connect(og).connect(AC.destination); o.start(t); o.stop(t + dur * 1.5 + .01);
+    }
+  }
+  const tick = (t, main) => click(t, main ? { f: 2500, vol: .28, ping: 1850, pv: .06, dur: .02 }      // a card passes the middle
+                                          : { f: 3800, vol: .13, ping: 2900, pv: .025, dur: .011 }); // the teeth in between
+  function latch() {
+    if (!AC || AC.state !== 'running') return;
+    const t = AC.currentTime + .005;
+    click(t, { f: 1900, q: 1.2, vol: .3, dur: .028, ping: 1500, pv: .05 });
+    click(t + .05, { f: 650, q: .9, vol: .38, dur: .09, ping: 140, pv: .2 });
+  }
+
   // ---------- timeline ----------
   const easeOutCubic = t => 1 - Math.pow(1 - t, 3);                 // belt visibly slows card by card
   const sm = t => t * t * (3 - 2 * t);
@@ -315,16 +351,27 @@
     [...coverVids, slingVid].forEach(v => v.play().catch(() => {}));
   }
 
+  const TEETH = 4;                                                  // ratchet teeth per card
+  const note = document.getElementById('note');
   function play() {
     reset();
     const F0 = M - 6, OVER = .04, SPIN = 3800, BACK = 480;          // glide up six games, overshoot a touch, settle back
     cv.style.filter = 'url(#mb)';
-    let t0 = 0, prevF = F0;
+    let t0 = 0, prevF = F0, lastTooth = Math.floor(F0 * TEETH);
+    audio();
+    later(() => { note.textContent = AC && AC.state === 'running' ? 'Onboarding · first time in Play' : 'Tap Replay to hear the sound'; }, 400);
     const step = now => {
       if (!t0) t0 = now;
       const el = now - t0, tp = Math.min(el / SPIN, 1);
-      const f = el < SPIN ? F0 + (M + OVER - F0) * easeOutCubic(tp)
+      const gl = F0 + (M + OVER - F0) * easeOutCubic(tp), n = Math.floor(gl), u = gl - n;
+      // mechanical: each card snaps into its slot like a ratchet; the snap gets firmer as the reel slows
+      const f = el < SPIN ? n + u + (.3 + .62 * sm(tp)) * (sm(u) - u)
                           : M + OVER - OVER * easeInOut(Math.min((el - SPIN) / BACK, 1));
+      const tooth = Math.floor(f * TEETH);
+      if (tooth > lastTooth) {                                      // one tick per tooth, a firmer one as a card crosses the middle
+        if (AC) for (let k = 1, c = Math.min(tooth - lastTooth, 4); k <= c; k++) tick(AC.currentTime + (k - 1) * .014, (lastTooth + k) % TEETH === TEETH / 2);
+        lastTooth = tooth;
+      }
       Hb = H_FAST * (1 - sm(Math.min(Math.max((tp - .35) / .6, 0), 1)));   // the bulge relaxes flat as it slows
       pitch = CH + GAP_FAST + (GAP_REST - GAP_FAST) * sm(Math.min(Math.max((tp - .55) / .45, 0), 1));   // neighbours ease apart to feed spacing
       render(f);
@@ -337,6 +384,7 @@
   }
 
   function land() {                                                 // hand over to the real screen, which zooms in with its UI
+    latch();
     Hb = 0; pitch = CH + GAP_REST; render(M);
     try { nextVid.currentTime = slingVid.currentTime; } catch (e) {}
     feed.classList.add('on'); cv.style.visibility = 'hidden';
@@ -351,7 +399,7 @@
     wraf = requestAnimationFrame(watch);
   }
 
-  window.__onb = { render, play, land, reset, showUI, goTo, G, M, set: o => { if ('Hb' in o) Hb = o.Hb; if ('Zm' in o) Zm = o.Zm; if ('gap' in o) pitch = CH + o.gap; } };     // for checking frames
+  window.__onb = { render, play, land, reset, showUI, goTo, G, M, ac: () => AC, set: o => { if ('Hb' in o) Hb = o.Hb; if ('Zm' in o) Zm = o.Zm; if ('gap' in o) pitch = CH + o.gap; } };     // for checking frames
   document.getElementById('replay').addEventListener('click', play);
   const ready = v => new Promise(res => {                          // wait until a video can draw, but never hang on one
     if (v.readyState >= 2) return res();
