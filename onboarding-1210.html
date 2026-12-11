@@ -296,6 +296,8 @@
     vids.appendChild(v); return v;
   };
   const coverVids = covers.map(mkVid), slingVid = mkVid('r1127/vid/sling.mp4');
+  const MOB = document.documentElement.classList.contains('mob');   // phone, full screen
+  const posterOf = new Map([...coverVids, slingVid].map(v => { const i = new Image(); i.src = v.getAttribute('src').replace('.mp4', '.webp'); return [v, i]; }));
   const welcomeImg = new Image(); welcomeImg.src = 'r1210/img/welcome.webp';
   const sourceFor = v => v === M ? welcomeImg : v === M + 1 ? slingVid
     : coverVids[((v % covers.length) + covers.length) % covers.length];
@@ -323,7 +325,8 @@
     plies(t).reverse().forEach(([y, sd, c]) => { ctx.fillStyle = c; box(sd, y, w - sd * 2, Math.max(0, r - sd)); });   // back first
   }
   function drawCard(v, top) {
-    const src = sourceFor(v), cr = crop(src), bottom = top + CH;
+    let src = sourceFor(v), cr = crop(src); const bottom = top + CH;
+    if (!cr && posterOf.has(src)) { src = posterOf.get(src); cr = crop(src); }   // no video frame yet: its still instead of a dark box
     slab(top, bottom);
     const paint = (u0, u1, x, y, w, h) => {
       if (cr) ctx.drawImage(src, cr[0], cr[1] + cr[3] * u0, cr[2], cr[3] * (u1 - u0), x, y, w, h);
@@ -355,7 +358,9 @@
     }
   }
   function render(f) {                                              // f = scroll in cards; card v's top sits at TOP + (v - f) * pitch
-    ctx.setTransform(2, 0, 0, 2, 0, 0);
+    const px = MOB ? Math.min(3, Math.max(2, Math.round(devicePixelRatio * S * 4) / 4)) : 2;
+    if (cv.width !== Math.round(402 * px)) { cv.width = Math.round(402 * px); cv.height = Math.round(874 * px); }
+    ctx.setTransform(px, 0, 0, px, 0, 0);
     ctx.clearRect(0, 0, 402, 874);
     const base = Math.floor(f);
     for (let v = base - 2; v <= base + 2; v++) drawCard(v, TOP + (v - f) * pitch);
@@ -630,6 +635,11 @@
   }
   addEventListener('pointerdown', audio, { capture: true });         // browsers only allow sound after a tap
   addEventListener('touchend', audio, { capture: true, passive: true });   // iOS: a touchend counts (the swipe up that hides the bars)
+  let kicked = false;
+  addEventListener('touchend', () => {                              // and the same touch starts the reel videos, so iOS lets them run
+    if (kicked) return; kicked = true;
+    if (!feed.classList.contains('on')) [...coverVids, slingVid].forEach(v => v.play().catch(() => {}));
+  }, { capture: true, passive: true });
   function click(t, { f = 3200, q = 1.6, vol = .2, dur = .016, ping = 2400, pv = .04 } = {}) {
     if (!AC || AC.state !== 'running') return;
     const src = AC.createBufferSource(), bp = AC.createBiquadFilter(), g = AC.createGain();
@@ -679,7 +689,7 @@
   function play() {
     reset();
     const F0 = M - 6, OVER = .04, SPIN = 3800, BACK = 480;          // glide up six games, overshoot a touch, settle back
-    cv.style.filter = 'url(#mb)';
+    cv.style.filter = MOB ? '' : 'url(#mb)';                          // phones: no SVG blur, it renders soft and slow there
     let t0 = 0, prevF = F0, lastTooth = Math.floor(F0 * TEETH);
     audio();
     later(() => { note.textContent = AC && AC.state === 'running' ? 'Onboarding · first time in Play' : 'Tap Replay to hear the sound'; }, 400);
@@ -750,7 +760,7 @@
   });
   load('like', 'r1210/img/cat-like.webp'); load('save', 'r1210/img/cat-save.webp');   // not needed to start
   Promise.all([load('hi', 'r1210/img/cat-sayhi.webp'), load('idle', 'r1210/img/cat-idle.webp'),
-               poster, ...imgs, ...[...coverVids, slingVid].map(ready)])
+               poster, ...imgs, ...[...posterOf.values()].map(i => i.decode().catch(() => {})), ...[...coverVids, slingVid].map(ready)])
     .then(() => WK_FS.ready)                                         // on a phone: once the browser bars are swiped away
     .then(() => { idle.src = fresh('idle'); idle.classList.add('on'); setTimeout(play, 300); });
 })();
