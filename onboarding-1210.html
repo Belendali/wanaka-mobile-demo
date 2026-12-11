@@ -20,20 +20,20 @@
   .bg { left: 0; top: 0; width: 402px; height: 874px; }
   .statusbar { left: 0; top: 0; width: 402px; height: 62px; z-index: 9; pointer-events: none; }
 
-  /* ---------- intro: 3D drum reel ---------- */
+  /* ---------- intro: a flat belt of games that rolls back over a drum near the top ---------- */
   .reel-wrap { position: absolute; inset: 0; transform-origin: 201px 395.5px; transform: scale(.86); z-index: 2; }
   .reel-wrap.zoom { transition: transform .7s cubic-bezier(.2,.9,.25,1); transform: scale(1); }
-  .stage { position: absolute; inset: 0; perspective: 1050px; perspective-origin: 201px 395.5px; }
-  .drum { position: absolute; left: 201px; top: 395.5px; width: 0; height: 0; transform-style: preserve-3d; }
-  .slot { position: absolute; left: -193px; top: -321.5px; width: 386px; height: 643px; border-radius: 20px; overflow: hidden;
-    background: #15171c; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-  .slot img { width: 100%; height: 100%; object-fit: cover; }
-  .slot i { position: absolute; inset: 0; background: #000; pointer-events: none; }            /* drum shading */
-  .slot b { position: absolute; inset: 0; pointer-events: none;                                  /* glossy sheen */
-    background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,0) 22%, rgba(255,255,255,0) 78%, rgba(255,255,255,.06)); }
-  .slot.fade { transition: opacity .35s ease; opacity: 0; }
+  .stage { position: absolute; inset: 0; perspective: 1100px; perspective-origin: 201px 395.5px; }
+  .sl { position: absolute; left: 0; top: 0; width: 386px; background-color: #15171c; background-repeat: no-repeat;
+    backface-visibility: hidden; -webkit-backface-visibility: hidden; will-change: transform; }
+  .sl.first { border-radius: 20px 20px 0 0; }
+  .sl.last { border-radius: 0 0 20px 20px; }
+  .sl i, .sl b { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; }
+  .sl i { background: #000; }                                   /* darker as the belt turns away */
+  .sl b { background: #fff; }                                   /* soft light line on the drum */
+  .sl.fade { transition: opacity .35s ease; opacity: 0; }
   .reel-vignette { position: absolute; inset: 0; pointer-events: none; z-index: 3;
-    background: linear-gradient(180deg, #000 0%, rgba(0,0,0,.55) 9%, rgba(0,0,0,0) 26%, rgba(0,0,0,0) 74%, rgba(0,0,0,.55) 91%, #000 100%); }
+    background: linear-gradient(180deg, #000 0%, rgba(0,0,0,.6) 6%, rgba(0,0,0,0) 19%); }
   .reel-vignette.off { transition: opacity .45s ease; opacity: 0; }
 
   /* ---------- feed after the reel lands ---------- */
@@ -80,7 +80,7 @@
       <img class="abs bg" src="r1210/img/bg.webp" alt="">
 
       <div class="reel-wrap" id="reelWrap">
-        <div class="stage" id="stage"><div class="drum" id="drum"></div></div>
+        <div class="stage" id="stage"></div>
         <div class="reel-vignette" id="vignette"></div>
       </div>
 
@@ -118,35 +118,66 @@
   }
   addEventListener('resize', fit); fit();
 
-  // ---------- drum reel ----------
-  const N = 8, STEP = 360 / N;                                    // 8 slots on the cylinder
-  const R = (643 + 22) / (2 * Math.sin(Math.PI / N));             // radius so cards sit edge to edge
+  // ---------- belt: games slide up flat, then roll back over a drum near the top ----------
+  const CW = 386, CH = 643, PITCH = 657, TOP = 74;                  // card size, card spacing, landed card top
+  const K = 28, SH = CH / K;                                        // each card is cut into thin rows so it can bend
+  const R = 150, PHI = 72 * Math.PI / 180;                          // drum radius; how far the belt wraps before running off flat
+  const YR_FAST = 300, YR_REST = 50;                                // where the drum sits while racing / once it settles
   const games = ['st-dark','c-m3','st-neon','c-fire','c-m7','st-deep','c-candy','c-m10','c-m4','c-m6','c-neon','c-m2','c-m11','c-deep']
     .map(n => `r1127/img/${n}.webp`);
-  const M = 15;                                                    // virtual index of the welcome card
+  const M = 15;                                                     // belt index of the welcome card
   const srcFor = v => v === M ? 'r1210/img/welcome.webp' : v === M + 1 ? 'r1210/img/game-sling.webp'
     : games[((v % games.length) + games.length) % games.length];
+  const dims = {};
 
-  const drum = document.getElementById('drum'), stage = document.getElementById('stage');
+  const stage = document.getElementById('stage');
   const reelWrap = document.getElementById('reelWrap'), vignette = document.getElementById('vignette');
   const blur = document.getElementById('mbBlur');
-  const slots = [];
-  for (let s = 0; s < N; s++) {
-    const el = document.createElement('div'); el.className = 'slot';
-    const img = new Image(); img.alt = ''; const shade = document.createElement('i'); const sheen = document.createElement('b');
-    el.append(img, shade, sheen); drum.appendChild(el);
-    slots.push({ el, img, shade, v: null });
+  const POOL = 6, pool = [];
+  for (let c = 0; c < POOL; c++) {
+    const rows = [];
+    for (let k = 0; k < K; k++) {
+      const el = document.createElement('div');
+      el.className = 'sl' + (k === 0 ? ' first' : k === K - 1 ? ' last' : '');
+      el.style.height = (SH + (k < K - 1 ? 1 : 0)) + 'px';         // 1px overlap so rows never show a seam
+      const i = document.createElement('i'), b = document.createElement('b');
+      el.append(i, b); stage.appendChild(el);
+      rows.push({ el, i, b, hid: false });
+    }
+    pool.push({ rows, v: null });
   }
-  function layout(A) {                                             // A = drum angle in degrees
-    const f = A / STEP;
-    drum.style.transform = `translateZ(${-R}px) rotateX(${A}deg)`;
-    for (let s = 0; s < N; s++) {
-      const sl = slots[s];
-      const v = s + N * Math.round((f - s) / N);                  // nearest virtual card for this slot
-      if (v !== sl.v) { sl.v = v; sl.img.src = srcFor(v); }       // swaps only happen on the hidden back side
-      sl.el.style.transform = `rotateX(${-v * STEP}deg) translateZ(${R}px)`;
-      const rel = (v - f) * STEP * Math.PI / 180;
-      sl.shade.style.opacity = Math.min(.92, (1 - Math.cos(rel)) * 1.9).toFixed(3);
+  function skin(p, v) {                                             // paint card v onto a pooled set of rows (object-fit: cover)
+    const src = srcFor(v), [w, h] = dims[src] || [CW, CH];
+    const sc = Math.max(CW / w, CH / h), W = w * sc, H = h * sc, ox = (CW - W) / 2, oy = (CH - H) / 2;
+    p.rows.forEach((r, k) => {
+      r.el.style.backgroundImage = `url("${src}")`;
+      r.el.style.backgroundSize = `${W}px ${H}px`;
+      r.el.style.backgroundPosition = `${ox}px ${oy - k * SH}px`;
+    });
+  }
+  let Yr = YR_FAST;                                                 // drum line on the belt
+  function place(r, s) {                                            // s = belt position of a row's centre
+    let y = s, z = 0, th = 0, e = 0;
+    if (s < Yr) {
+      const d = Yr - s, arc = R * PHI;
+      if (d <= arc) { th = d / R; y = Yr - R * Math.sin(th); z = -R * (1 - Math.cos(th)); }
+      else { e = d - arc; th = PHI; y = Yr - R * Math.sin(PHI) - e * Math.cos(PHI); z = -R * (1 - Math.cos(PHI)) - e * Math.sin(PHI); }
+    }
+    const shade = Math.min(1, .62 * (1 - Math.cos(th)) + e / 950);
+    const hide = shade > .985 || y > 1000;
+    if (hide !== r.hid) { r.hid = hide; r.el.style.visibility = hide ? 'hidden' : ''; }
+    if (hide) return;
+    r.el.style.transform = `translate3d(8px,${(y - SH / 2).toFixed(2)}px,${z.toFixed(2)}px) rotateX(${th.toFixed(4)}rad)`;
+    r.i.style.opacity = shade.toFixed(3);
+    r.b.style.opacity = (.14 * Math.exp(-Math.pow((th - .42) / .22, 2))).toFixed(3);
+  }
+  function layout(f) {                                              // f = scroll in cards; card v's top sits at TOP + (v - f) * PITCH
+    const base = Math.floor(f);
+    for (let v = base - 3; v <= base + 2; v++) {
+      const p = pool[((v % POOL) + POOL) % POOL];
+      if (p.v !== v) { p.v = v; skin(p, v); }
+      const top = TOP + (v - f) * PITCH;
+      for (let k = 0; k < K; k++) place(p.rows[k], top + (k + .5) * SH);
     }
   }
 
@@ -212,7 +243,8 @@
   feed.addEventListener('pointerup', release); feed.addEventListener('pointercancel', release);
 
   // ---------- timeline ----------
-  const easeOutCubic = t => 1 - Math.pow(1 - t, 3);                 // drum visibly ticks down card by card
+  const easeOutCubic = t => 1 - Math.pow(1 - t, 3);                 // belt visibly slows card by card
+  const sm = t => t * t * (3 - 2 * t);
   const easeInOut = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
   let raf = 0, timers = [];
   const later = (fn, ms) => timers.push(setTimeout(fn, ms));
@@ -221,7 +253,7 @@
     cancelAnimationFrame(raf); timers.forEach(clearTimeout); timers = []; clearTimeout(hiTimer); clearTimeout(peekTimer);
     live = false; dragging = false; feed.getAnimations().forEach(a => a.cancel()); feed.style.transform = '';
     reelWrap.style.display = ''; reelWrap.classList.remove('zoom'); vignette.classList.remove('off');
-    slots.forEach(s => s.el.classList.remove('fade'));
+    pool.forEach(p => p.rows.forEach(r => r.el.classList.remove('fade')));
     stage.style.filter = ''; blur.setAttribute('stdDeviation', '0 0');
     feed.classList.remove('on'); identity.classList.remove('in'); hint.classList.remove('in'); dock.classList.remove('in');
     catbtn.classList.remove('in'); hi.classList.remove('on'); idle.classList.remove('on');
@@ -229,20 +261,18 @@
 
   function play() {
     reset();
-    const A0 = -2.2 * STEP, A1 = M * STEP, OVER = 5;               // spin past by a few degrees, then click back
-    const SPIN = 2200, BACK = 380;
-    layout(A0);
+    const F0 = 2, OVER = .05, SPIN = 2200, BACK = 420;              // race up the belt, overshoot a touch, settle back
+    Yr = YR_FAST; layout(F0);
     stage.style.filter = 'url(#mb)';
-    let t0 = 0, prevA = A0;
+    let t0 = 0, prevF = F0;
     const step = now => {
       if (!t0) t0 = now;
-      const el = now - t0;
-      let A;
-      if (el < SPIN) A = A0 + (A1 + OVER - A0) * easeOutCubic(el / SPIN);
-      else A = A1 + OVER - OVER * easeInOut(Math.min((el - SPIN) / BACK, 1));
-      layout(A);
-      const v = Math.abs(A - prevA) * Math.PI / 180 * R;           // px moved on the front face this frame
-      prevA = A;
+      const el = now - t0, tp = Math.min(el / SPIN, 1);
+      const f = el < SPIN ? F0 + (M + OVER - F0) * easeOutCubic(tp)
+                          : M + OVER - OVER * easeInOut(Math.min((el - SPIN) / BACK, 1));
+      Yr = YR_REST + (YR_FAST - YR_REST) * (1 - sm(Math.min(Math.max((tp - .4) / .55, 0), 1)));   // drum lifts away as it slows
+      layout(f);
+      const v = Math.abs(f - prevF) * PITCH * .86; prevF = f;     // screen px moved this frame
       blur.setAttribute('stdDeviation', `0 ${Math.min(v * .22, 18).toFixed(2)}`);
       if (el < SPIN + BACK) raf = requestAnimationFrame(step);
       else land();
@@ -252,8 +282,8 @@
 
   function land() {
     stage.style.filter = ''; blur.setAttribute('stdDeviation', '0 0');
-    layout(M * STEP);
-    slots.forEach(s => { if (s.v !== M) s.el.classList.add('fade'); });
+    Yr = YR_REST; layout(M);
+    pool.forEach(p => { if (p.v !== M) p.rows.forEach(r => r.el.classList.add('fade')); });
     vignette.classList.add('off');
     later(() => reelWrap.classList.add('zoom'), 140);                // slight zoom into the main screen
     later(() => { feed.classList.add('on'); reelWrap.style.display = 'none'; }, 140 + 720);
@@ -262,9 +292,9 @@
     later(() => { live = true; schedulePeek(0); }, 140 + 900 + 2200);
   }
 
-  window.__onb = { layout, play, land, peek, reset, STEP, M };     // for checking frames
+  window.__onb = { layout, play, land, peek, reset, M, setYr: y => { Yr = y; } };     // for checking frames
   document.getElementById('replay').addEventListener('click', play);
-  const pre = [...games, 'r1210/img/welcome.webp', 'r1210/img/game-sling.webp'].map(src => { const i = new Image(); i.src = src; return i.decode().catch(() => {}); });
+  const pre = [...games, 'r1210/img/welcome.webp', 'r1210/img/game-sling.webp'].map(src => { const i = new Image(); i.src = src; return i.decode().then(() => { dims[src] = [i.naturalWidth, i.naturalHeight]; }).catch(() => {}); });
   const imgs = [...document.querySelectorAll('.phone img')].filter(i => i.src).map(i => i.decode().catch(() => {}));
   Promise.all([load('hi', 'r1210/img/cat-sayhi.webp'), load('idle', 'r1210/img/cat-idle.webp'), ...pre, ...imgs])
     .then(() => setTimeout(play, 300));
