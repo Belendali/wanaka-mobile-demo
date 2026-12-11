@@ -20,27 +20,24 @@
   .bg { left: 0; top: 0; width: 402px; height: 874px; }
   .statusbar { left: 0; top: 0; width: 402px; height: 62px; z-index: 9; pointer-events: none; }
 
-  /* ---------- intro: a flat belt of games that rolls back over a drum near the top ---------- */
-  .reel-wrap { position: absolute; inset: 0; transform-origin: 201px 395.5px; transform: scale(.86); z-index: 2; }
-  .reel-wrap.zoom { transition: transform .7s cubic-bezier(.2,.9,.25,1); transform: scale(1); }
-  .stage { position: absolute; inset: 0; perspective: 1100px; perspective-origin: 201px 395.5px; }
-  .sl { position: absolute; left: 0; top: 0; width: 386px; background-color: #15171c; background-repeat: no-repeat;
-    backface-visibility: hidden; -webkit-backface-visibility: hidden; will-change: transform; }
-  .sl.first { border-radius: 20px 20px 0 0; }
-  .sl.last { border-radius: 0 0 20px 20px; }
-  .sl i, .sl b { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; }
-  .sl i { background: #000; }                                   /* darker as the belt turns away */
-  .sl b { background: #fff; }                                   /* soft light line on the drum */
-  .sl.fade { transition: opacity .35s ease; opacity: 0; }
+  /* ---------- intro: a flat belt of games that rolls back over a drum near the top ----------
+     drawn on a canvas so every cover can be a playing video */
+  .reel { position: absolute; left: 0; top: 0; width: 402px; height: 874px; z-index: 2; }
   .reel-vignette { position: absolute; inset: 0; pointer-events: none; z-index: 3;
     background: linear-gradient(180deg, #000 0%, rgba(0,0,0,.6) 6%, rgba(0,0,0,0) 19%); }
   .reel-vignette.off { transition: opacity .45s ease; opacity: 0; }
+  .vids { position: absolute; left: 0; top: 0; width: 2px; height: 2px; overflow: hidden; opacity: .01; pointer-events: none; z-index: 0; }
+  .vids video { width: 2px; height: 2px; }
 
   /* ---------- feed after the reel lands ---------- */
-  .feed { position: absolute; inset: 0; z-index: 4; visibility: hidden; will-change: transform; }
+  .feed { position: absolute; inset: 0; z-index: 4; visibility: hidden; will-change: transform;
+    transform-origin: 201px 395.5px; scale: .86; }                 /* starts at the reel's zoom */
   .feed.on { visibility: visible; }
+  .feed.zoom { transition: scale .7s cubic-bezier(.2,.9,.25,1); scale: 1; }
+  .feed.on .welcome img { animation: breathe 7s ease-in-out infinite alternate; }   /* keeps the still cover alive */
+  @keyframes breathe { from { transform: scale(1) } to { transform: scale(1.035) } }
   .fcard { position: absolute; left: 8px; width: 386px; border-radius: 20px; overflow: hidden; background: #15171c; }
-  .fcard img { width: 100%; height: 100%; object-fit: cover; }
+  .fcard img, .fcard video { display: block; width: 100%; height: 100%; object-fit: cover; }
   .identity { left: 0; top: 717px; width: 402px; height: 83px; opacity: 0; transform: translateY(16px); }
   .identity.in { transition: opacity .4s ease, transform .5s cubic-bezier(.22,1,.36,1); opacity: 1; transform: none; }
 
@@ -79,15 +76,14 @@
     <div class="phone" id="phone">
       <img class="abs bg" src="r1210/img/bg.webp" alt="">
 
-      <div class="reel-wrap" id="reelWrap">
-        <div class="stage" id="stage"></div>
-        <div class="reel-vignette" id="vignette"></div>
-      </div>
+      <div class="vids" id="vids"></div>
+      <canvas class="reel" id="reel" width="804" height="1748"></canvas>
+      <div class="reel-vignette" id="vignette"></div>
 
       <div class="feed" id="feed">
-        <div class="fcard" style="top:74px;height:643px"><img src="r1210/img/welcome.webp" alt=""></div>
+        <div class="fcard welcome" style="top:74px;height:643px"><img src="r1210/img/welcome.webp" alt=""></div>
         <img class="abs identity" id="identity" src="r1210/img/identity.webp" alt="">
-        <div class="fcard" style="top:882px;height:637px"><img src="r1210/img/game-sling.webp" alt=""></div>
+        <div class="fcard" style="top:882px;height:637px"><video id="nextVid" src="r1127/vid/sling.mp4" poster="r1210/img/game-sling.webp" muted loop playsinline autoplay preload="auto"></video></div>
         <div class="hint" id="hint">
           <svg viewBox="0 0 24 24" fill="none"><path d="M18 15L12 9L6 15" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
           <span>swipe up here to start</span>
@@ -119,70 +115,86 @@
   addEventListener('resize', fit); fit();
 
   // ---------- belt: games slide up flat, then roll back over a drum near the top ----------
-  const CW = 386, CH = 643, PITCH = 657, TOP = 74;                  // card size, card spacing, landed card top
-  const K = 28, SH = CH / K;                                        // each card is cut into thin rows so it can bend
+  // Drawn on a canvas so every cover can be a playing video.
+  const CW = 386, CH = 643, PITCH = 808, TOP = 74, RAD = 20;       // card size, spacing (same as the feed), landed top, corners
   const R = 150, PHI = 72 * Math.PI / 180;                          // drum radius; how far the belt wraps before running off flat
   const YR_FAST = 300, YR_REST = 50;                                // where the drum sits while racing / once it settles
-  const games = ['st-dark','c-m3','st-neon','c-fire','c-m7','st-deep','c-candy','c-m10','c-m4','c-m6','c-neon','c-m2','c-m11','c-deep']
-    .map(n => `r1127/img/${n}.webp`);
-  const M = 15;                                                     // belt index of the welcome card
-  const srcFor = v => v === M ? 'r1210/img/welcome.webp' : v === M + 1 ? 'r1210/img/game-sling.webp'
-    : games[((v % games.length) + games.length) % games.length];
-  const dims = {};
+  const P = 1100, OX = 201, OY = 395.5, Z0 = .86;                  // perspective distance and centre, starting zoom
+  const covers = ['r1127/vid/dark.mp4', 'r1127/vid/feast.mp4', 'r1127/vid/neon.mp4', 'r1127/vid/still.mp4'];   // clean game captures only
+  const M = 7;                                                      // belt index of the welcome card
+  const vids = document.getElementById('vids');
+  const mkVid = src => {
+    const v = document.createElement('video');
+    v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'auto';
+    v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.src = src;
+    vids.appendChild(v); return v;
+  };
+  const coverVids = covers.map(mkVid), slingVid = mkVid('r1127/vid/sling.mp4');
+  const welcomeImg = new Image(); welcomeImg.src = 'r1210/img/welcome.webp';
+  const sourceFor = v => v === M ? welcomeImg : v === M + 1 ? slingVid
+    : coverVids[((v % covers.length) + covers.length) % covers.length];
 
-  const stage = document.getElementById('stage');
-  const reelWrap = document.getElementById('reelWrap'), vignette = document.getElementById('vignette');
-  const blur = document.getElementById('mbBlur');
-  const POOL = 6, pool = [];
-  for (let c = 0; c < POOL; c++) {
-    const rows = [];
-    for (let k = 0; k < K; k++) {
-      const el = document.createElement('div');
-      el.className = 'sl' + (k === 0 ? ' first' : k === K - 1 ? ' last' : '');
-      el.style.height = (SH + (k < K - 1 ? 1 : 0)) + 'px';         // 1px overlap so rows never show a seam
-      const i = document.createElement('i'), b = document.createElement('b');
-      el.append(i, b); stage.appendChild(el);
-      rows.push({ el, i, b, hid: false });
+  const cv = document.getElementById('reel'), ctx = cv.getContext('2d');
+  const vignette = document.getElementById('vignette'), blur = document.getElementById('mbBlur');
+  let Yr = YR_FAST, Zm = Z0;
+  function belt(s) {                                                // belt position -> [y, z, angle, run-off length]
+    if (s >= Yr) return [s, 0, 0, 0];
+    const d = Yr - s, arc = R * PHI;
+    if (d <= arc) { const th = d / R; return [Yr - R * Math.sin(th), -R * (1 - Math.cos(th)), th, 0]; }
+    const e = d - arc;
+    return [Yr - R * Math.sin(PHI) - e * Math.cos(PHI), -R * (1 - Math.cos(PHI)) - e * Math.sin(PHI), PHI, e];
+  }
+  const proj = (y, z) => { const k = P / (P - z) * Zm; return [OY + (y - OY) * k, k]; };   // screen y, scale
+  const corner = d => d < RAD ? RAD - Math.sqrt(RAD * RAD - (RAD - d) * (RAD - d)) : 0;
+  function crop(src) {                                              // source rect for object-fit: cover
+    const w = src.videoWidth || src.naturalWidth, h = src.videoHeight || src.naturalHeight;
+    if (!w || !h || (src.tagName === 'VIDEO' && src.readyState < 2)) return null;
+    const sc = Math.max(CW / w, CH / h), sw = CW / sc, sh = CH / sc;
+    return [(w - sw) / 2, (h - sh) / 2, sw, sh];
+  }
+  function drawCard(v, top) {
+    const src = sourceFor(v), cr = crop(src), bottom = top + CH;
+    const paint = (u0, u1, x, y, w, h) => {
+      if (cr) ctx.drawImage(src, cr[0], cr[1] + cr[3] * u0, cr[2], cr[3] * (u1 - u0), x, y, w, h);
+      else { ctx.fillStyle = '#15171c'; ctx.fillRect(x, y, w, h); }
+    };
+    const fTop = Math.max(top, Yr);                                 // flat part: one rounded rectangle
+    if (bottom > fTop) {
+      const [y0, k] = proj(fTop, 0), [y1] = proj(bottom, 0), w = CW * k, x = OX - w / 2;
+      const rt = fTop === top ? RAD * k : 0, rb = RAD * k;
+      ctx.save(); ctx.beginPath(); ctx.roundRect(x, y0, w, y1 - y0, [rt, rt, rb, rb]); ctx.clip();
+      paint((fTop - top) / CH, 1, x, y0, w, y1 - y0);
+      ctx.restore();
     }
-    pool.push({ rows, v: null });
-  }
-  function skin(p, v) {                                             // paint card v onto a pooled set of rows (object-fit: cover)
-    const src = srcFor(v), [w, h] = dims[src] || [CW, CH];
-    const sc = Math.max(CW / w, CH / h), W = w * sc, H = h * sc, ox = (CW - W) / 2, oy = (CH - H) / 2;
-    p.rows.forEach((r, k) => {
-      r.el.style.backgroundImage = `url("${src}")`;
-      r.el.style.backgroundSize = `${W}px ${H}px`;
-      r.el.style.backgroundPosition = `${ox}px ${oy - k * SH}px`;
-    });
-  }
-  let Yr = YR_FAST;                                                 // drum line on the belt
-  function place(r, s) {                                            // s = belt position of a row's centre
-    let y = s, z = 0, th = 0, e = 0;
-    if (s < Yr) {
-      const d = Yr - s, arc = R * PHI;
-      if (d <= arc) { th = d / R; y = Yr - R * Math.sin(th); z = -R * (1 - Math.cos(th)); }
-      else { e = d - arc; th = PHI; y = Yr - R * Math.sin(PHI) - e * Math.cos(PHI); z = -R * (1 - Math.cos(PHI)) - e * Math.sin(PHI); }
+    let s = Math.min(bottom, Yr);                                   // bent part: thin rows over the drum, coarser as it runs off
+    while (s > top) {
+      const s0 = Math.max(top, s - (Yr - s < R * PHI ? 4 : 10));
+      const [ya, za, th, e] = belt(s0), [yb, zb] = belt(s);
+      const [Y0, k0] = proj(ya, za), [Y1, k1] = proj(yb, zb);
+      const shade = Math.min(1, .62 * (1 - Math.cos(th)) + e / 950);
+      if (shade >= .985) break;                                     // everything further up is dark
+      if (Y1 > Y0) {
+        const k = (k0 + k1) / 2, mid = (s0 + s) / 2;
+        const inset = Math.max(corner(mid - top), corner(bottom - mid)) * k;
+        const x = OX - CW * k / 2 + inset, w = CW * k - inset * 2, h = Y1 - Y0 + .6;
+        paint((s0 - top) / CH, (s - top) / CH, x, Y0, w, h);
+        if (shade > .005) { ctx.fillStyle = `rgba(0,0,0,${shade.toFixed(3)})`; ctx.fillRect(x, Y0, w, h); }
+        const glint = .14 * Math.exp(-Math.pow((th - .42) / .22, 2));   // soft light line on the drum
+        if (glint > .005) { ctx.fillStyle = `rgba(255,255,255,${glint.toFixed(3)})`; ctx.fillRect(x, Y0, w, h); }
+      }
+      s = s0;
     }
-    const shade = Math.min(1, .62 * (1 - Math.cos(th)) + e / 950);
-    const hide = shade > .985 || y > 1000;
-    if (hide !== r.hid) { r.hid = hide; r.el.style.visibility = hide ? 'hidden' : ''; }
-    if (hide) return;
-    r.el.style.transform = `translate3d(8px,${(y - SH / 2).toFixed(2)}px,${z.toFixed(2)}px) rotateX(${th.toFixed(4)}rad)`;
-    r.i.style.opacity = shade.toFixed(3);
-    r.b.style.opacity = (.14 * Math.exp(-Math.pow((th - .42) / .22, 2))).toFixed(3);
   }
-  function layout(f) {                                              // f = scroll in cards; card v's top sits at TOP + (v - f) * PITCH
+  function render(f) {                                              // f = scroll in cards; card v's top sits at TOP + (v - f) * PITCH
+    ctx.setTransform(2, 0, 0, 2, 0, 0);
+    ctx.clearRect(0, 0, 402, 874);
     const base = Math.floor(f);
-    for (let v = base - 3; v <= base + 2; v++) {
-      const p = pool[((v % POOL) + POOL) % POOL];
-      if (p.v !== v) { p.v = v; skin(p, v); }
-      const top = TOP + (v - f) * PITCH;
-      for (let k = 0; k < K; k++) place(p.rows[k], top + (k + .5) * SH);
-    }
+    for (let v = base - 2; v <= base + 2; v++) drawCard(v, TOP + (v - f) * PITCH);
   }
 
   // ---------- feed, hint, dock, cat ----------
   const feed = document.getElementById('feed'), identity = document.getElementById('identity');
+  const nextVid = document.getElementById('nextVid');
   const hint = document.getElementById('hint'), dock = document.getElementById('dock');
   const catbtn = document.getElementById('catbtn'), hi = document.getElementById('hi'), idle = document.getElementById('idle');
 
@@ -252,18 +264,17 @@
   function reset() {
     cancelAnimationFrame(raf); timers.forEach(clearTimeout); timers = []; clearTimeout(hiTimer); clearTimeout(peekTimer);
     live = false; dragging = false; feed.getAnimations().forEach(a => a.cancel()); feed.style.transform = '';
-    reelWrap.style.display = ''; reelWrap.classList.remove('zoom'); vignette.classList.remove('off');
-    pool.forEach(p => p.rows.forEach(r => r.el.classList.remove('fade')));
-    stage.style.filter = ''; blur.setAttribute('stdDeviation', '0 0');
-    feed.classList.remove('on'); identity.classList.remove('in'); hint.classList.remove('in'); dock.classList.remove('in');
+    cv.style.visibility = ''; cv.style.filter = ''; blur.setAttribute('stdDeviation', '0 0'); vignette.classList.remove('off');
+    Yr = YR_FAST; Zm = Z0;
+    feed.classList.remove('on', 'zoom'); identity.classList.remove('in'); hint.classList.remove('in'); dock.classList.remove('in');
     catbtn.classList.remove('in'); hi.classList.remove('on'); idle.classList.remove('on');
+    [...coverVids, slingVid].forEach(v => v.play().catch(() => {}));
   }
 
   function play() {
     reset();
-    const F0 = 2, OVER = .05, SPIN = 2200, BACK = 420;              // race up the belt, overshoot a touch, settle back
-    Yr = YR_FAST; layout(F0);
-    stage.style.filter = 'url(#mb)';
+    const F0 = M - 6, OVER = .04, SPIN = 3400, BACK = 460;          // glide up six games, overshoot a touch, settle back
+    cv.style.filter = 'url(#mb)';
     let t0 = 0, prevF = F0;
     const step = now => {
       if (!t0) t0 = now;
@@ -271,32 +282,38 @@
       const f = el < SPIN ? F0 + (M + OVER - F0) * easeOutCubic(tp)
                           : M + OVER - OVER * easeInOut(Math.min((el - SPIN) / BACK, 1));
       Yr = YR_REST + (YR_FAST - YR_REST) * (1 - sm(Math.min(Math.max((tp - .4) / .55, 0), 1)));   // drum lifts away as it slows
-      layout(f);
-      const v = Math.abs(f - prevF) * PITCH * .86; prevF = f;     // screen px moved this frame
-      blur.setAttribute('stdDeviation', `0 ${Math.min(v * .22, 18).toFixed(2)}`);
+      render(f);
+      const v = Math.abs(f - prevF) * PITCH * Zm; prevF = f;        // screen px moved this frame
+      blur.setAttribute('stdDeviation', `0 ${Math.min(v * .16, 10).toFixed(2)}`);
       if (el < SPIN + BACK) raf = requestAnimationFrame(step);
       else land();
     };
     raf = requestAnimationFrame(step);
   }
 
-  function land() {
-    stage.style.filter = ''; blur.setAttribute('stdDeviation', '0 0');
-    Yr = YR_REST; layout(M);
-    pool.forEach(p => { if (p.v !== M) p.rows.forEach(r => r.el.classList.add('fade')); });
-    vignette.classList.add('off');
-    later(() => reelWrap.classList.add('zoom'), 140);                // slight zoom into the main screen
-    later(() => { feed.classList.add('on'); reelWrap.style.display = 'none'; }, 140 + 720);
-    later(() => { identity.classList.add('in'); hint.classList.add('in'); dock.classList.add('in'); }, 140 + 600);
-    later(() => { catbtn.classList.add('in'); sayHi(); }, 140 + 900);
-    later(() => { live = true; schedulePeek(0); }, 140 + 900 + 2200);
+  function land() {                                                 // hand over to the real screen, which zooms in with its UI
+    Yr = YR_REST; render(M);
+    try { nextVid.currentTime = slingVid.currentTime; } catch (e) {}
+    feed.classList.add('on'); cv.style.visibility = 'hidden';
+    cv.style.filter = ''; blur.setAttribute('stdDeviation', '0 0'); vignette.classList.add('off');
+    coverVids.forEach(v => v.pause());
+    requestAnimationFrame(() => requestAnimationFrame(() => feed.classList.add('zoom')));
+    identity.classList.add('in'); dock.classList.add('in');         // bottom bar comes in with the zoom, so it is never bare
+    later(() => hint.classList.add('in'), 250);
+    later(() => { catbtn.classList.add('in'); sayHi(); }, 380);
+    later(() => { live = true; schedulePeek(0); }, 380 + 2600);
   }
 
-  window.__onb = { layout, play, land, peek, reset, M, setYr: y => { Yr = y; } };     // for checking frames
+  window.__onb = { render, play, land, peek, reset, M, set: o => { if ('Yr' in o) Yr = o.Yr; if ('Zm' in o) Zm = o.Zm; } };     // for checking frames
   document.getElementById('replay').addEventListener('click', play);
-  const pre = [...games, 'r1210/img/welcome.webp', 'r1210/img/game-sling.webp'].map(src => { const i = new Image(); i.src = src; return i.decode().then(() => { dims[src] = [i.naturalWidth, i.naturalHeight]; }).catch(() => {}); });
+  const ready = v => new Promise(res => {                          // wait until a video can draw, but never hang on one
+    if (v.readyState >= 2) return res();
+    v.addEventListener('loadeddata', res, { once: true }); setTimeout(res, 5000);
+  });
+  [...coverVids, slingVid].forEach(v => v.play().catch(() => {}));
   const imgs = [...document.querySelectorAll('.phone img')].filter(i => i.src).map(i => i.decode().catch(() => {}));
-  Promise.all([load('hi', 'r1210/img/cat-sayhi.webp'), load('idle', 'r1210/img/cat-idle.webp'), ...pre, ...imgs])
+  Promise.all([load('hi', 'r1210/img/cat-sayhi.webp'), load('idle', 'r1210/img/cat-idle.webp'),
+               welcomeImg.decode().catch(() => {}), ...imgs, ...[...coverVids, slingVid].map(ready)])
     .then(() => setTimeout(play, 300));
 })();
 </script>
