@@ -88,6 +88,9 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 .tc video,.tc .poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .tc .gh{position:absolute;inset:0;overflow:hidden;pointer-events:none;opacity:0;transition:opacity .3s}
 .tc.live .gh{opacity:1}
+.frb{position:absolute;left:12px;top:12px;z-index:2;display:none;align-items:center;gap:8px;height:32px;padding:0 12px 0 4px;border-radius:16px;background:rgba(0,0,0,.5);backdrop-filter:blur(8px);font-size:12px;font-weight:500}
+.frb .avs{display:flex}.frb .avs img{width:24px;height:24px;border-radius:50%;border:2px solid #1a1d22;margin-left:-8px}.frb .avs img:first-child{margin-left:0}
+#game.fr .frb{display:flex}#game.fr .tag{display:none}
 .tag{position:absolute;left:12px;top:12px;z-index:2;display:flex;align-items:center;gap:5px;height:26px;padding:0 10px;border-radius:13px;background:rgba(0,0,0,.45);backdrop-filter:blur(8px);font-size:12px;font-weight:500}
 .tag svg{width:14px;height:14px}
 .au{display:flex;align-items:center;gap:12px;padding:12px 4px 0}
@@ -228,7 +231,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
   <section class="view on" id="play">
     <div class="top">
       <button class="ib me" data-open="drawer"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button>
-      <div class="tabs"></div>
+      <div class="tabs"><button class="tab on" data-ft="rec">Recommend</button><button class="tab" data-ft="fr">Friends</button></div>
       <button class="ib" data-toast="Messages"><svg viewBox="0 0 24 24"><path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.2A8.5 8.5 0 1 1 21 12z"/></svg></button>
     </div>
     <div class="pane on" id="game"></div>
@@ -394,8 +397,11 @@ const FEED=[
  {eng:'dark',t:'Dark Room',g:'Adventure',u:'Bowie',a:'av-bowie',d:'One torch, one crypt, something in the dark.',n:[86,9,20,3]},
 ];
 const V='r1127/vid/';
+/* Friends: only games your friends played or made, newest first */
+const FR={3:{av:['fr-kiki','fr-leo'],t:'Kiki and Leo played this · 2h'},1:{av:['fr-nana'],t:'Nana got the full game'},0:{av:['fr-mochi','fr-bowie'],t:'Mochi beat your score'}};
+const ORDER={rec:[0,1,2,3],fr:[3,1,0]};let ft='rec';
 $('#game').innerHTML=FEED.map((f,k)=>`<div class="tr" data-i="${k}"><div class="tc" data-live="${k}"><img class="poster" src="${V+f.eng}.webp" alt=""><video src="${V+f.eng}.mp4" poster="${V+f.eng}.webp" muted loop playsinline preload="metadata"></video><div class="gh"></div>
- <span class="tag"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10.5v4M5 12.5h4"/></svg>Playable</span></div>
+ <span class="tag"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10.5v4M5 12.5h4"/></svg>Playable</span>${FR[k]?`<span class="frb"><span class="avs">${FR[k].av.map(a=>`<img src="${I+a}.webp" alt="">`).join('')}</span>${FR[k].t}</span>`:''}</div>
  <div class="au"><div class="who"><div class="nm" data-f="${k}"><img src="${I+f.a}.webp" alt=""><div class="t"><b>${f.t}</b><small>${f.u}</small></div>${chev}</div>
  <div class="acts"><button class="act" data-k="liked"><svg viewBox="0 0 24 24">${ic.h}</svg><span>${f.n[0]}</span></button><button class="act" data-toast="Comments"><svg viewBox="0 0 24 24">${ic.c}</svg><span>${f.n[1]}</span></button><button class="act" data-k="saved"><svg viewBox="0 0 24 24">${ic.s}</svg><span>${f.n[2]}</span></button><button class="act" data-toast="Share"><svg viewBox="0 0 24 24">${ic.sh}</svg><span>${f.n[3]}</span></button></div></div>
  <button class="pf" data-pf="${k}"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>Get full game</button></div></div>`).join('');
@@ -432,7 +438,7 @@ $('#sugs').innerHTML=SUG.map(s=>`<button class="sug" data-sug="${s}"><span>${s}<
 
 // ---------- behaviour ----------
 let tab='game';
-function setTab(t){tab=t;setTimeout(feedState,0);$$('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));$$('#play .pane').forEach(p=>p.classList.toggle('on',p.id===t));}
+function setTab(t){tab=t;setTimeout(feedState,0);$$('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));$$('#play .pane').forEach(p=>p.classList.toggle('on',p.id===t));}
 let lt='played';const played=['g2','g3','g9','g11'],saved=[];
 const li=k=>k[0]==='f'?{t:FEED[+k.slice(1)].t,img:V+FEED[+k.slice(1)].eng+'.webp'}:{t:G[+k.slice(1)].t,img:src(G[+k.slice(1)])};
 const lth=k=>{const x=li(k);return `<div class="th" data-lib="${k}"><img src="${x.img}" alt=""><span>${x.t}</span></div>`};
@@ -445,7 +451,9 @@ function renderLib(){renderMine();$('#cprow').innerHTML=played.map(lth).join('')
 function addPlayed(k){const j=played.indexOf(k);if(j>=0)played.splice(j,1);played.unshift(k);renderLib()}
 renderLib();
 let mode='play';function updGo(){}
-function feedState(){updGo();if(gameOn()){const t=$$('#game .tr'),k=Math.round($('#game').scrollTop/($('#game').clientHeight||1));wakeK(Math.max(0,Math.min(t.length-1,k)))}else if(fullK<0)sleepAll()}
+function feedState(){updGo();if(gameOn()){const t=$$('#game .tr').filter(x=>x.style.display!=='none'),k=Math.round($('#game').scrollTop/($('#game').clientHeight||1));const el=t[Math.max(0,Math.min(t.length-1,k))];if(el)wakeK(+el.dataset.i)}else if(fullK<0)sleepAll()}
+function setFt(v){if(v===ft)return;ft=v;$$('[data-ft]').forEach(b=>b.classList.toggle('on',b.dataset.ft===v));const g=$('#game');g.classList.toggle('fr',v==='fr');
+ const on=ORDER[v];$$('#game .tr').forEach(t=>t.style.display=on.includes(+t.dataset.i)?'':'none');on.forEach(i=>g.appendChild($(`#game .tr[data-i="${i}"]`)));g.scrollTop=0;feedState()}
 function setView(v){setTimeout(feedState,0);$$('.view').forEach(x=>x.classList.toggle('on',x.id===v));if(v!=='lib')mode=v;$('.libb').classList.toggle('on',v==='lib');$('#seg').classList.toggle('make',mode==='make');$('#seg').classList.toggle('dim',v==='lib');$$('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.view===mode));}
 function route(){let h=location.hash.slice(1)||'game';if(h==='explore')h='lib';if(h==='make'||h==='lib')setView(h);else{setView('play');if(['explore','game'].includes(h))setTab(h)}}
 window.addEventListener('hashchange',route);route();
@@ -480,6 +488,7 @@ document.addEventListener('click',e=>{
  if(q('#qx')){$('#search').classList.remove('on');return}
  if(el=q('[data-q]')){$('#q').value=el.dataset.q;$('#qb').innerHTML=qBody(el.dataset.q);return}
  if(el=q('[data-k]')){const k=el.dataset.k,s=el.querySelector('span'),on=el.classList.toggle(k);s.textContent=+s.textContent+(on?1:-1);const tr=el.closest('.tr');if(k==='saved'&&tr){const key='f'+tr.dataset.i,j=saved.indexOf(key);if(on&&j<0)saved.unshift(key);if(!on&&j>=0)saved.splice(j,1);renderLib()}return}
+ if(el=q('[data-ft]')){setFt(el.dataset.ft);return}
  if(el=q('[data-pf]')){getFull(+el.dataset.pf);return}
  if(el=q('[data-live]')){playFull(+el.dataset.live);return}
  if(el=q('[data-f]')){fsheet(+el.dataset.f);return}
