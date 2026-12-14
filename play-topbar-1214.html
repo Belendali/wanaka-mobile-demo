@@ -109,6 +109,19 @@
   #scrSearch { z-index: 8; }                                       /* board: search has no tab bar */
   .scr.chat { z-index: 8; opacity: 1; transform: translateX(100%); transition: transform .38s cubic-bezier(.2,.8,.25,1), visibility 0s linear .38s; }
   .scr.chat.on { transform: none; transition: transform .38s cubic-bezier(.2,.8,.25,1); }
+  /* ---------- 1214: Create (the AI cat opens it) · Wana float shows its state as an animation, no text ---------- */
+  #scrCreate { z-index: 8; opacity: 1; transform: translateY(100%); transition: transform .42s cubic-bezier(.2,.8,.25,1), visibility 0s linear .42s; }
+  #scrCreate.on { transform: none; transition: transform .42s cubic-bezier(.2,.8,.25,1); }
+  #scrCreate .cs { height: 874px; opacity: 0; transition: opacity .22s ease; }
+  #scrCreate .cs.on { opacity: 1; }
+  .wf { position: absolute; left: 165px; top: 76px; width: 72px; height: 72px; border-radius: 20px; z-index: 2; touch-action: none; cursor: grab;
+    background: rgba(0,0,0,.1); box-shadow: inset 0 0 0 .5px rgba(255,255,255,.1), 0 6px 18px rgba(0,0,0,.35);
+    transition: left .45s cubic-bezier(.2,.8,.25,1), top .45s cubic-bezier(.2,.8,.25,1), transform .15s ease; }
+  .wf.drag { transition: transform .15s ease; transform: scale(1.06); cursor: grabbing; }
+  .wf img { position: absolute; left: 4px; top: 4px; width: 64px; height: 64px; pointer-events: none; }
+  .catbtn .st { position: absolute; left: -6px; top: -8px; width: 76px; height: 76px; visibility: hidden; pointer-events: none; }
+  .catbtn.ston .st { visibility: visible; }
+  .catbtn.ston .cat { visibility: hidden; }                       /* Dock cat: Typing while Wana works, Done once when it finishes */
   .fade { opacity: 0; pointer-events: none; transition: opacity .35s ease; }
   .fade.on { opacity: 1; pointer-events: auto; }
   .scroll { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-width: none; touch-action: pan-y; }
@@ -343,6 +356,21 @@
         <button class="hs" data-act="chatBack" aria-label="Back" style="left:6px;top:71px;width:44px;height:44px"></button>
         <button class="hs" data-act="receipt" aria-label="Play current draft" style="left:16px;top:476px;width:340px;height:248px"></button></div>
 
+      <!-- 1214: Create (board: start · + open · building · ready); the Wana float is a live animation: Say hi → Idle · Waiting · Typing · Done -->
+      <div class="scr" id="scrCreate">
+        <img class="cs on" data-s="start" src="r1214/img/create-start.webp" alt="">
+        <img class="cs" data-s="open" src="r1214/img/create-open.webp" alt="">
+        <img class="cs" data-s="build" src="r1214/img/create-build.webp" alt="">
+        <img class="cs" data-s="ready" src="r1214/img/create-ready.webp" alt="">
+        <button class="hs" data-cr="close" data-on="start open" aria-label="Close" style="left:6px;top:66px;width:44px;height:44px"></button>
+        <button class="hs" data-cr="plus" data-on="start" aria-label="Attach" style="left:14px;top:786px;width:44px;height:49px"></button>
+        <button class="hs" data-cr="plus" data-on="start" aria-label="Ask Wana anything" style="left:58px;top:786px;width:250px;height:49px"></button>
+        <button class="hs" data-cr="unplus" data-on="open" aria-label="Close attach" style="left:14px;top:786px;width:44px;height:49px"></button>
+        <button class="hs" data-cr="make" data-on="start open" aria-label="Turn my day into a game" style="left:16px;top:354px;width:370px;height:51px"></button>
+        <button class="hs" data-cr="make" data-on="start open" aria-label="Brainstorm a one-finger game" style="left:16px;top:415px;width:370px;height:51px"></button>
+        <button class="hs" data-cr="back" data-on="build ready" aria-label="Back" style="left:6px;top:66px;width:44px;height:44px"></button>
+        <div class="wf" id="wf" aria-label="Wana"><img alt=""></div></div>
+
       <!-- full game: first-time coach, ··· menu (multiplayer: Invite friends on top), the 4 s hint, the room pill -->
       <div class="lay low pop" id="layCoach"><div class="pane"><img class="full" src="r1213/img/coach.webp" alt="">
         <button class="hs" data-act="gotIt" aria-label="Got it" style="left:134px;top:254px;width:236px;height:44px"></button></div></div>
@@ -380,7 +408,7 @@
     </div>
   </div>
   <button class="replay" id="replay">Replay</button>
-  <div class="note" id="note">Play · top bar shows once, then on swipe back</div>
+  <div class="note" id="note">Play top bar · tap the AI cat for Create</div>
 </div>
 <div id="sa"></div>
 <script>
@@ -570,7 +598,7 @@
     catbtn.classList.remove('in'); setWord('AI', false); void catbtn.offsetWidth; catbtn.classList.add('in');
     badgeCycle(1040 + BADGE.hold);
   }
-  catbtn.addEventListener('click', catPlay);
+  catbtn.addEventListener('click', () => { if (feed.classList.contains('on') && typeof CREATE !== 'undefined') CREATE.open(); else catPlay(); });   // 1214: the AI cat opens Create
   // like / save: the cat reacts (same one-shot clips as before), then goes back to the new cat
   const clipImg = catbtn.querySelector('.clip img'), blobs = {}, CLIP = { like: 1920, save: 1760 };
   let clipT = 0;
@@ -903,7 +931,7 @@
     tb(false); tbIntro = false; rw = .6; ringAt(rw);
     cards.forEach(([el]) => { el.dataset.sh = ''; el.style.boxShadow = ''; });
     holdHint.classList.remove('on'); swipeHint.classList.remove('on'); scrim.classList.remove('on');
-    APP.reset(); clearTimeout(clipT); catbtn.classList.remove('clipon');
+    APP.reset(); CREATE.reset(); clearTimeout(clipT); catbtn.classList.remove('clipon');
     const g = G(); if (g && g.state !== 'load') { g.reset(); g.pause(true); }   // box closed again, still while the reel spins
     [...coverVids, slingVid].forEach(v => v.play().catch(() => {}));
   }
@@ -916,7 +944,7 @@
     cv.style.filter = MOB ? '' : 'url(#mb)';                          // phones: no SVG blur, it renders soft and slow there
     let t0 = 0, prevF = F0, lastTooth = Math.floor(F0 * TEETH);
     audio();
-    later(() => { note.textContent = AC && AC.state === 'running' ? 'Play · top bar shows once, then on swipe back' : 'Tap Replay to hear the sound'; }, 400);
+    later(() => { note.textContent = AC && AC.state === 'running' ? 'Play top bar · tap the AI cat for Create' : 'Tap Replay to hear the sound'; }, 400);
     const step = now => {
       if (!t0) t0 = now;
       const el = now - t0, tp = Math.min(el / SPIN, 1);
@@ -964,7 +992,7 @@
     const L = { cm: $('layCm'), share: $('layShare'), det: $('layDet'), card: $('layCard'), mp8: $('layMp8'), menu: $('layMenu'), coach: $('layCoach') };
     const dockImg = $('dockImg');
     function sbar() {                                                // the feed's status bar has its own dark backdrop; other screens get a clear one
-      const t = A.tab !== 'play' || scr.cody.classList.contains('on') || scr.assist.classList.contains('on');
+      const t = A.tab !== 'play' || scr.cody.classList.contains('on') || scr.assist.classList.contains('on') || $('scrCreate').classList.contains('on');
       $('sbT').classList.toggle('on', t); $('sbF').classList.toggle('off', t);
     }
     const ready = () => feed.classList.contains('on');
@@ -1161,8 +1189,103 @@
       ['home', 's-pop', 's-rank', 's-rooms', 'inbox', 'plus', 'cody', 'mp7', 'assist', 'cm', 'typ', 'rep', 'share', 'det', 'detbar', 'coach', 'menu', 'mp8',
        'dock-home', 'dock-chats', 'card0', 'card1', 'card2', 'card3'].forEach(n => { const i = new Image(); i.src = IMG + n + '.webp'; });
     }
-    return { get tab() { return A.tab; }, open, goTab, onFull, offFull, reset, preload, inv, stack };
+    return { get tab() { return A.tab; }, open, goTab, onFull, offFull, reset, preload, inv, stack, sbar };
   })();
+
+  // ---------- 1214: Create · the AI cat opens it; Wana's state is only the animation (no text) ----------
+  // Say hi (once, on enter) → Idle 站姿 · Waiting (input opened) · Typing (Wana works) · Done (once, then Idle). The Dock's AI cat mirrors Typing / Done.
+  var CREATE = (() => {
+    const el = document.getElementById('scrCreate'), wf = document.getElementById('wf'), wfImg = wf.querySelector('img');
+    const shots = [...el.querySelectorAll('.cs')], btns = [...el.querySelectorAll('[data-cr]')];
+    const stImg = document.createElement('img'); stImg.className = 'st'; stImg.alt = ''; catbtn.insertBefore(stImg, catbtn.querySelector('.clip'));
+    const ONCE = { hi: 1920, done: 5040 };                           // one-shot clips (ms); the loops are idle / wait / type
+    const blobs = {}, load = k => blobs[k] || (blobs[k] = fetch(`r1214/img/cat-${k}.webp`).then(r => r.ok ? r.blob() : null).catch(() => null));
+    const POS = { start: [165, 76], open: [165, 76], build: [310, 628], ready: [310, 628] };   // board positions of the float
+    const BUILD_MS = 6000;
+    let s = 'start', work = 'none', buildT = 0, cur = '', moved = false;   // work: none · building · done (a new game waits on ready)
+
+    function clip(img, k, shown, ended) {                           // a fresh object URL restarts the clip from frame one
+      const tok = img._tok = (img._tok || 0) + 1; clearTimeout(img._t);
+      load(k).then(b => {
+        if (!b || tok !== img._tok) return;
+        const u = URL.createObjectURL(b), old = img._u; img._u = u; img.src = u;
+        img.decode().catch(() => {}).then(() => {
+          if (tok !== img._tok) return;
+          if (shown) shown();
+          if (old) setTimeout(() => URL.revokeObjectURL(old), 600);
+          if (ONCE[k] && ended) img._t = setTimeout(() => { if (tok === img._tok) ended(); }, ONCE[k] - 60);
+        });
+      });
+    }
+    const rest = () => work === 'building' ? 'type' : 'idle';
+    function cat(k) { if (k === cur && !ONCE[k]) return; cur = k; clip(wfImg, k, null, () => cat(rest())); }
+    function dockCat(k) {
+      if (!k) { stImg._tok = (stImg._tok || 0) + 1; clearTimeout(stImg._t); catbtn.classList.remove('ston'); return; }
+      clip(stImg, k, () => catbtn.classList.add('ston'), () => dockCat(null));
+    }
+    function to(n) {
+      s = n;
+      shots.forEach(i => i.classList.toggle('on', i.dataset.s === n));
+      btns.forEach(b => { b.style.display = b.dataset.on.split(' ').includes(n) ? '' : 'none'; });
+      if (!moved) { wf.style.left = POS[n][0] + 'px'; wf.style.top = POS[n][1] + 'px'; }
+    }
+    function open() {
+      if (el.classList.contains('on')) return;
+      moved = false; cur = ''; wf.style.transition = 'none';
+      to(work === 'building' ? 'build' : work === 'done' ? 'ready' : 'start');
+      void wf.offsetWidth; wf.style.transition = '';
+      cat(work === 'building' ? 'type' : 'hi');                      // every way in says hi first, unless Wana is busy typing
+      dockCat(null); el.classList.add('on'); APP.sbar();
+    }
+    function close() {
+      el.classList.remove('on'); APP.sbar();
+      if (work === 'building') dockCat('type');                       // Wana keeps working: the Dock cat types
+    }
+    function make() {
+      work = 'building'; to('build'); cat('type');
+      clearTimeout(buildT); buildT = setTimeout(finish, BUILD_MS);
+    }
+    function finish() {
+      work = 'done';
+      if (!el.classList.contains('on')) { dockCat('done'); return; }  // Dock cat: Done once, then the usual cat
+      if (s === 'build') to('ready');
+      cat('done');
+    }
+    const ACT = {
+      close,
+      plus: () => { to('open'); cat('wait'); },
+      unplus: () => { to('start'); cat(rest()); },
+      make,
+      back: () => { if (s === 'ready') work = 'none'; to('start'); cat(rest()); },
+    };
+    el.addEventListener('click', e => { const b = e.target.closest('[data-cr]'); if (b) { e.stopPropagation(); ACT[b.dataset.cr](); } });
+
+    // drag the float anywhere; a tap on it (no drag) says hi again while it rests
+    let d = null;
+    wf.addEventListener('pointerdown', e => {
+      e.stopPropagation(); try { wf.setPointerCapture(e.pointerId); } catch (_) {}
+      d = { x: e.clientX, y: e.clientY, l: wf.offsetLeft, t: wf.offsetTop, k: el.getBoundingClientRect().width / 402, m: false };
+    });
+    wf.addEventListener('pointermove', e => {
+      if (!d) return;
+      const dx = (e.clientX - d.x) / d.k, dy = (e.clientY - d.y) / d.k;
+      if (!d.m && Math.hypot(dx, dy) < 5) return;
+      d.m = moved = true; wf.classList.add('drag');
+      wf.style.left = Math.max(6, Math.min(402 - 78, d.l + dx)) + 'px';
+      wf.style.top = Math.max(62, Math.min(874 - 90, d.t + dy)) + 'px';
+    });
+    const up = () => { if (!d) return; if (!d.m && cur === 'idle') cat('hi'); wf.classList.remove('drag'); d = null; };
+    wf.addEventListener('pointerup', up); wf.addEventListener('pointercancel', up);
+
+    function reset() {
+      clearTimeout(buildT); work = 'none'; moved = false; cur = '';
+      el.classList.remove('on'); dockCat(null); wfImg._tok = (wfImg._tok || 0) + 1; clearTimeout(wfImg._t); to('start');
+    }
+    function preload() { Object.keys(POS).forEach(n => { const i = new Image(); i.src = `r1214/img/create-${n}.webp`; }); ['hi', 'idle', 'wait', 'type', 'done'].forEach(load); }
+    to('start');
+    return { open, close, reset, preload, st: () => ({ s, work, cur, dock: catbtn.classList.contains('ston'), on: el.classList.contains('on') }) };
+  })();
+  window.__create = CREATE;
 
   window.__onb = { app: APP, render, play, land, reset, showUI, goTo, G, M, ac: () => AC, startPlay, backToPreview, download, goFull, exitFull, setFav, inst: () => inst, st: () => ({ pstate, dl, pct, idx, fav }), set: o => { if ('Hb' in o) Hb = o.Hb; if ('Zm' in o) Zm = o.Zm; if ('gap' in o) pitch = CH + o.gap; } };     // for checking frames
   document.getElementById('replay').addEventListener('click', play);
@@ -1192,7 +1315,7 @@
   Promise.all([
                poster, ...imgs, ...[...posterOf.values()].map(i => i.decode().catch(() => {})), ...[...coverVids, slingVid].map(ready)])
     .then(() => WK_FS.ready)                                         // on a phone: once the browser bars are swiped away
-    .then(() => { setTimeout(play, 300); APP.preload(); });
+    .then(() => { setTimeout(play, 300); APP.preload(); CREATE.preload(); });
 })();
 </script>
 </body>
