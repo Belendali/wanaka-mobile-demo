@@ -149,6 +149,24 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 .lbody{position:absolute;top:116px;left:0;right:0;bottom:0;overflow-y:auto;padding:0 16px 120px;scrollbar-width:none}
 .lbody::-webkit-scrollbar{display:none}
 .lbody .grid{margin-top:16px}
+/* my games: the full games you got, first thing in the Library */
+.mine{margin-bottom:24px}
+.mine .sec small{font-size:13px;color:rgba(255,255,255,.5);font-weight:500}
+.mgrow{display:flex;gap:10px;overflow-x:auto;margin:0 -16px;padding:0 16px;scrollbar-width:none}
+.mgrow::-webkit-scrollbar{display:none}
+.mg{flex:0 0 150px;height:212px;border-radius:18px;overflow:hidden;position:relative;cursor:pointer}
+.mg.new{animation:pop .4s ease}
+.mg img{width:100%;height:100%;object-fit:cover}
+.mg:after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.8))}
+.mg b{position:absolute;left:12px;right:52px;bottom:14px;z-index:1;font-size:14px;font-weight:600;line-height:1.25}
+.mg .pb{position:absolute;right:10px;bottom:10px;z-index:1;width:34px;height:34px;border-radius:50%;background:#fff;display:grid;place-items:center}
+.mg .pb svg{width:13px;height:13px;fill:#000;stroke:none;margin-left:2px}
+.mg .fg{position:absolute;left:10px;top:10px;z-index:1;font-size:11px;font-weight:600;padding:4px 9px;border-radius:10px;background:#c4f23c;color:#0b0d10}
+@keyframes pop{from{transform:scale(.9);opacity:0}}
+.mempty{display:flex;align-items:center;gap:14px;padding:16px;border-radius:18px;border:1px dashed rgba(255,255,255,.22);color:rgba(255,255,255,.7);font-size:13px;line-height:1.45}
+.mempty i{flex:none;width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.08);display:grid;place-items:center;font-style:normal}
+.mempty i svg{width:20px;height:20px}
+.mempty b{display:block;color:#fff;font-size:14px;font-weight:600}
 .lempty{text-align:center;color:rgba(255,255,255,.55);font-size:13px;margin-top:120px;line-height:1.6}
 /* ---------- drawer / panel / sheet ---------- */
 .scrim{position:absolute;inset:0;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:.25s;z-index:60}
@@ -348,7 +366,7 @@ let cat='All',shown=4;
 function allGrid(){const l=allOrder.filter(i=>cat==='All'||G[i].g===cat);return `<div class="grid" id="allg">${l.slice(0,shown).map(th).join('')}</div>`+(l.length>shown?`<button class="more" id="more">Load more</button>`:'')}
 function renderAll(){$('#allwrap').innerHTML=allGrid()}
 $('#explore').innerHTML=
- `<button class="srch" id="openq"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Search games</button>`+
+ `<button class="srch" id="openq"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Search games</button>`+`<div class="mine"><div class="sec"><h3>My games</h3><small id="mgn"></small></div><div id="mgrow"></div></div>`+
  `<div class="cont"><div class="sec"><h3>Continue playing</h3><button data-toast="More">More ›</button></div><div class="row" id="cprow"></div></div>`+`<div class="blk" id="svblk"><div class="sec"><h3>Saved</h3></div><div class="row" id="svrow"></div></div>`+
  `<div class="blk"><div class="sec"><h3>Top picks</h3><button data-toast="More">More ›</button></div>${hero(0)}<div class="row s">${[4,5,6].map(th).join('')}</div></div>`+
  `<div class="blk"><div class="sec"><h3>Popular this week</h3></div>${hero(1)}<div class="grid">${[7,8,9,10,11,12].map(th).join('')}</div></div>`+
@@ -418,7 +436,12 @@ function setTab(t){tab=t;setTimeout(feedState,0);$$('.tab').forEach(b=>b.classLi
 let lt='played';const played=['g2','g3','g9','g11'],saved=[];
 const li=k=>k[0]==='f'?{t:FEED[+k.slice(1)].t,img:V+FEED[+k.slice(1)].eng+'.webp'}:{t:G[+k.slice(1)].t,img:src(G[+k.slice(1)])};
 const lth=k=>{const x=li(k);return `<div class="th" data-lib="${k}"><img src="${x.img}" alt=""><span>${x.t}</span></div>`};
-function renderLib(){$('#cprow').innerHTML=played.map(lth).join('');$('#svrow').innerHTML=saved.map(lth).join('');$('#svblk').style.display=saved.length?'':'none'}
+const mine=[];let fresh='';
+const mgc=k=>{const f=FEED[+k.slice(1)];return `<div class="mg${k===fresh?' new':''}" data-lib="${k}"><img src="${V+f.eng}.webp" alt=""><span class="fg">Full game</span><b>${f.t}</b><span class="pb"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></span></div>`};
+function renderMine(){$('#mgn').textContent=mine.length?mine.length+(mine.length>1?' games':' game'):'';
+ $('#mgrow').innerHTML=mine.length?`<div class="mgrow">${mine.map(mgc).join('')}</div>`:`<div class="mempty"><i><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></i><span><b>No full games yet</b>Tap Get full game in Play and it stays here.</span></div>`}
+function getFull(k){const key='f'+k;if(!mine.includes(key)){mine.unshift(key);fresh=key;renderMine();fresh='';note('Added to My games in Library')}playFull(k)}
+function renderLib(){renderMine();$('#cprow').innerHTML=played.map(lth).join('');$('#svrow').innerHTML=saved.map(lth).join('');$('#svblk').style.display=saved.length?'':'none'}
 function addPlayed(k){const j=played.indexOf(k);if(j>=0)played.splice(j,1);played.unshift(k);renderLib()}
 renderLib();
 let mode='play';function updGo(){}
@@ -430,7 +453,8 @@ window.addEventListener('hashchange',route);route();
 let openEl=null;
 function open(id){closeAll();openEl=$('#'+id);openEl.classList.add('on');if(id!=='panel')$('#scrim').classList.add('on')}
 function closeAll(){$$('.drawer,.panel,.sheet').forEach(e=>e.classList.remove('on'));$('#scrim').classList.remove('on');openEl=null}
-let tt;function toast(t){const e=$('#toast');e.textContent=t+' · not in this demo';e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),1300)}
+let tt;function note(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),1800)}
+function toast(t){const e=$('#toast');e.textContent=t+' · not in this demo';e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),1300)}
 
 let cur=0;
 function fsheet(k){const f=FEED[k];cur=-k-1;$('#sc').src=V+f.eng+'.webp';$('#st').textContent=f.t;$('#sg').textContent=f.g;$('#sa').src=I+f.a+'.webp';$('#sn').textContent='by '+f.u;$('#sd').textContent=f.d;open('sheet')}
@@ -456,7 +480,7 @@ document.addEventListener('click',e=>{
  if(q('#qx')){$('#search').classList.remove('on');return}
  if(el=q('[data-q]')){$('#q').value=el.dataset.q;$('#qb').innerHTML=qBody(el.dataset.q);return}
  if(el=q('[data-k]')){const k=el.dataset.k,s=el.querySelector('span'),on=el.classList.toggle(k);s.textContent=+s.textContent+(on?1:-1);const tr=el.closest('.tr');if(k==='saved'&&tr){const key='f'+tr.dataset.i,j=saved.indexOf(key);if(on&&j<0)saved.unshift(key);if(!on&&j>=0)saved.splice(j,1);renderLib()}return}
- if(el=q('[data-pf]')){playFull(+el.dataset.pf);return}
+ if(el=q('[data-pf]')){getFull(+el.dataset.pf);return}
  if(el=q('[data-live]')){playFull(+el.dataset.live);return}
  if(el=q('[data-f]')){fsheet(+el.dataset.f);return}
  if(q('#splay')){if(cur<0){const k=-cur-1;closeAll();location.hash='game';playFull(k)}else run(cur);return}
