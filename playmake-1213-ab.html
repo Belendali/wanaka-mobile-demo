@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wanaka · Play / Make · A vs B</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#1b1d22;color:#fff;font-family:Poppins,system-ui,sans-serif;overflow:hidden}
+.wrap{height:100%;display:flex;align-items:center;justify-content:center}
+.stage{display:flex;gap:64px;transform-origin:center}
+.col{display:flex;flex-direction:column;align-items:center;gap:14px}
+.lab{text-align:center}
+.lab b{display:block;font-size:22px;font-weight:600}
+.lab span{font-size:13px;color:rgba(255,255,255,.55)}
+.ph{width:402px;height:874px;border-radius:52px;overflow:hidden;box-shadow:0 0 0 10px #000,0 30px 80px rgba(0,0,0,.6);background:#000}
+.ph iframe{width:402px;height:874px;border:0;display:block}
+.lab a{color:rgba(255,255,255,.55);font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap"><div class="stage" id="stage">
+  <div class="col">
+    <div class="lab"><b>A</b><span>Play has Explore | Game · Library = my games</span></div>
+    <div class="ph"><iframe src="playmake-1213.html" title="A"></iframe></div>
+    <div class="lab"><a href="playmake-1213.html" target="_blank">Open A alone</a></div>
+  </div>
+  <div class="col">
+    <div class="lab"><b>B</b><span>Play = game feed only · Explore lives in Library</span></div>
+    <div class="ph"><iframe src="playmake-1213b.html" title="B"></iframe></div>
+    <div class="lab"><a href="playmake-1213b.html" target="_blank">Open B alone</a></div>
+  </div>
+</div></div>
+<script>
+// fit both phones in the window
+const st=document.getElementById('stage');
+function fit(){const w=402*2+64+40,h=874+150;const k=Math.min(1,innerWidth/w,innerHeight/h);st.style.transform=`scale(${k})`}
+addEventListener('resize',fit);fit();
+</script>
+</body>
+</html>
