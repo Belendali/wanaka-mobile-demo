@@ -441,7 +441,7 @@ const mgc=k=>{const f=FEED[+k.slice(1)];return `<div class="mg${k===fresh?' new'
 function renderMine(){$('#mgn').textContent=mine.length?mine.length+(mine.length>1?' games':' game'):'';
  $('#mgrow').innerHTML=mine.length?`<div class="mgrow">${mine.map(mgc).join('')}</div>`:`<div class="mempty"><i><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></i><span><b>No full games yet</b>Tap Get full game in Play and it stays here.</span></div>`}
 function getFull(k){const key='f'+k;if(!mine.includes(key)){mine.unshift(key);fresh=key;renderMine();fresh='';note('Added to My games in Library')}playFull(k)}
-function renderLib(){renderMine();$('#cprow').innerHTML=played.map(lth).join('');$('#svrow').innerHTML=saved.map(lth).join('');$('#svblk').style.display=saved.length?'':'none'}
+function renderLib(){renderMine();$('#cprow').innerHTML=played.map(lth).join('');$('#svrow').innerHTML=saved.length?saved.map(lth).join(''):`<div class="mempty" style="flex:1"><i><svg viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg></i><span><b>Nothing saved yet</b>Tap ☆ on a game in Play to save it here.</span></div>`}
 function addPlayed(k){const j=played.indexOf(k);if(j>=0)played.splice(j,1);played.unshift(k);renderLib()}
 renderLib();
 let mode='play';function updGo(){}
