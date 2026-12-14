@@ -380,7 +380,7 @@
     </div>
   </div>
   <button class="replay" id="replay">Replay</button>
-  <div class="note" id="note">Play · swipe down for the top bar</div>
+  <div class="note" id="note">Play · top bar shows once, then on swipe back</div>
 </div>
 <div id="sa"></div>
 <script>
@@ -635,7 +635,7 @@
 
   // ---------- 1214: Play top bar · reward ring · wanaka · Post ----------
   const tbar = document.getElementById('tbar'), tbGift = document.getElementById('tbGift'), tbRing = document.getElementById('tbRing');
-  let tbOn = false, rw = .6, rwT = 0, gaining = false;
+  let tbOn = false, tbIntro = false, rw = .6, rwT = 0, gaining = false;   // tbIntro: it has shown itself once (on the first real game)
   function tb(on) {                                                 // never while a game is playing (immersive)
     if (on && pstate !== 'feed') on = false;
     if (on === tbOn) return; tbOn = on;
@@ -693,7 +693,10 @@
   };
   feed.addEventListener('pointerup', release); feed.addEventListener('pointercancel', release);
   function goTo(i) {
-    const moved = i !== idx; idx = i;
+    const moved = i !== idx, fwd = i > idx; idx = i;
+    if (moved && fwd && i === 1 && !tbIntro) {                      // 1214: the first real game brings the top bar in once, so you know it's there
+      tbIntro = true; setTimeout(() => { if (idx === 1 && !dragging) tb(true); }, 320);
+    }
     setY(-i * FEED_PITCH, moved ? '.5s cubic-bezier(.2,.8,.25,1)' : '.6s cubic-bezier(.3,1.5,.5,1)');
     const g = G(); if (g && g.state !== 'load') g.pause(i !== 0);   // the welcome game rests while it is off screen
     if (i === 1) { if (pstate === 'feed') nextVid.play().catch(() => {}); warm(); } else nextVid.pause();
@@ -897,7 +900,7 @@
     cv.style.visibility = ''; cv.style.filter = ''; blur.setAttribute('stdDeviation', '0 0'); vignette.classList.remove('off');
     Hb = H_FAST; Zm = Z0; pitch = CH + GAP_FAST;
     feed.classList.remove('on', 'zoom', 'landing'); identity.classList.remove('in'); resetPlay(); dock.classList.remove('mini');
-    tb(false); rw = .6; ringAt(rw);
+    tb(false); tbIntro = false; rw = .6; ringAt(rw);
     cards.forEach(([el]) => { el.dataset.sh = ''; el.style.boxShadow = ''; });
     holdHint.classList.remove('on'); swipeHint.classList.remove('on'); scrim.classList.remove('on');
     APP.reset(); clearTimeout(clipT); catbtn.classList.remove('clipon');
@@ -913,7 +916,7 @@
     cv.style.filter = MOB ? '' : 'url(#mb)';                          // phones: no SVG blur, it renders soft and slow there
     let t0 = 0, prevF = F0, lastTooth = Math.floor(F0 * TEETH);
     audio();
-    later(() => { note.textContent = AC && AC.state === 'running' ? 'Play · swipe down for the top bar' : 'Tap Replay to hear the sound'; }, 400);
+    later(() => { note.textContent = AC && AC.state === 'running' ? 'Play · top bar shows once, then on swipe back' : 'Tap Replay to hear the sound'; }, 400);
     const step = now => {
       if (!t0) t0 = now;
       const el = now - t0, tp = Math.min(el / SPIN, 1);
