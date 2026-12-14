@@ -90,6 +90,11 @@
     white-space: nowrap; background: rgba(32,36,48,.6); color: #fff; box-shadow: inset 0 0 0 .5px rgba(255,255,255,.16); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
   .catbtn .w { position: absolute; left: 6px; top: 0; transition: transform var(--d) var(--e), opacity calc(var(--d) * .8); }
   .catbtn.nob .badge { visibility: hidden; }                       /* playing: the cat sits by the pills without its badge */
+  .catbtn .clip { position: absolute; left: 0; top: 0; width: 64px; height: 64px; border-radius: 50%; overflow: hidden; opacity: 0; transition: opacity .16s linear;
+    -webkit-mask-image: radial-gradient(closest-side, #000 84.6%, transparent 100%); mask-image: radial-gradient(closest-side, #000 84.6%, transparent 100%); }
+  .catbtn .clip img { position: absolute; left: -12.3px; top: -1.6px; width: 89px; height: 89px; }
+  .catbtn.clipon .clip { opacity: 1; }
+  .catbtn.clipon .cat { visibility: hidden; }                       /* like → heart eyes, save → thumbs up, then back to the cat */
   #catM { position: absolute; left: -999px; top: 0; visibility: hidden; font: 600 10px/16px "Poppins", sans-serif; white-space: nowrap; }
 
   /* ---------- 1213: the rest of the board (Home, Search, Chats, sheets, game details, multiplayer) ---------- */
@@ -290,7 +295,7 @@
         <button class="hs tab" data-tab="home" aria-label="Home" style="left:33px"></button>
         <button class="hs tab" data-tab="play" aria-label="Play" style="left:98px"></button>
         <button class="hs tab" data-tab="chats" aria-label="Chats" style="left:164px"></button></div>
-      <div class="catbtn" id="catbtn" title="Wana · AI Create"><img class="cat" src="r1213/img/cat.png" alt="Wana cat"><div class="badge"><div class="chip"></div></div></div>
+      <div class="catbtn" id="catbtn" title="Wana · AI Create"><img class="cat" src="r1213/img/cat.png" alt="Wana cat"><div class="clip"><img alt=""></div><div class="badge"><div class="chip"></div></div></div>
 
       <!-- chats: a normal screen that slides in (covers the tab bar) -->
       <div class="scr chat" id="scrCody"><img src="r1213/img/cody.webp" alt="" style="height:874px"><img class="fade" id="mp7Img" src="r1213/img/mp7.webp" alt="" style="position:absolute;left:0;top:0;width:402px;height:874px">
@@ -523,6 +528,20 @@
     bT.push(setTimeout(next, 1040 + BADGE.hold));
   }
   catbtn.addEventListener('click', catPlay);
+  // like / save: the cat reacts (same one-shot clips as before), then goes back to the new cat
+  const clipImg = catbtn.querySelector('.clip img'), blobs = {}, CLIP = { like: 1920, save: 1760 };
+  let clipT = 0;
+  ['like', 'save'].forEach(k => fetch(`r1210/img/cat-${k}.webp`).then(r => r.blob()).then(b => { blobs[k] = b; }).catch(() => {}));
+  function catReact(k) {
+    if (!blobs[k]) return;
+    clearTimeout(clipT);
+    const u = URL.createObjectURL(blobs[k]);                        // a fresh URL restarts the clip from frame one
+    clipImg.src = u;
+    clipImg.decode().catch(() => {}).then(() => {
+      catbtn.classList.add('clipon');
+      clipT = setTimeout(() => { catbtn.classList.remove('clipon'); setTimeout(() => URL.revokeObjectURL(u), 400); }, CLIP[k] - 80);
+    });
+  }
 
   // ---------- like / save: the icon fills (board: Play · Like / Play · Save) and the cat plays its own clip ----------
   const ICON = {
@@ -541,6 +560,7 @@
       el.querySelector('span').textContent = on ? '1' : '0';
       if (on) { el.classList.add('pop'); setTimeout(() => el.classList.remove('pop'), 140); }
     });
+    if (on) catReact(k);
   }
   const toggleFav = el => { const g = el.closest('[data-g]').dataset.g, k = el.dataset.k; setFav(g, k, !(fav[g] && fav[g][k])); };
   document.querySelectorAll('#pacts [data-k]').forEach(b => b.addEventListener('click', () => toggleFav(b)));   // the pills (rows in the feed: see release)
@@ -810,7 +830,7 @@
     feed.classList.remove('on', 'zoom', 'landing'); identity.classList.remove('in'); resetPlay(); dock.classList.remove('mini');
     cards.forEach(([el]) => { el.dataset.sh = ''; el.style.boxShadow = ''; });
     holdHint.classList.remove('on'); swipeHint.classList.remove('on'); scrim.classList.remove('on');
-    APP.reset();
+    APP.reset(); clearTimeout(clipT); catbtn.classList.remove('clipon');
     const g = G(); if (g && g.state !== 'load') { g.reset(); g.pause(true); }   // box closed again, still while the reel spins
     [...coverVids, slingVid].forEach(v => v.play().catch(() => {}));
   }
