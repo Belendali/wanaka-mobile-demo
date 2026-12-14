@@ -1,0 +1,1195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wanaka · Play top bar 1214</title>
+<meta name="apple-mobile-web-app-title" content="Wanaka">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap">
+<style>
+  :root { color-scheme: dark; }
+  html, body { margin: 0; height: 100%; background: #0b0b0f; overflow: hidden;
+    font-family: "Poppins", -apple-system, BlinkMacSystemFont, sans-serif; }
+  .wrap { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+  .phone-box { position: relative; }
+  .phone { position: absolute; left: 0; top: 0; width: 402px; height: 874px; transform-origin: 0 0;
+    border-radius: 56px; overflow: hidden; background: #000; isolation: isolate;
+    box-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 30px 80px rgba(0,0,0,.6); touch-action: none; }
+  .phone img { display: block; user-select: none; -webkit-user-drag: none; }
+  .abs { position: absolute; }
+  .bg { left: 0; top: 0; width: 402px; height: 874px; }
+  .statusbar { left: 0; top: 0; width: 402px; height: 62px; z-index: 9; pointer-events: none; }
+
+  /* ---------- intro: a soft feed — flat above and below, bulging toward you in the middle while it scrolls ----------
+     drawn on a canvas so every cover can be a playing video */
+  .reel { position: absolute; left: 0; top: 0; width: 402px; height: 874px; z-index: 2; }
+  .reel-vignette { position: absolute; inset: 0; pointer-events: none; z-index: 3;
+    background: linear-gradient(180deg, #000 0%, rgba(0,0,0,.6) 6%, rgba(0,0,0,0) 19%); }
+  .reel-vignette.off { transition: opacity .45s ease; opacity: 0; }
+  .vids { position: absolute; left: 0; top: 0; width: 2px; height: 2px; overflow: hidden; opacity: .01; pointer-events: none; z-index: 0; }
+  .vids video { width: 2px; height: 2px; }
+
+  /* ---------- feed after the reel lands ---------- */
+  .feed { position: absolute; inset: 0; z-index: 4; visibility: hidden; will-change: transform;
+    transform-origin: 201px 389.5px; scale: .86; }                 /* starts at the reel's zoom */
+  .feed.on { visibility: visible; }
+  .feed.landing #slingCard { visibility: hidden; }                 /* while the landing zoom grows, the next card would peek in at the bottom */
+  .feed.zoom { transition: scale .7s cubic-bezier(.2,.9,.25,1); scale: 1; }
+  .fcard { position: absolute; left: 8px; width: 386px; border-radius: 20px; overflow: hidden; background: #15171c; }
+  .fcard img, .fcard video { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .fcard iframe { display: block; width: 386px; height: 643px; border: 0; background: #f4d4c2; }
+  /* feed row under each game (kit: Dev/Trial identity) */
+  .idrow { position: absolute; left: 16px; width: 370px; height: 52px; display: flex; align-items: center; gap: 10px; }
+  .idrow .av { width: 44px; height: 44px; border-radius: 50%; flex: none; overflow: hidden; display: grid; place-items: center;
+    color: #fff; font: 600 17px/24px "Poppins", sans-serif; }
+  .idrow .av img { width: 100%; height: 100%; object-fit: cover; }
+  .idrow .who { width: 174px; flex: none; display: flex; align-items: center; gap: 4px; }
+  .idrow .tc { width: 157px; flex: none; }
+  .idrow .t, .idrow .c { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .idrow .t { color: #fff; font: 600 17px/24px "Poppins", sans-serif; }
+  .idrow .c { color: #a79da0; font: 400 14px/18px "Poppins", sans-serif; }
+  .idrow .who svg { width: 13px; height: 13px; flex: none; }
+  .idrow .rx { display: flex; gap: 12px; margin-left: auto; }
+  .idrow .rx div { width: 24px; display: flex; flex-direction: column; align-items: center; }
+  .idrow .rx svg { width: 24px; height: 24px; display: block; }
+  .idrow .rx span { color: #c7bcbe; font: 400 11px/14px "Poppins", sans-serif; margin-top: 1px; }
+  .idrow.first { opacity: 0; transform: translateY(16px); }
+  .idrow.first.in { transition: opacity .4s ease, transform .5s cubic-bezier(.22,1,.36,1); opacity: 1; transform: none; }
+
+  /* hint at the foot of the welcome card: "press & hold" while the box is closed, "swipe up" once Wana is out */
+  .scrim { position: absolute; left: 0; right: 0; bottom: 0; height: 150px; pointer-events: none; opacity: 0; transition: opacity .4s ease;
+    background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,.5) 100%); }
+  .scrim.on { opacity: 1; }
+  .hint { position: absolute; left: 0; top: 583px; width: 386px; height: 46px; z-index: 5; text-align: center;
+    color: #fff; font: 500 14px/21px "Poppins", sans-serif; letter-spacing: 0; pointer-events: none;
+    text-shadow: 0 1px 6px rgba(0,0,0,.35); }
+  .hint > div { position: absolute; left: 0; right: 0; opacity: 0; transition: opacity .35s ease; }
+  .hint > div.on { opacity: 1; }
+  .hint .hold { top: 12px; }
+  .hint .hold b { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #C0F000; margin-right: 8px;
+    vertical-align: 0; animation: dot 1s ease-in-out infinite; }
+  @keyframes dot { 50% { transform: scale(1.6); opacity: .5 } }
+  .hint .swipe svg { display: block; margin: 0 auto; width: 24px; height: 24px; animation: bob 1.5s ease-in-out infinite; }
+  .hint .swipe span { display: block; }
+  @keyframes bob { 0%, 100% { transform: translateY(0); opacity: 1 } 50% { transform: translateY(-6px); opacity: .7 } }
+
+  .dock { left: 0; top: 780px; width: 402px; height: 94px; z-index: 6; pointer-events: none; }   /* fixed from the start */
+
+  /* AI cat (artifact "Wana cat · AI Create badge"): pops in, breathes; badge Grey glass, bottom left, slides AI ⇄ Create (4 s hold, 260 ms, 3 cycles, smooth) */
+  .catbtn { position: absolute; left: 322px; top: 788px; width: 64px; height: 64px; z-index: 7; cursor: pointer; --d: 260ms; --e: cubic-bezier(.2,.8,.2,1); }
+  .catbtn .cat { position: absolute; left: 0; top: 0; width: 64px; height: 64px; transform-origin: 50% 100%; opacity: 0; transform: translateY(30px) scale(.5); }
+  .catbtn.in .cat { animation: cpop .6s cubic-bezier(.34,1.56,.64,1) .15s forwards, cbreathe 3.2s ease-in-out .9s infinite; }
+  @keyframes cpop { 0% { opacity: 0; transform: translateY(30px) scale(.5) } 35% { opacity: 1 } 100% { opacity: 1; transform: none } }
+  @keyframes cbreathe { 0%, 100% { opacity: 1; transform: none } 50% { opacity: 1; transform: translateY(-.6px) scale(1.02, 1.025) } }
+  .catbtn .badge { position: absolute; left: 9px; top: 47px; transform-origin: 0 50%; opacity: 0; transform: scale(0); }
+  .catbtn.in .badge { animation: bpop .34s cubic-bezier(.34,1.56,.64,1) .7s forwards; }
+  @keyframes bpop { to { opacity: 1; transform: none } }
+  .catbtn .chip { position: relative; height: 16px; border-radius: 8px; overflow: hidden; transition: width var(--d) var(--e); font: 600 10px/16px "Poppins", sans-serif;
+    white-space: nowrap; background: rgba(32,36,48,.6); color: #fff; box-shadow: inset 0 0 0 .5px rgba(255,255,255,.16); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+  .catbtn .w { position: absolute; left: 6px; top: 0; transition: transform var(--d) var(--e), opacity calc(var(--d) * .8); }
+  .catbtn.nob .badge { visibility: hidden; }                       /* playing: the cat sits by the pills without its badge */
+  .catbtn .clip { position: absolute; left: 0; top: 0; width: 64px; height: 64px; border-radius: 50%; overflow: hidden; opacity: 0; transition: opacity .16s linear;
+    -webkit-mask-image: radial-gradient(closest-side, #000 84.6%, transparent 100%); mask-image: radial-gradient(closest-side, #000 84.6%, transparent 100%); }
+  .catbtn .clip img { position: absolute; left: -12.3px; top: -1.6px; width: 89px; height: 89px; }
+  .catbtn.clipon .clip { opacity: 1; }
+  .catbtn.clipon .cat { visibility: hidden; }                       /* like → heart eyes, save → thumbs up, then back to the cat */
+  #catM { position: absolute; left: -999px; top: 0; visibility: hidden; font: 600 10px/16px "Poppins", sans-serif; white-space: nowrap; }
+
+  /* ---------- 1213: the rest of the board (Home, Search, Chats, sheets, game details, multiplayer) ---------- */
+  .dock img { width: 402px; height: 94px; }
+  .dock .tab { position: absolute; top: 24px; width: 60px; height: 48px; pointer-events: auto; }
+  .dock.off .tab { pointer-events: none; }
+  .hs { position: absolute; appearance: none; border: 0; padding: 0; margin: 0; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .scr { position: absolute; left: 0; top: 0; width: 402px; height: 874px; z-index: 5; background: #0a0d0c; overflow: hidden;
+    visibility: hidden; opacity: 0; transition: opacity .18s ease, visibility 0s linear .18s; }
+  .scr.on { visibility: visible; opacity: 1; transition: opacity .18s ease; }
+  .scr > img { position: absolute; left: 0; top: 0; width: 402px; }
+  #scrSearch { z-index: 8; }                                       /* board: search has no tab bar */
+  .scr.chat { z-index: 8; opacity: 1; transform: translateX(100%); transition: transform .38s cubic-bezier(.2,.8,.25,1), visibility 0s linear .38s; }
+  .scr.chat.on { transform: none; transition: transform .38s cubic-bezier(.2,.8,.25,1); }
+  .fade { opacity: 0; pointer-events: none; transition: opacity .35s ease; }
+  .fade.on { opacity: 1; pointer-events: auto; }
+  .scroll { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-width: none; touch-action: pan-y; }
+  .scroll::-webkit-scrollbar { display: none; }
+  .scroll > img { display: block; width: 402px; }
+  .stick { position: absolute; left: 0; top: 0; width: 402px; height: 174px; background: 0 0 / 402px auto no-repeat; pointer-events: none; }
+  .lay { position: absolute; inset: 0; z-index: 20; visibility: hidden; transition: visibility 0s linear .36s; }
+  .lay.on { visibility: visible; transition: none; }
+  .lay.low { z-index: 9; }                                         /* under the status bar and the ··· | ⏻ capsule (board order) */
+  .lay .dim { position: absolute; inset: 0; background: rgba(0,0,0,.65); opacity: 0; transition: opacity .3s ease; }
+  .lay.on .dim { opacity: 1; }
+  .lay .pane { position: absolute; inset: 0; transform: translateY(100%); transition: transform .36s cubic-bezier(.2,.8,.25,1); pointer-events: none; }
+  .lay.on .pane { transform: none; }
+  .lay .pane > * { pointer-events: auto; }
+  .lay .pane > img.full { position: absolute; left: 0; top: 0; width: 402px; height: 874px; pointer-events: none; }
+  .lay.pop .pane { transform: none; opacity: 0; transition: opacity .2s ease; }
+  .lay.pop.on .pane { opacity: 1; }
+  .det { position: absolute; left: 0; top: 78px; width: 402px; height: 796px; border-radius: 28px 28px 0 0; overflow: hidden; }
+  .det .scroll > img { height: 1462px; }
+  .det .bar { position: absolute; left: 0; top: 712px; width: 402px; height: 84px; }
+  .car { position: absolute; left: 16px; top: 633px; width: 386px; height: 156px; }
+  .car .track { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-right: 16px; height: 140px; touch-action: pan-x pan-y; }
+  .car .track::-webkit-scrollbar { display: none; }
+  .car .track img { width: 300px; height: 140px; flex: none; scroll-snap-align: start; }
+  .car .dots { position: absolute; left: 0; top: 152px; display: flex; gap: 6px; }
+  .car .dots i { width: 4px; height: 4px; border-radius: 2px; background: rgba(255,255,255,.3); transition: width .25s ease, background .25s ease; }
+  .car .dots i.on { width: 20px; background: #fff; }
+  .flysticker { position: absolute; width: 44px; height: 44px; z-index: 30; pointer-events: none; animation: flys .55s cubic-bezier(.2,.8,.25,1) forwards; }
+  @keyframes flys { 0% { transform: scale(1) } 40% { transform: scale(1.5) } 100% { transform: translateY(-120px) scale(.6); opacity: 0 } }
+  /* the invite card (MP 2 / MP 5): live, so you can pick friends */
+  .ic { position: absolute; left: 0; bottom: 0; width: 402px; background: #141414; border-radius: 28px 28px 0 0; padding: 8px 0 40px; box-sizing: border-box;
+    display: flex; flex-direction: column; color: #fff; }
+  .ic-h { width: 36px; height: 5px; border-radius: 3px; background: #a79da0; margin: 0 auto; cursor: pointer; }
+  .ic-t { margin-top: 16px; font: 600 20px/28px "Poppins", sans-serif; text-align: center; }
+  .ic-s { margin-top: 16px; font: 400 12px/17px "Poppins", sans-serif; color: #a79da0; text-align: center; }
+  .ic-row { margin-top: 16px; display: flex; gap: 12px; padding: 0 16px; overflow-x: auto; scrollbar-width: none; touch-action: pan-x; }
+  .ic-row::-webkit-scrollbar { display: none; }
+  .ic-c { width: 64px; flex: none; display: flex; flex-direction: column; align-items: center; cursor: pointer; padding-top: 2px; }
+  .ic-c .a { position: relative; width: 52px; height: 52px; border-radius: 26px; }
+  .ic-c .a img { width: 52px; height: 52px; border-radius: 26px; }
+  .ic-c.sel .a img { box-shadow: 0 0 0 2px #fff; }
+  .ic-c .ck { position: absolute; left: 35px; top: 35px; width: 20px; height: 20px; border-radius: 10px; background: #fff; box-shadow: 0 0 0 2px #141414;
+    display: none; place-items: center; }
+  .ic-c.sel .ck { display: grid; }
+  .ic-c .n { margin-top: 6px; width: 64px; font: 400 12px/17px "Poppins", sans-serif; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ic-c.sel .n { font-weight: 600; }
+  .ic-c .s { margin-top: 6px; font: 400 11px/15px "Poppins", sans-serif; color: #a79da0; }
+  .ic-c .s.j { color: #fff; font-weight: 500; }
+  .ic-fx { margin: 16px 16px 0; width: 370px; height: 75px; }
+  .ic-b { margin: 16px 16px 0; height: 52px; border: 0; border-radius: 16px; background: #fff; color: #000; font: 600 15px/21px "Poppins", sans-serif; cursor: pointer; }
+  .sbt { opacity: 0; transition: opacity .18s ease; }
+  .sbt.on { opacity: 1; }
+  .sbt img { position: absolute; left: 0; top: 0; width: 402px; height: 62px; }
+  .sbt i { position: absolute; left: 139px; top: 14px; width: 125px; height: 37px; border-radius: 18.5px; background: #000; }
+  #sbF { transition: opacity .18s ease; }
+  .pill { position: absolute; left: 190px; top: 48px; width: 127px; height: 72px; z-index: 10; }
+  .hintb { position: absolute; left: 201px; top: 92px; width: 208px; height: 80px; z-index: 10; pointer-events: none; }
+
+  /* ---------- playing (board: Play · playing → loading → Play now → Full game) ---------- */
+  .dock, .catbtn, #slingRow { transition: opacity .25s ease; }
+  .off { opacity: 0 !important; pointer-events: none !important; }
+  /* while the feed moves the tab bar tucks in a little (iOS 26 style), then springs back */
+  .dock { transform-origin: 161px 48px; transition: opacity .25s ease, transform .5s cubic-bezier(.3,1.45,.5,1); }
+  .dock.mini { transform: scale(.88); transition: opacity .25s ease, transform .32s cubic-bezier(.2,.8,.3,1); }
+  .sw { opacity: 0; visibility: hidden; pointer-events: none;
+    transition: opacity .25s ease, transform .45s cubic-bezier(.22,1,.36,1), visibility 0s linear .25s; }
+  .sw.on { opacity: 1; visibility: visible; pointer-events: auto; transform: none !important;
+    transition: opacity .25s ease .05s, transform .45s cubic-bezier(.22,1,.36,1); }
+  .pg { position: absolute; left: 0; top: 0; width: 386px; height: 643px; border-radius: 20px; overflow: hidden;   /* lives in the card; full screen moves it up to the phone */
+    background: #0d0b1e; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .28s ease, visibility 0s linear .28s; }
+  .pg.on { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .28s ease; }
+  .pg.full { z-index: 8; }
+  .pg .host { position: absolute; inset: 0; overflow: hidden; }
+  .prow { position: absolute; left: 16px; top: 1528px; width: 370px; height: 52px; z-index: 6; display: flex; align-items: center; gap: 10px;
+    transform: translateY(6px); }
+  .prow button { appearance: none; padding: 0; margin: 0; cursor: pointer; flex: none; }
+  .prow .back { width: 44px; height: 44px; border-radius: 22px; display: grid; place-items: center; box-sizing: border-box;
+    background: rgba(0,0,0,.2); border: .5px solid rgba(255,255,255,.16); }
+  .prow .back svg { width: 22px; height: 22px; display: block; }
+  .prow .name { width: 132px; flex: none; display: flex; align-items: center; gap: 4px; }
+  .prow .tc { width: 115px; flex: none; }
+  .prow .t, .prow .c { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .prow .t { color: #fff; font: 600 17px/24px "Poppins", sans-serif; }
+  .prow .c { color: #a79da0; font: 400 14px/18px "Poppins", sans-serif; }
+  .prow .name svg { width: 13px; height: 13px; flex: none; }
+  .prow .get { width: 174px; height: 44px; border: 0; border-radius: 11px; background: #fff; color: #000; display: flex; align-items: center;
+    justify-content: center; gap: 6px; font: 600 15px/18px "Poppins", sans-serif; font-variant-numeric: tabular-nums; transition: opacity .2s ease; }
+  .prow .get.load { opacity: .5; pointer-events: none; }
+  .prow .get svg { display: block; flex: none; }
+  .prow .get .sp { animation: spin .8s steps(8) infinite; }
+  @keyframes spin { to { transform: rotate(360deg) } }
+  .pacts { position: absolute; left: 16px; top: 794px; display: flex; gap: 6px; z-index: 6; transform: translateY(10px); }
+  .pacts button { appearance: none; position: relative; width: 68px; height: 44px; border: 0; border-radius: 22px; padding: 0; background: #1a1a1a; cursor: pointer; }
+  .pacts svg { position: absolute; left: 17px; top: 12px; width: 20px; height: 20px; }
+  .pacts span { position: absolute; left: 43px; top: 13px; color: #c7bcbe; font: 400 12px/18px "Poppins", sans-serif; }
+  .cap { position: absolute; left: 305px; top: 68px; width: 84px; height: 32px; box-sizing: border-box; border-radius: 18px; z-index: 10;
+    background: rgba(24,24,28,.4); border: .5px solid rgba(255,255,255,.25); }
+  .cap button { appearance: none; position: absolute; top: 0; height: 31px; border: 0; padding: 0; background: none; cursor: pointer; }
+  .cap .more { left: 0; width: 43px; } .cap .exit { left: 44px; width: 39px; }
+  .cap .more svg { position: absolute; left: 10.5px; top: 5.5px; width: 21px; height: 21px; }
+  .cap .exit svg { position: absolute; left: 10.5px; top: 6.5px; width: 19px; height: 19px; }
+  /* like / save: on states from the board (Play · Like, Play · Save); the icon pops */
+  [data-k] { cursor: pointer; }
+  [data-k] svg { transition: transform .35s cubic-bezier(.3,1.8,.5,1); }
+  [data-k].pop svg { transform: scale(1.25); transition: transform .12s ease-out; }
+  .cap i { position: absolute; left: 42.5px; top: 7.5px; width: 1px; height: 17px; background: rgba(255,255,255,.3); }
+
+  /* ---------- 1214: Play top bar (board row "Play - Top bar · Reward + Post") ----------
+     swipe down → it slides in above the card (the card's top edge moves down 40px); swipe up or play a game → gone (immersive) */
+  .fcard { clip-path: inset(-220px 0 -220px 0 round 0); transition: clip-path .34s cubic-bezier(.2,.8,.25,1); }
+  .feed.tb .fcard { clip-path: inset(40px 0 -220px 0 round 20px 20px 0 0); }
+  .tbar { position: absolute; left: 0; top: 62px; width: 402px; height: 44px; z-index: 5; pointer-events: none;
+    opacity: 0; transform: translateY(-10px); transition: opacity .22s ease, transform .34s cubic-bezier(.2,.8,.25,1); }
+  .tbar.on { opacity: 1; transform: none; pointer-events: auto; }
+  .tbar .gl { position: absolute; top: 2px; width: 40px; height: 40px; border-radius: 20px; padding: 0; border: 0; cursor: pointer;
+    appearance: none; -webkit-tap-highlight-color: transparent;
+    background: rgba(32,36,48,.6); box-shadow: inset 0 0 0 1px rgba(255,255,255,.16), 0 5px 16px rgba(0,0,0,.22);
+    -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); transition: transform .3s cubic-bezier(.3,1.6,.5,1); }
+  .tbar .gl:active { transform: scale(.9); transition-duration: .1s; }
+  .tbar .gift { left: 16px; } .tbar .post { right: 16px; }
+  .tbar .gl svg { position: absolute; display: block; }
+  .tbar .ring { left: 0; top: 0; width: 40px; height: 40px; transform: rotate(-90deg); }
+  .tbar .ring circle { fill: none; stroke-width: 2; }
+  .tbar .ring .tr { stroke: rgba(255,255,255,.16); }
+  .tbar .ring .pr { stroke: #fff; stroke-linecap: round; transition: stroke-dashoffset .5s ease; }
+  .tbar .gift .gi { left: 12px; top: 12px; width: 16px; height: 16px; }
+  .tbar .gift.gain .gi { animation: gain .7s cubic-bezier(.3,1.6,.5,1); }
+  @keyframes gain { 0% { transform: scale(1) } 35% { transform: scale(1.45) rotate(-10deg) } 65% { transform: scale(.92) rotate(6deg) } 100% { transform: none } }
+  .tbar .post .gi { left: 10px; top: 10px; width: 20px; height: 20px; }
+  .tbar .mark { position: absolute; left: 161px; top: 13px; width: 80px; height: 17px; display: block; }
+
+  .replay { appearance: none; border: 0; border-radius: 16px; padding: 10px 18px; background: #fff; color: #000;
+    font: 600 14px/20px "Poppins", sans-serif; cursor: pointer; }
+  .note { color: #a79da0; font-size: 12px; }
+
+  /* ---------- on a phone: the demo is the screen (no frame, no Replay); reload to watch it again ---------- */
+  html.mob, html.mob body { background: #000; }
+  html.mob .wrap { display: block; }
+  html.mob .phone-box { position: absolute; left: 0; top: 0; }
+  html.mob .phone { border-radius: 0; box-shadow: none; }
+  html.mob .statusbar, html.mob .replay, html.mob .note { display: none; }
+  #sa { position: fixed; left: 0; top: 0; width: 0; height: 0; padding-top: env(safe-area-inset-top, 0px); visibility: hidden; pointer-events: none; }
+  /* phone browser: the document is made taller, one swipe up hides the browser bars, then it locks there (html.xfs) — as in the 1205 demo */
+  html.xfs, html.xfs body { height: auto; overflow: visible; }
+  html.xfs { scrollbar-width: none; } html.xfs::-webkit-scrollbar { display: none; }
+  .xfs-tall { width: 1px; height: calc(100vh + 5000px); pointer-events: none; }
+  .xfs-ov { position: fixed; left: 0; top: 0; width: 100%; height: 100lvh; z-index: 200; background: rgba(11,12,14,.94); display: flex; align-items: center; justify-content: center; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
+  .xfs-in { display: flex; flex-direction: column; align-items: center; color: #fff; pointer-events: none; text-align: center; margin-top: -22vh; }
+  .xfs-in svg { animation: xfsup 1.4s cubic-bezier(.4,0,.2,1) infinite; }
+  .xfs-in b { font-weight: 600; font-size: 26px; line-height: 32px; margin-top: 22px; }
+  .xfs-in span { font-size: 16px; line-height: 22px; color: rgba(255,255,255,.66); margin-top: 4px; }
+  @keyframes xfsup { 0% { transform: translateY(10px); opacity: 0; } 40% { opacity: 1; } 100% { transform: translateY(-14px); opacity: 0; } }
+  .xfs-ov button { position: absolute; left: 50%; top: calc(100svh - 84px); transform: translateX(-50%); appearance: none; border: 0; background: none; color: rgba(255,255,255,.6); font: 500 15px/44px "Poppins", sans-serif; padding: 0 24px; }
+  html.xfs-on .xfs-ov { display: none; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <filter id="mb" x="-2%" y="-10%" width="104%" height="120%"><feGaussianBlur id="mbBlur" stdDeviation="0 0"/></filter>
+</svg>
+<div class="wrap">
+  <div class="phone-box" id="box">
+    <div class="phone" id="phone">
+      <img class="abs bg" src="r1210/img/bg.webp" alt="">
+
+      <div class="vids" id="vids"></div>
+      <canvas class="reel" id="reel" width="804" height="1748"></canvas>
+      <div class="reel-vignette" id="vignette"></div>
+
+      <div class="feed" id="feed">
+        <div class="fcard welcome" id="welcome" style="top:68px;height:643px">
+          <iframe id="game" src="r1210/game/welcome-game.html" title="Welcome to Wanaka game" scrolling="no"></iframe>
+          <div class="scrim" id="scrim"></div>
+          <div class="hint">
+            <div class="hold" id="holdHint"><b></b>Press &amp; hold to help Wana out</div>
+            <div class="swipe" id="swipeHint">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M18 15L12 9L6 15" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>swipe up to start</span>
+            </div>
+          </div>
+        </div>
+        <div class="idrow first" data-g="welcome" style="top:724px"><div class="av"><img src="r1210/img/av-wanaka.webp" alt="Wanaka"></div><div class="who"><div class="tc"><div class="t">Welcome to Wanaka</div><div class="c">Wanaka Official</div></div><svg viewBox="0 0 13 13" fill="none"><path transform="translate(4 3)" d="M0.163835 6.66381C-0.00545198 6.83308 -0.0435476 7.02776 0.0495432 7.24778C0.142677 7.46781 0.307724 7.57782 0.544681 7.57782C0.697036 7.57782 0.823986 7.52706 0.925526 7.4255L4.17555 4.17556C4.27712 4.07399 4.32792 3.94703 4.32792 3.79466C4.32792 3.64234 4.27712 3.51537 4.17555 3.41381L0.925526 0.163837C0.756277 -0.00544977 0.561619 -0.0435506 0.341556 0.0495457C0.121499 0.142642 0.011464 0.307688 0.011464 0.544683C0.011464 0.697038 0.0622564 0.823983 0.163835 0.925529L3.03302 3.79466L0.163835 6.66381Z" fill="#A79DA0"/></svg></div><div class="rx"><div data-k="like"><svg viewBox="0 0 24 24" fill="none" aria-label="heart"><g transform="translate(.56 1.9)"><path d="M13.2187 3.2813C14.0938 2.40623 15.1485 1.9687 16.3828 1.9687C17.6172 1.9687 18.6797 2.41403 19.5703 3.3047C20.461 4.1953 20.9063 5.2578 20.9063 6.4922C20.9063 7.7265 20.4688 8.7812 19.5937 9.6563C18.875 10.375 16.1562 13.0938 11.4375 17.8125C11.0312 17.4062 9.8359 16.2109 7.8516 14.2266C5.8672 12.2422 4.35937 10.7188 3.3281 9.6563C2.42183 8.7812 1.9687 7.7265 1.9687 6.4922C1.9687 5.2578 2.41403 4.1953 3.3047 3.3047C4.1953 2.41403 5.2578 1.9687 6.4922 1.9687C7.72653 1.9687 8.78123 2.40623 9.6563 3.2813L10.7344 4.3594C10.9219 4.54687 11.1562 4.6406 11.4375 4.6406C11.7188 4.6406 11.9531 4.54687 12.1406 4.3594L13.2187 3.2813ZM21 11.0625C22.25 9.8125 22.875 8.2891 22.875 6.4922C22.875 4.69533 22.2422 3.16407 20.9766 1.8984C19.7109 0.6328 18.1797 0 16.3828 0C14.5859 0 13.0625 0.625 11.8125 1.875L11.4375 2.25L11.0625 1.875C9.8125 0.625 8.28907 0 6.4922 0C4.69533 0 3.16407 0.6328 1.8984 1.8984C0.6328 3.16407 0 4.69533 0 6.4922C0 8.2891 0.625 9.8125 1.875 11.0625C2.59373 11.7812 5.54687 14.7344 10.7344 19.9219C10.9219 20.1094 11.1562 20.2031 11.4375 20.2031C11.7188 20.2031 11.9531 20.1094 12.1406 19.9219C12.6093 19.4531 13.914 18.1484 16.0547 16.0078C18.1953 13.8672 19.8437 12.2188 21 11.0625Z" fill="#fff"/></g></svg><span>0</span></div><div><svg viewBox="0 0 24 24" fill="none" aria-label="comments"><g transform="translate(2.01 2.01)"><path d="M18.0108 9.5156C18.0108 11.5469 17.2842 13.2969 15.8311 14.7656C14.378 16.2343 12.5889 16.9687 10.464 16.9687C9.30768 16.9687 8.19828 16.7031 7.13579 16.1719C6.82333 16.0156 6.51083 16.0312 6.19829 16.2187C5.72956 16.375 4.52646 16.7656 2.58899 17.3906L3.85459 13.5937C3.94832 13.3437 3.93269 13.0937 3.80769 12.8437C3.27642 11.7812 3.01079 10.625 3.01079 9.375C3.01079 7.40627 3.72173 5.6797 5.14359 4.1953C6.56546 2.7109 8.38578 1.9687 10.6046 1.9687C12.6358 1.9687 14.3389 2.65623 15.714 4.0313C17.0889 5.40623 17.8545 7.04683 18.0108 8.9531L17.9171 9.375C17.9171 9.375 17.9327 9.3438 17.964 9.2813L18.0108 9.0937C18.0108 9.1562 18.0108 9.2188 18.0108 9.2813C18.0108 9.3438 18.0108 9.3984 18.0108 9.4453C18.0108 9.4922 18.0108 9.5156 18.0108 9.5156ZM10.464 18.9844C13.1202 18.9844 15.3702 18.0547 17.214 16.1953C19.0577 14.336 19.9796 12.0938 19.9796 9.4687C19.9796 9.125 19.9796 8.9375 19.9796 8.9063C19.8546 6.46877 18.8858 4.375 17.0733 2.625C15.2608 0.875 13.0733 0 10.5108 0C7.88579 0 5.64363 0.92187 3.78429 2.7656C1.92489 4.6094 0.995189 6.84377 0.995189 9.4687C0.995189 10.8438 1.27646 12.1407 1.83899 13.3594L0.0576886 18.6563C-0.0673114 19.0625 0.0108286 19.4062 0.292089 19.6875C0.573359 19.9688 0.917089 20.0469 1.32329 19.9219C3.85456 19.0782 5.62019 18.4844 6.62019 18.1406C7.83893 18.7031 9.12018 18.9844 10.464 18.9844Z" fill="#fff"/></g></svg><span>0</span></div><div data-k="save"><svg viewBox="0 0 24 24" fill="none" aria-label="star"><g transform="translate(1.34 1.73)"><path d="M10.6572 1.14286L13.5715 7.14286L20.1715 8.17139L15.3715 12.8L16.4857 19.4L10.6572 16.3142L4.82861 19.4L5.94289 12.8L1.14289 8.17139L7.74289 7.14286L10.6572 1.14286Z" stroke-width="2.28572" stroke-linecap="round" stroke-linejoin="round" stroke="#fff" fill="none"/></g></svg><span>0</span></div><div><svg viewBox="0 0 24 24" fill="none" aria-label="share"><g transform="translate(1.95 1.95)"><path d="M12.042 1.05H17.55C18.378 1.05 19.05 1.71 19.05 2.55V8.046M10.95 9.15L17.634 2.454M19.05 13.05V13.65C19.05 15.0822 18.4811 16.4557 17.4684 17.4684C16.4557 18.4811 15.0822 19.05 13.65 19.05H6.45C5.01783 19.05 3.64432 18.4811 2.63162 17.4684C1.61893 16.4557 1.05 15.0822 1.05 13.65V6.45C1.05 5.01783 1.61893 3.64432 2.63162 2.63162C3.64432 1.61893 5.01783 1.05 6.45 1.05H7.05" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" stroke="#fff" fill="none"/></g></svg><span>0</span></div></div></div>
+        <div class="fcard" id="slingCard" style="top:876px;height:643px"><video id="nextVid" src="r1127/vid/sling.mp4" poster="r1210/img/game-sling.webp" muted loop playsinline autoplay preload="auto"></video><div class="pg" id="pg"><div class="host" id="ghost"></div></div></div>
+        <div class="idrow" id="slingRow" data-g="sling" style="top:1532px"><div class="av" style="background:#21997f">L</div><div class="who"><div class="tc"><div class="t">Slingshot Menace</div><div class="c">Leon</div></div><svg viewBox="0 0 13 13" fill="none"><path transform="translate(4 3)" d="M0.163835 6.66381C-0.00545198 6.83308 -0.0435476 7.02776 0.0495432 7.24778C0.142677 7.46781 0.307724 7.57782 0.544681 7.57782C0.697036 7.57782 0.823986 7.52706 0.925526 7.4255L4.17555 4.17556C4.27712 4.07399 4.32792 3.94703 4.32792 3.79466C4.32792 3.64234 4.27712 3.51537 4.17555 3.41381L0.925526 0.163837C0.756277 -0.00544977 0.561619 -0.0435506 0.341556 0.0495457C0.121499 0.142642 0.011464 0.307688 0.011464 0.544683C0.011464 0.697038 0.0622564 0.823983 0.163835 0.925529L3.03302 3.79466L0.163835 6.66381Z" fill="#A79DA0"/></svg></div><div class="rx"><div data-k="like"><svg viewBox="0 0 24 24" fill="none" aria-label="heart"><g transform="translate(.56 1.9)"><path d="M13.2187 3.2813C14.0938 2.40623 15.1485 1.9687 16.3828 1.9687C17.6172 1.9687 18.6797 2.41403 19.5703 3.3047C20.461 4.1953 20.9063 5.2578 20.9063 6.4922C20.9063 7.7265 20.4688 8.7812 19.5937 9.6563C18.875 10.375 16.1562 13.0938 11.4375 17.8125C11.0312 17.4062 9.8359 16.2109 7.8516 14.2266C5.8672 12.2422 4.35937 10.7188 3.3281 9.6563C2.42183 8.7812 1.9687 7.7265 1.9687 6.4922C1.9687 5.2578 2.41403 4.1953 3.3047 3.3047C4.1953 2.41403 5.2578 1.9687 6.4922 1.9687C7.72653 1.9687 8.78123 2.40623 9.6563 3.2813L10.7344 4.3594C10.9219 4.54687 11.1562 4.6406 11.4375 4.6406C11.7188 4.6406 11.9531 4.54687 12.1406 4.3594L13.2187 3.2813ZM21 11.0625C22.25 9.8125 22.875 8.2891 22.875 6.4922C22.875 4.69533 22.2422 3.16407 20.9766 1.8984C19.7109 0.6328 18.1797 0 16.3828 0C14.5859 0 13.0625 0.625 11.8125 1.875L11.4375 2.25L11.0625 1.875C9.8125 0.625 8.28907 0 6.4922 0C4.69533 0 3.16407 0.6328 1.8984 1.8984C0.6328 3.16407 0 4.69533 0 6.4922C0 8.2891 0.625 9.8125 1.875 11.0625C2.59373 11.7812 5.54687 14.7344 10.7344 19.9219C10.9219 20.1094 11.1562 20.2031 11.4375 20.2031C11.7188 20.2031 11.9531 20.1094 12.1406 19.9219C12.6093 19.4531 13.914 18.1484 16.0547 16.0078C18.1953 13.8672 19.8437 12.2188 21 11.0625Z" fill="#fff"/></g></svg><span>0</span></div><div><svg viewBox="0 0 24 24" fill="none" aria-label="comments"><g transform="translate(2.01 2.01)"><path d="M18.0108 9.5156C18.0108 11.5469 17.2842 13.2969 15.8311 14.7656C14.378 16.2343 12.5889 16.9687 10.464 16.9687C9.30768 16.9687 8.19828 16.7031 7.13579 16.1719C6.82333 16.0156 6.51083 16.0312 6.19829 16.2187C5.72956 16.375 4.52646 16.7656 2.58899 17.3906L3.85459 13.5937C3.94832 13.3437 3.93269 13.0937 3.80769 12.8437C3.27642 11.7812 3.01079 10.625 3.01079 9.375C3.01079 7.40627 3.72173 5.6797 5.14359 4.1953C6.56546 2.7109 8.38578 1.9687 10.6046 1.9687C12.6358 1.9687 14.3389 2.65623 15.714 4.0313C17.0889 5.40623 17.8545 7.04683 18.0108 8.9531L17.9171 9.375C17.9171 9.375 17.9327 9.3438 17.964 9.2813L18.0108 9.0937C18.0108 9.1562 18.0108 9.2188 18.0108 9.2813C18.0108 9.3438 18.0108 9.3984 18.0108 9.4453C18.0108 9.4922 18.0108 9.5156 18.0108 9.5156ZM10.464 18.9844C13.1202 18.9844 15.3702 18.0547 17.214 16.1953C19.0577 14.336 19.9796 12.0938 19.9796 9.4687C19.9796 9.125 19.9796 8.9375 19.9796 8.9063C19.8546 6.46877 18.8858 4.375 17.0733 2.625C15.2608 0.875 13.0733 0 10.5108 0C7.88579 0 5.64363 0.92187 3.78429 2.7656C1.92489 4.6094 0.995189 6.84377 0.995189 9.4687C0.995189 10.8438 1.27646 12.1407 1.83899 13.3594L0.0576886 18.6563C-0.0673114 19.0625 0.0108286 19.4062 0.292089 19.6875C0.573359 19.9688 0.917089 20.0469 1.32329 19.9219C3.85456 19.0782 5.62019 18.4844 6.62019 18.1406C7.83893 18.7031 9.12018 18.9844 10.464 18.9844Z" fill="#fff"/></g></svg><span>0</span></div><div data-k="save"><svg viewBox="0 0 24 24" fill="none" aria-label="star"><g transform="translate(1.34 1.73)"><path d="M10.6572 1.14286L13.5715 7.14286L20.1715 8.17139L15.3715 12.8L16.4857 19.4L10.6572 16.3142L4.82861 19.4L5.94289 12.8L1.14289 8.17139L7.74289 7.14286L10.6572 1.14286Z" stroke-width="2.28572" stroke-linecap="round" stroke-linejoin="round" stroke="#fff" fill="none"/></g></svg><span>0</span></div><div><svg viewBox="0 0 24 24" fill="none" aria-label="share"><g transform="translate(1.95 1.95)"><path d="M12.042 1.05H17.55C18.378 1.05 19.05 1.71 19.05 2.55V8.046M10.95 9.15L17.634 2.454M19.05 13.05V13.65C19.05 15.0822 18.4811 16.4557 17.4684 17.4684C16.4557 18.4811 15.0822 19.05 13.65 19.05H6.45C5.01783 19.05 3.64432 18.4811 2.63162 17.4684C1.61893 16.4557 1.05 15.0822 1.05 13.65V6.45C1.05 5.01783 1.61893 3.64432 2.63162 2.63162C3.64432 1.61893 5.01783 1.05 6.45 1.05H7.05" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" stroke="#fff" fill="none"/></g></svg><span>0</span></div></div></div>
+        <div class="prow sw" id="prow">
+          <button class="back" id="pBack" aria-label="Return to preview"><svg viewBox="0 0 22 22" fill="none"><path d="M3.65226 12.289C3.42309 12.289 3.21541 12.3821 3.0292 12.5683C2.843 12.7545 2.74989 12.9694 2.74989 13.2129C2.74989 13.4564 2.843 13.6713 3.0292 13.8574C3.21541 14.0436 3.42309 14.1367 3.65226 14.1367H8.24989V18.7344C8.24989 18.9635 8.343 19.1713 8.5292 19.3574C8.71541 19.5436 8.93024 19.6367 9.1737 19.6367C9.41717 19.6367 9.63203 19.5436 9.81821 19.3574C10.0044 19.1713 10.0975 18.9635 10.0975 18.7344V13.2344C10.0975 12.9765 10.0044 12.7545 9.81821 12.5683C9.63203 12.3821 9.41002 12.289 9.15226 12.289H3.65226ZM18.3475 10.4844C18.5767 10.4844 18.7844 10.3912 18.9706 10.2051C19.1567 10.0189 19.2499 9.80402 19.2499 9.56056C19.2499 9.317 19.1567 9.1022 18.9706 8.91605C18.7844 8.72985 18.5767 8.63674 18.3475 8.63674H13.7499V4.03902C13.7499 3.80985 13.6568 3.6022 13.4706 3.41605C13.2844 3.22985 13.0695 3.13674 12.8261 3.13674C12.5826 3.13674 12.3677 3.22985 12.1816 3.41605C11.9954 3.6022 11.9023 3.80985 11.9023 4.03902V9.53902C11.9023 9.79688 11.9954 10.0189 12.1816 10.2051C12.3677 10.3912 12.5898 10.4844 12.8475 10.4844H18.3475ZM12.203 8.89451C11.9166 9.18097 11.845 9.51757 11.9881 9.90431C12.1314 10.291 12.4179 10.4844 12.8475 10.4844C13.0767 10.4844 13.2916 10.3841 13.4921 10.1836L19.8944 3.78125C20.1809 3.49476 20.2454 3.16534 20.0878 2.79299C19.9302 2.42058 19.6509 2.23438 19.2499 2.23438C18.992 2.23438 18.7773 2.32033 18.6054 2.49223L12.203 8.89451ZM2.10538 18.9922C1.8189 19.2787 1.75443 19.608 1.91197 19.9805C2.06958 20.3528 2.34889 20.539 2.74989 20.539C3.00772 20.539 3.22256 20.4531 3.3944 20.2812L9.79676 13.8789C10.0832 13.5924 10.1548 13.2559 10.0116 12.8692C9.86835 12.4824 9.58189 12.289 9.15226 12.289C8.92309 12.289 8.70823 12.3893 8.50766 12.5899L2.10538 18.9922Z" fill="white"/></svg></button>
+          <div class="name"><div class="tc"><div class="t">Slingshot Menace</div><div class="c">Leon</div></div><svg viewBox="0 0 13 13" fill="none"><path transform="translate(4 3)" d="M0.163835 6.66381C-0.00545198 6.83308 -0.0435476 7.02776 0.0495432 7.24778C0.142677 7.46781 0.307724 7.57782 0.544681 7.57782C0.697036 7.57782 0.823986 7.52706 0.925526 7.4255L4.17555 4.17556C4.27712 4.07399 4.32792 3.94703 4.32792 3.79466C4.32792 3.64234 4.27712 3.51537 4.17555 3.41381L0.925526 0.163837C0.756277 -0.00544977 0.561619 -0.0435506 0.341556 0.0495457C0.121499 0.142642 0.011464 0.307688 0.011464 0.544683C0.011464 0.697038 0.0622564 0.823983 0.163835 0.925529L3.03302 3.79466L0.163835 6.66381Z" fill="#A79DA0"/></svg></div>
+          <button class="get" id="pGet"></button>
+        </div>
+        <div class="fcard" id="feastCard" style="top:1684px;height:643px"><video id="vid3" src="r1127/vid/feast.mp4" poster="r1127/vid/feast.webp" muted loop playsinline preload="auto"></video></div>
+        <div class="idrow" id="feastRow" data-g="feast" style="top:2340px"><div class="av"><img src="r1210/img/av-wanaka.webp" alt="Wanaka"></div><div class="who"><div class="tc"><div class="t">Deep Feast</div><div class="c">Wanaka</div></div><svg viewBox="0 0 13 13" fill="none"><path transform="translate(4 3)" d="M0.163835 6.66381C-0.00545198 6.83308 -0.0435476 7.02776 0.0495432 7.24778C0.142677 7.46781 0.307724 7.57782 0.544681 7.57782C0.697036 7.57782 0.823986 7.52706 0.925526 7.4255L4.17555 4.17556C4.27712 4.07399 4.32792 3.94703 4.32792 3.79466C4.32792 3.64234 4.27712 3.51537 4.17555 3.41381L0.925526 0.163837C0.756277 -0.00544977 0.561619 -0.0435506 0.341556 0.0495457C0.121499 0.142642 0.011464 0.307688 0.011464 0.544683C0.011464 0.697038 0.0622564 0.823983 0.163835 0.925529L3.03302 3.79466L0.163835 6.66381Z" fill="#A79DA0"/></svg></div><div class="rx"><div data-k="like"><svg viewBox="0 0 24 24" fill="none" aria-label="heart"><g transform="translate(.56 1.9)"><path d="M13.2187 3.2813C14.0938 2.40623 15.1485 1.9687 16.3828 1.9687C17.6172 1.9687 18.6797 2.41403 19.5703 3.3047C20.461 4.1953 20.9063 5.2578 20.9063 6.4922C20.9063 7.7265 20.4688 8.7812 19.5937 9.6563C18.875 10.375 16.1562 13.0938 11.4375 17.8125C11.0312 17.4062 9.8359 16.2109 7.8516 14.2266C5.8672 12.2422 4.35937 10.7188 3.3281 9.6563C2.42183 8.7812 1.9687 7.7265 1.9687 6.4922C1.9687 5.2578 2.41403 4.1953 3.3047 3.3047C4.1953 2.41403 5.2578 1.9687 6.4922 1.9687C7.72653 1.9687 8.78123 2.40623 9.6563 3.2813L10.7344 4.3594C10.9219 4.54687 11.1562 4.6406 11.4375 4.6406C11.7188 4.6406 11.9531 4.54687 12.1406 4.3594L13.2187 3.2813ZM21 11.0625C22.25 9.8125 22.875 8.2891 22.875 6.4922C22.875 4.69533 22.2422 3.16407 20.9766 1.8984C19.7109 0.6328 18.1797 0 16.3828 0C14.5859 0 13.0625 0.625 11.8125 1.875L11.4375 2.25L11.0625 1.875C9.8125 0.625 8.28907 0 6.4922 0C4.69533 0 3.16407 0.6328 1.8984 1.8984C0.6328 3.16407 0 4.69533 0 6.4922C0 8.2891 0.625 9.8125 1.875 11.0625C2.59373 11.7812 5.54687 14.7344 10.7344 19.9219C10.9219 20.1094 11.1562 20.2031 11.4375 20.2031C11.7188 20.2031 11.9531 20.1094 12.1406 19.9219C12.6093 19.4531 13.914 18.1484 16.0547 16.0078C18.1953 13.8672 19.8437 12.2188 21 11.0625Z" fill="#fff"/></g></svg><span>0</span></div><div><svg viewBox="0 0 24 24" fill="none" aria-label="comments"><g transform="translate(2.01 2.01)"><path d="M18.0108 9.5156C18.0108 11.5469 17.2842 13.2969 15.8311 14.7656C14.378 16.2343 12.5889 16.9687 10.464 16.9687C9.30768 16.9687 8.19828 16.7031 7.13579 16.1719C6.82333 16.0156 6.51083 16.0312 6.19829 16.2187C5.72956 16.375 4.52646 16.7656 2.58899 17.3906L3.85459 13.5937C3.94832 13.3437 3.93269 13.0937 3.80769 12.8437C3.27642 11.7812 3.01079 10.625 3.01079 9.375C3.01079 7.40627 3.72173 5.6797 5.14359 4.1953C6.56546 2.7109 8.38578 1.9687 10.6046 1.9687C12.6358 1.9687 14.3389 2.65623 15.714 4.0313C17.0889 5.40623 17.8545 7.04683 18.0108 8.9531L17.9171 9.375C17.9171 9.375 17.9327 9.3438 17.964 9.2813L18.0108 9.0937C18.0108 9.1562 18.0108 9.2188 18.0108 9.2813C18.0108 9.3438 18.0108 9.3984 18.0108 9.4453C18.0108 9.4922 18.0108 9.5156 18.0108 9.5156ZM10.464 18.9844C13.1202 18.9844 15.3702 18.0547 17.214 16.1953C19.0577 14.336 19.9796 12.0938 19.9796 9.4687C19.9796 9.125 19.9796 8.9375 19.9796 8.9063C19.8546 6.46877 18.8858 4.375 17.0733 2.625C15.2608 0.875 13.0733 0 10.5108 0C7.88579 0 5.64363 0.92187 3.78429 2.7656C1.92489 4.6094 0.995189 6.84377 0.995189 9.4687C0.995189 10.8438 1.27646 12.1407 1.83899 13.3594L0.0576886 18.6563C-0.0673114 19.0625 0.0108286 19.4062 0.292089 19.6875C0.573359 19.9688 0.917089 20.0469 1.32329 19.9219C3.85456 19.0782 5.62019 18.4844 6.62019 18.1406C7.83893 18.7031 9.12018 18.9844 10.464 18.9844Z" fill="#fff"/></g></svg><span>0</span></div><div data-k="save"><svg viewBox="0 0 24 24" fill="none" aria-label="star"><g transform="translate(1.34 1.73)"><path d="M10.6572 1.14286L13.5715 7.14286L20.1715 8.17139L15.3715 12.8L16.4857 19.4L10.6572 16.3142L4.82861 19.4L5.94289 12.8L1.14289 8.17139L7.74289 7.14286L10.6572 1.14286Z" stroke-width="2.28572" stroke-linecap="round" stroke-linejoin="round" stroke="#fff" fill="none"/></g></svg><span>0</span></div><div><svg viewBox="0 0 24 24" fill="none" aria-label="share"><g transform="translate(1.95 1.95)"><path d="M12.042 1.05H17.55C18.378 1.05 19.05 1.71 19.05 2.55V8.046M10.95 9.15L17.634 2.454M19.05 13.05V13.65C19.05 15.0822 18.4811 16.4557 17.4684 17.4684C16.4557 18.4811 15.0822 19.05 13.65 19.05H6.45C5.01783 19.05 3.64432 18.4811 2.63162 17.4684C1.61893 16.4557 1.05 15.0822 1.05 13.65V6.45C1.05 5.01783 1.61893 3.64432 2.63162 2.63162C3.64432 1.61893 5.01783 1.05 6.45 1.05H7.05" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" stroke="#fff" fill="none"/></g></svg><span>0</span></div></div></div>
+      </div>
+
+      <!-- 1214: Play top bar · reward (gift + ring) · wanaka · Post (+); only while you swipe down, never while playing -->
+      <div class="tbar" id="tbar">
+        <button class="gl gift" id="tbGift" aria-label="Rewards"><svg class="ring" viewBox="0 0 40 40"><circle class="tr" cx="20" cy="20" r="15"/><circle class="pr" id="tbRing" cx="20" cy="20" r="15" stroke-dasharray="94.25" stroke-dashoffset="37.7"/></svg><svg class="gi" viewBox="0 0 22 22" fill="none" stroke="white" stroke-width="1.925" stroke-linecap="round" stroke-linejoin="round"><path d="M4.67578 7.15002H17.3258C18.0848 7.15002 18.7008 7.76602 18.7008 8.52502V9.90002C18.7008 10.659 18.0848 11.275 17.3258 11.275H4.67578C3.91678 11.275 3.30078 10.659 3.30078 9.90002V8.52502C3.30078 7.76602 3.91678 7.15002 4.67578 7.15002Z"/><path d="M4.94922 11.275V16.5C4.94922 17.7155 5.93372 18.7 7.14922 18.7H14.8492C16.0647 18.7 17.0492 17.7155 17.0492 16.5V11.275"/><path d="M11 7.15002V18.7"/><path d="M11.0005 7.15002C10.1205 4.73002 8.74547 3.02502 6.98547 3.02502C5.66547 3.02502 4.73047 3.96002 4.73047 5.11502C4.73047 6.27002 5.66547 7.15002 6.98547 7.15002H11.0005Z"/><path d="M11 7.15002C11.88 4.73002 13.255 3.02502 15.015 3.02502C16.335 3.02502 17.27 3.96002 17.27 5.11502C17.27 6.27002 16.335 7.15002 15.015 7.15002H11Z"/></svg></button>
+        <svg class="mark" viewBox="0 0 96 20.42" fill="none" aria-label="wanaka"><rect width="95.998" height="16.5514" fill="black"/><rect x="8.27734" y="6.06848" width="79.4466" height="14.3445" fill="black"/><g fill="white"><path d="M1.10547 1.10474H5.51917V15.4493H1.10547V1.10474Z"/><path d="M7.73047 1.10449H11.0407V11.0353H7.73047V1.10449Z"/><path d="M13.2422 1.10449H17.6559V15.449H13.2422V1.10449Z"/><path d="M7.73047 11.0354L7.73047 15.4491L5.52362 15.4491L5.52362 11.0354L7.73047 11.0354Z"/><path d="M13.2422 11.0354L13.2422 15.4491L11.0353 15.4491L11.0353 11.0354L13.2422 11.0354Z"/><path d="M32.5527 11.5857L32.5527 15.4477L19.3116 15.4477L19.3116 11.5857L32.5527 11.5857Z"/><path d="M19.3086 6.34644L23.7223 6.34644L23.7223 15.4497H19.3086L19.3086 6.34644Z"/><path d="M28.1367 1.10449L32.5504 1.10449L32.5504 15.449H28.1367L28.1367 1.10449Z"/><path d="M32.5527 6.34644L32.5527 10.2084L19.3116 10.2084L19.3116 6.34644L32.5527 6.34644Z"/><path d="M32.5527 1.10449L32.5527 4.96648L19.3116 4.96648L19.3116 1.10449L32.5527 1.10449Z"/><path d="M63.4473 11.5835L63.4473 15.4455L50.2062 15.4455L50.2062 11.5835L63.4473 11.5835Z"/><path d="M50.2051 6.34424L54.6188 6.34424L54.6188 15.4475H50.2051L50.2051 6.34424Z"/><path d="M59.0332 1.10205L63.4469 1.10205L63.4469 15.4466H59.0332L59.0332 1.10205Z"/><path d="M63.4473 6.34424L63.4473 10.2062L50.2062 10.2062L50.2062 6.34424L63.4473 6.34424Z"/><path d="M63.4473 1.10205L63.4473 4.96404L50.2062 4.96404L50.2062 1.10205L63.4473 1.10205Z"/><path d="M94.8984 11.5857L94.8984 15.4477L81.6573 15.4477L81.6573 11.5857L94.8984 11.5857Z"/><path d="M81.6543 6.34644L86.068 6.34644L86.068 15.4497H81.6543L81.6543 6.34644Z"/><path d="M90.4824 1.10449L94.8961 1.10449L94.8961 15.449H90.4824L90.4824 1.10449Z"/><path d="M94.8984 6.34644L94.8984 10.2084L81.6573 10.2084L81.6573 6.34644L94.8984 6.34644Z"/><path d="M94.8984 1.10449L94.8984 4.96648L81.6573 4.96648L81.6573 1.10449L94.8984 1.10449Z"/><path d="M34.2051 1.10486H38.6188V15.4494H34.2051V1.10486Z"/><path d="M44.1387 5.51733H48.5524V15.4482H44.1387V5.51733Z"/><path d="M44.1387 1.10474L44.1387 5.51844L38.6215 5.51844L38.6215 1.10474L44.1387 1.10474Z"/><path d="M65.1035 1.10474H69.5172V15.4493H65.1035V1.10474Z"/><path d="M75.0352 5.51733L75.0352 11.0345L69.518 11.0345L69.518 5.51733L75.0352 5.51733Z"/><path d="M80 1.10449L80 5.51819L75.0346 5.51819L75.0346 1.10449L80 1.10449Z"/><path d="M80 11.0354L80 15.4491L75.0346 15.4491L75.0346 11.0354L80 11.0354Z"/></g><path d="M8.27569 20.4169L0 16.5549H8.27569V20.4169Z" fill="black"/><path d="M87.7243 20.4169L96 16.5549H87.7243V20.4169Z" fill="black"/></svg>
+        <button class="gl post" id="tbPost" aria-label="Post"><svg class="gi" viewBox="0 0 24 24" fill="none"><path d="M12.9844 5.43755C12.9844 5.15628 12.8906 4.91408 12.7031 4.71095C12.5156 4.50782 12.2813 4.40625 12 4.40625C11.7187 4.40625 11.4844 4.50782 11.2969 4.71095C11.1094 4.91408 11.0156 5.15628 11.0156 5.43755V19.4063C11.0156 19.6876 11.1094 19.9298 11.2969 20.1329C11.4844 20.336 11.7187 20.4376 12 20.4376C12.2813 20.4376 12.5156 20.336 12.7031 20.1329C12.8906 19.9298 12.9844 19.6876 12.9844 19.4063V5.43755ZM5.01558 11.4376C4.73438 11.4376 4.49221 11.5314 4.28908 11.7189C4.08594 11.9064 3.98438 12.1407 3.98438 12.422C3.98438 12.7033 4.08594 12.9376 4.28908 13.1251C4.49221 13.3126 4.73438 13.4063 5.01558 13.4063H18.9844C19.2656 13.4063 19.5078 13.3126 19.7109 13.1251C19.914 12.9376 20.0156 12.7033 20.0156 12.422C20.0156 12.1407 19.914 11.9064 19.7109 11.7189C19.5078 11.5314 19.2656 11.4376 18.9844 11.4376H5.01558Z" fill="white"/></svg></button>
+      </div>
+
+      <!-- playing: the action pills replace the tab bar; full screen keeps only the capsule -->
+      <div class="pacts sw" id="pacts" data-g="sling"><button aria-label="Like" data-k="like"><svg viewBox="0 0 20 20" fill="none"><path d="M9.99843 17.5L3.06986 10.7143C2.41175 9.90511 2.07707 8.88068 2.13055 7.83904C2.18402 6.79744 2.62184 5.81267 3.35934 5.07516C4.09684 4.33766 5.08162 3.89984 6.12324 3.84637C7.16486 3.79289 8.18929 4.12757 8.99843 4.78568L9.99843 5.78568L10.9984 4.78568C11.8076 4.12757 12.832 3.79289 13.8736 3.84637C14.9152 3.89984 15.9 4.33766 16.6375 5.07516C17.375 5.81267 17.8129 6.79744 17.8663 7.83904C17.9198 8.88068 17.5851 9.90511 16.927 10.7143L9.99843 17.5Z" stroke-width="1.90476" stroke-linecap="round" stroke-linejoin="round" stroke="white"/></svg><span>0</span></button><button aria-label="Comment"><svg viewBox="0 0 20 20" fill="none"><path d="M16.6809 9.96092C16.6809 11.6537 16.0754 13.112 14.8644 14.3359C13.6535 15.5598 12.1626 16.1718 10.3919 16.1718C9.42827 16.1718 8.50377 15.9505 7.61837 15.5078C7.35798 15.3776 7.09757 15.3906 6.83712 15.5468C6.44651 15.6771 5.44392 16.0026 3.82937 16.5234L4.88403 13.3593C4.96214 13.151 4.94912 12.9427 4.84495 12.7343C4.40222 11.8489 4.18087 10.8854 4.18087 9.84375C4.18087 8.20314 4.77332 6.76433 5.9582 5.52733C7.14309 4.29033 8.66002 3.67183 10.509 3.67183C12.2017 3.67183 13.6209 4.24478 14.7669 5.39067C15.9126 6.53644 16.5506 7.90361 16.6809 9.49217L16.6028 9.84375C16.6028 9.84375 16.6158 9.81775 16.6419 9.76567L16.6809 9.60933C16.6809 9.66142 16.6809 9.71358 16.6809 9.76567C16.6809 9.81775 16.6809 9.86325 16.6809 9.90233C16.6809 9.94142 16.6809 9.96092 16.6809 9.96092ZM10.3919 17.8516C12.6054 17.8516 14.4804 17.0768 16.0169 15.5273C17.5533 13.9779 18.3215 12.1094 18.3215 9.92183C18.3215 9.63542 18.3215 9.47917 18.3215 9.45317C18.2174 7.42189 17.41 5.67708 15.8996 4.21875C14.3892 2.76042 12.5663 2.03125 10.4309 2.03125C8.24337 2.03125 6.3749 2.79948 4.82545 4.33592C3.27595 5.87242 2.5012 7.73439 2.5012 9.92183C2.5012 11.0677 2.73559 12.1485 3.20437 13.1641L1.71995 17.5782C1.61578 17.9167 1.6809 18.2031 1.91528 18.4375C2.14967 18.6719 2.43612 18.737 2.77462 18.6328C4.88401 17.9297 6.35537 17.4349 7.1887 17.1484C8.20432 17.6172 9.27202 17.8516 10.3919 17.8516Z" fill="white"/></svg><span>0</span></button><button aria-label="Save" data-k="save"><svg viewBox="0 0 20 20" fill="none"><path d="M9.99888 2L12.4275 7L17.9275 7.85711L13.9275 11.7143L14.856 17.2143L9.99888 14.6428L5.14174 17.2143L6.07031 11.7143L2.07031 7.85711L7.57031 7L9.99888 2Z" stroke-width="1.90476" stroke-linecap="round" stroke-linejoin="round" stroke="white"/></svg><span>0</span></button><button aria-label="Share"><svg viewBox="0 0 20 20" fill="none"><path d="M11.66 2.5H16.25C16.94 2.5 17.5 3.05 17.5 3.75V8.33M10.75 9.25L16.32 3.67M17.5 12.5V13C17.5 14.1935 17.0259 15.3381 16.182 16.182C15.3381 17.0259 14.1935 17.5 13 17.5H7C5.80652 17.5 4.66193 17.0259 3.81802 16.182C2.97411 15.3381 2.5 14.1935 2.5 13V7C2.5 5.80652 2.97411 4.66193 3.81802 3.81802C4.66193 2.97411 5.80652 2.5 7 2.5H7.5" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" stroke="white"/></svg><span>0</span></button></div>
+      <div class="cap sw" id="cap"><button class="more" aria-label="More"><svg viewBox="0 0 21 21" fill="none"><path d="M9.22854 9.63869C8.90041 9.96682 8.73635 10.377 8.73635 10.8692C8.73635 11.3614 8.90724 11.7784 9.24901 12.1202C9.59079 12.462 10.0078 12.6329 10.5 12.6329C10.9922 12.6329 11.4092 12.462 11.751 12.1202C12.0928 11.7784 12.2636 11.3614 12.2636 10.8692C12.2636 10.377 12.0928 9.95999 11.751 9.61822C11.4092 9.27644 10.9922 9.10547 10.5 9.10547C10.0078 9.10547 9.58396 9.28327 9.22854 9.63869ZM15.3808 9.63869C15.0527 9.96682 14.8886 10.377 14.8886 10.8692C14.8886 11.3614 15.0595 11.7784 15.4014 12.1202C15.7432 12.462 16.1533 12.6329 16.6318 12.6329C17.1104 12.6329 17.5205 12.462 17.8623 12.1202C18.2041 11.7784 18.375 11.3614 18.375 10.8692C18.375 10.377 18.2041 9.95999 17.8623 9.61822C17.5205 9.27644 17.1104 9.10547 16.6318 9.10547C16.1533 9.10547 15.7364 9.28327 15.3808 9.63869ZM3.11719 9.63869C2.78906 9.96682 2.625 10.377 2.625 10.8692C2.625 11.3614 2.79589 11.7784 3.13766 12.1202C3.4795 12.462 3.88966 12.6329 4.36817 12.6329C4.84669 12.6329 5.25682 12.462 5.5986 12.1202C5.94044 11.7784 6.11135 11.3614 6.11135 10.8692C6.11135 10.377 5.94044 9.95999 5.5986 9.61822C5.25682 9.27644 4.84669 9.10547 4.36817 9.10547C3.88966 9.10547 3.47267 9.28327 3.11719 9.63869Z" fill="white"/></svg></button><i></i><button class="exit" id="capExit" aria-label="Exit"><svg viewBox="0 0 19 19" fill="none"><path d="M15.1015 5.04691C14.8542 4.7995 14.5635 4.73763 14.2295 4.86135C13.8956 4.98506 13.7286 5.23246 13.7286 5.60354C13.7286 5.80145 13.8152 5.987 13.9883 6.16016C15.2253 7.39716 15.8437 8.88773 15.8437 10.6318C15.8437 12.376 15.2253 13.8666 13.9883 15.1035C12.7513 16.3406 11.2546 16.959 9.49805 16.959C7.74157 16.959 6.24482 16.3406 5.00781 15.1035C3.77087 13.8666 3.15239 12.376 3.15239 10.6318C3.15239 8.88773 3.77087 7.39716 5.00781 6.16016C5.25524 5.91278 5.31092 5.62212 5.17486 5.28814C5.03874 4.95415 4.79752 4.78717 4.4512 4.78717C4.22853 4.78717 4.04298 4.87375 3.89457 5.04691C2.36069 6.58075 1.59375 8.44241 1.59375 10.6318C1.59375 12.8213 2.36687 14.6891 3.9131 16.2353C5.45933 17.7816 7.32098 18.5547 9.49805 18.5547C11.6751 18.5547 13.5368 17.7816 15.083 16.2353C16.6293 14.6891 17.4024 12.8213 17.4024 10.6318C17.4024 8.44241 16.6355 6.58075 15.1015 5.04691ZM10.2774 1.92973C10.2774 1.70706 10.2032 1.51531 10.0547 1.3545C9.90631 1.19369 9.72075 1.11328 9.49805 1.11328C9.27543 1.11328 9.08987 1.19369 8.94143 1.3545C8.79299 1.51531 8.71873 1.70706 8.71873 1.92973V9.834C8.71873 10.0567 8.79299 10.2423 8.94143 10.3906C9.08987 10.5391 9.27543 10.6132 9.49805 10.6132C9.72075 10.6132 9.90631 10.5391 10.0547 10.3906C10.2032 10.2423 10.2774 10.0567 10.2774 9.834V1.92973Z" fill="white"/></svg></button></div>
+
+      <!-- tabs: Home (search merged in) · Chats; Play is the feed -->
+      <div class="scr" id="scrHome"><div class="scroll" id="homeScroll"><img src="r1213/img/home.webp" alt="" style="height:2006px">
+        <button class="hs" data-act="search" aria-label="Search" style="left:342px;top:70px;width:44px;height:44px"></button></div></div>
+      <div class="scr" id="scrSearch"><div class="scroll" id="searchScroll"><img id="searchImg" alt=""></div><div class="stick" id="searchStick"></div>
+        <button class="hs" data-act="searchBack" aria-label="Back" style="left:16px;top:74px;width:36px;height:36px"></button>
+        <button class="hs" data-act="stab" data-t="pop" aria-label="Popular" style="left:21px;top:131px;width:114px;height:34px"></button>
+        <button class="hs" data-act="stab" data-t="rank" aria-label="Rankings" style="left:139px;top:131px;width:114px;height:34px"></button>
+        <button class="hs" data-act="stab" data-t="rooms" aria-label="Rooms" style="left:258px;top:131px;width:114px;height:34px"></button></div>
+      <div class="scr" id="scrInbox"><img src="r1213/img/inbox.webp" alt="" style="height:874px"><img class="fade" id="plusImg" src="r1213/img/plus.webp" alt="" style="position:absolute;left:0;top:0;width:402px;height:874px">
+        <button class="hs" data-act="chat" data-c="assist" aria-label="Creation assistant" style="left:0;top:187px;width:402px;height:60px"></button>
+        <button class="hs" data-act="chat" data-c="cody" aria-label="Cody Jay" style="left:0;top:459px;width:402px;height:74px"></button>
+        <button class="hs" data-act="plus" aria-label="New chat" style="left:342px;top:68px;width:44px;height:44px"></button>
+        <button class="hs" id="plusClose" data-act="plusClose" aria-label="Close menu" style="left:0;top:0;width:402px;height:874px;display:none"></button></div>
+
+      <div class="abs dock" id="dock"><img id="dockImg" src="r1213/img/dock-play.webp" alt="">
+        <button class="hs tab" data-tab="home" aria-label="Home" style="left:33px"></button>
+        <button class="hs tab" data-tab="play" aria-label="Play" style="left:98px"></button>
+        <button class="hs tab" data-tab="chats" aria-label="Chats" style="left:164px"></button></div>
+      <div class="catbtn" id="catbtn" title="Wana · AI Create"><img class="cat" src="r1213/img/cat.png" alt="Wana cat"><div class="clip"><img alt=""></div><div class="badge"><div class="chip"></div></div></div>
+
+      <!-- chats: a normal screen that slides in (covers the tab bar) -->
+      <div class="scr chat" id="scrCody"><img src="r1213/img/cody.webp" alt="" style="height:874px"><img class="fade" id="mp7Img" src="r1213/img/mp7.webp" alt="" style="position:absolute;left:0;top:0;width:402px;height:874px">
+        <button class="hs" data-act="chatBack" aria-label="Back" style="left:6px;top:71px;width:44px;height:44px"></button>
+        <button class="hs" data-act="details" aria-label="Slingshot Menace" style="left:62px;top:177px;width:258px;height:196px"></button>
+        <button class="hs" id="joinBtn" data-act="join" aria-label="Join" style="left:240px;top:292px;width:77px;height:39px;display:none"></button></div>
+      <div class="scr chat" id="scrAssist"><img src="r1213/img/assist.webp" alt="" style="height:874px">
+        <button class="hs" data-act="chatBack" aria-label="Back" style="left:6px;top:71px;width:44px;height:44px"></button>
+        <button class="hs" data-act="receipt" aria-label="Play current draft" style="left:16px;top:476px;width:340px;height:248px"></button></div>
+
+      <!-- full game: first-time coach, ··· menu (multiplayer: Invite friends on top), the 4 s hint, the room pill -->
+      <div class="lay low pop" id="layCoach"><div class="pane"><img class="full" src="r1213/img/coach.webp" alt="">
+        <button class="hs" data-act="gotIt" aria-label="Got it" style="left:134px;top:254px;width:236px;height:44px"></button></div></div>
+      <div class="lay low pop" id="layMenu"><div class="dim" data-act="menuClose"></div><div class="pane"><img src="r1213/img/menu.webp" alt="" style="position:absolute;left:64px;top:92px;width:342px;height:358px;pointer-events:none">
+        <button class="hs" data-act="menuInvite" aria-label="Invite friends" style="left:101px;top:129px;width:268px;height:64px"></button>
+        <button class="hs" data-act="menuShare" aria-label="Share" style="left:187px;top:217px;width:97px;height:80px"></button>
+        <button class="hs" data-act="menuDetails" aria-label="Game details" style="left:138px;top:321px;width:97px;height:80px"></button>
+        <button class="hs" data-act="menuExit" aria-label="Exit game" style="left:235px;top:321px;width:97px;height:80px"></button></div></div>
+      <img class="hintb fade" id="hintB" src="r1213/img/hint.webp" alt="">
+      <div class="pill fade" id="pill"><img src="r1213/img/pill.webp" alt="" style="width:127px;height:72px"><button class="hs" data-act="pill" aria-label="Room 2/8" style="left:20px;top:20px;width:87px;height:32px"></button></div>
+      <img class="abs statusbar" id="sbF" src="r1210/img/statusbar.webp" alt="">
+      <div class="abs statusbar sbt" id="sbT"><img src="r1213/img/statusbar-t.webp" alt=""><i></i></div>   <!-- Home / Search / Chats: just the glyphs, over each screen's own backdrop -->
+
+      <!-- sheets (over the status bar, as on the board) -->
+      <div class="lay" id="layCm"><div class="dim" data-act="close"></div><div class="pane"><img class="full" id="cmImg" src="r1213/img/cm.webp" alt=""><div id="cmHs"></div></div></div>
+      <div class="lay" id="layShare"><div class="dim" data-act="close"></div><div class="pane"><img class="full" src="r1213/img/share.webp" alt="">
+        <button class="hs" data-act="close" aria-label="Close" style="left:16px;top:599px;width:370px;height:24px"></button></div></div>
+      <div class="lay" id="layDet"><div class="dim" data-act="close"></div><div class="pane"><div class="det">
+        <div class="scroll" id="detScroll"><img src="r1213/img/det.webp" alt="">
+          <button class="hs" data-act="close" aria-label="Close" style="left:16px;top:0;width:370px;height:28px"></button>
+          <button class="hs" data-act="share" aria-label="Share" style="left:346px;top:111px;width:34px;height:34px"></button>
+          <button class="hs" data-act="quickTrial" aria-label="Quick trial" style="left:270px;top:179px;width:116px;height:34px"></button>
+          <button class="hs" data-act="allComments" aria-label="All comments" style="left:281px;top:484px;width:111px;height:30px"></button>
+          <div class="car"><div class="track" id="carTrack"><img src="r1213/img/card0.webp" alt=""><img src="r1213/img/card1.webp" alt=""><img src="r1213/img/card2.webp" alt=""><img src="r1213/img/card3.webp" alt=""></div><div class="dots" id="carDots"><i class="on"></i><i></i><i></i><i></i></div></div>
+          <button class="hs" data-act="write" aria-label="Write a comment" style="left:226px;top:801px;width:160px;height:44px"></button>
+          <div style="height:84px"></div></div>
+        <img class="bar" src="r1213/img/detbar.webp" alt="">
+        <button class="hs" data-act="invite" aria-label="Invite friends" style="left:21px;top:722px;width:141px;height:48px"></button>
+        <button class="hs" data-act="detPlay" aria-label="Play" style="left:172px;top:724px;width:210px;height:44px"></button></div></div></div>
+      <div class="lay" id="layCard"><div class="dim" data-act="close"></div><div class="pane"><div class="ic" id="ic">
+        <div class="ic-h" data-act="close"></div><div class="ic-t">Play with friends</div><div class="ic-s" id="icSub"></div>
+        <div class="ic-row" id="icRow"></div><img class="ic-fx" src="r1213/img/fixed.webp" alt=""><button class="ic-b" id="icBtn"></button></div></div></div>
+      <div class="lay" id="layMp8"><div class="dim" data-act="close"></div><div class="pane"><img src="r1213/img/mp8.webp" alt="" style="position:absolute;left:0;top:578px;width:402px;height:296px">
+        <button class="hs" data-act="close" aria-label="Close" style="left:16px;top:578px;width:370px;height:24px"></button></div></div>
+    </div>
+  </div>
+  <button class="replay" id="replay">Replay</button>
+  <div class="note" id="note">Play · swipe down for the top bar</div>
+</div>
+<div id="sa"></div>
+<script>
+/* ---------- phone browser: one swipe up hides the browser bars, then the page locks there (from app-1205) ---------- */
+(() => { const R = document.documentElement;
+  let framed = true; try { framed = window.self !== window.top; } catch (e) {}
+  const phoneish = !framed && 'ontouchstart' in window && Math.min(innerWidth, innerHeight) < 600;
+  let done; window.WK_FS = { ready: new Promise(r => { done = r; }) };
+  if (!phoneish) { done(); return; }
+  R.classList.add('mob');                                           // the demo fills the screen
+  const bg = document.querySelector('.phone .bg'); if (bg) bg.src = 'r1210/img/bg-mob.webp';   // same background without the drawn status bar and frame corners
+  if (navigator.standalone === true || matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches) { done(); return; }
+  try { history.scrollRestoration = 'manual'; } catch (e) {}
+  const tall = document.createElement('div'); tall.className = 'xfs-tall'; document.body.appendChild(tall); R.classList.add('xfs');
+  const ov = document.createElement('div'); ov.className = 'xfs-ov';
+  ov.innerHTML = '<div class="xfs-in"><svg width="40" height="44" viewBox="0 0 40 44" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20 20 6l14 14M6 38l14-14 14 14"/></svg><b>Swipe up</b><span>to hide the browser bars</span></div><button type="button">Skip</button>';
+  document.body.appendChild(ov);
+  const NEED = 140; let lock = false, down = 0, w = innerWidth, top = innerHeight;
+  const refit = () => dispatchEvent(new Event('resize'));
+  const set = v => { lock = v; R.classList.toggle('xfs-on', v); ov.style.opacity = ''; if (v) { w = innerWidth; top = innerHeight; done(); } setTimeout(refit, 60); setTimeout(refit, 420); };
+  const look = () => { if (lock) return; ov.style.opacity = String(Math.max(0, 1 - scrollY / (NEED * 1.6))); if (!down && scrollY >= NEED) set(true); };
+  addEventListener('scroll', look, { passive: true });
+  ov.lastChild.addEventListener('click', () => set(true));
+  /* the bars came back (tap on the top edge, rotate …): start over */
+  const size = () => { if (innerWidth !== w) { w = innerWidth; top = innerHeight; } top = Math.max(top, innerHeight);
+    if (lock && innerHeight > innerWidth && top - innerHeight > 44) { scrollTo(0, 0); top = innerHeight; set(false); } };
+  addEventListener('resize', size); if (window.visualViewport) visualViewport.addEventListener('resize', size);
+  /* locked: a finger never moves the document */
+  const C = { passive: true, capture: true };
+  addEventListener('touchstart', e => { down = e.touches.length; }, C);
+  addEventListener('touchmove', e => { if (lock && e.cancelable && !(e.target.closest && e.target.closest('.scroll, .track, .ic-row'))) e.preventDefault(); }, { passive: false, capture: true });
+  const up = e => { down = e.touches.length; look(); }; addEventListener('touchend', up, C); addEventListener('touchcancel', up, C);
+  addEventListener('load', () => { if (!lock) scrollTo(0, 0); });
+  addEventListener('orientationchange', () => setTimeout(() => { w = innerWidth; top = innerHeight; }, 350));
+})();
+</script>
+<script src="r1127/src/00-base.js"></script>
+<script src="r1127/games/sling.js"></script>
+<script>
+(() => {
+  const W = 402, H = 874;
+  // ---------- phone fit ----------
+  const box = document.getElementById('box'), phone = document.getElementById('phone');
+  let S = 1;
+  const sa = document.getElementById('sa');
+  function fit() {
+    if (document.documentElement.classList.contains('mob')) {       // phone: no frame; the design's own status bar gives way to the real one
+      const vw = innerWidth, vh = innerHeight, under = parseFloat(getComputedStyle(sa).paddingTop) > 0;
+      const cut = under ? 0 : 50, hh = H - cut;                     // under the real status bar keep the band; below it, cut most of it
+      S = Math.min(vw / W, vh / hh);
+      phone.style.transform = `translate(${((vw - W * S) / 2).toFixed(1)}px, ${(vh - H * S).toFixed(1)}px) scale(${S})`;   // bottom on the screen's bottom; the top band is what gets cut
+      box.style.width = vw + 'px'; box.style.height = vh + 'px';
+      return;
+    }
+    S = Math.min((innerHeight - 90) / H, (innerWidth - 24) / W, 1);
+    phone.style.transform = `scale(${S})`;
+    box.style.width = W * S + 'px'; box.style.height = H * S + 'px';
+  }
+  addEventListener('resize', fit); fit();
+
+  // ---------- soft feed: games come up flat, swell over a bulge in the middle, then carry on flat and straight up ----------
+  // Drawn on a canvas so every cover can be a playing video.
+  const CW = 386, CH = 643, TOP = 68, RAD = 20;                   // card size, landed card top (6 under the status bar), corners
+  const GAP_FAST = 20, GAP_REST = 165, GAP_OUT = 300;             // tight while scrolling; the feed's spacing; while settling (keeps the next card below the screen)
+  // card thickness, like card stock: at most 4px, in three crisp tones (a light rim at the face, the side, a dark back line)
+  const TK = 4, RIM = 'rgb(186,182,206)', SIDE = 'rgb(104,100,124)', BACK = 'rgb(52,50,64)';
+  const thick = dc => TK * (1 - Math.exp(-Math.abs(dc) / 90));    // shows as soon as a card moves off the middle, then levels off
+  const plies = t => {                                              // front to back: depth, inset each side, colour
+    const n = Math.max(1, Math.round(t)), out = [];
+    for (let i = 1; i <= n; i++) { const y = t * i / n; out.push([y, y * .3, i === 1 ? RIM : i === n && n > 2 ? BACK : SIDE]); }
+    return out;
+  };
+  const YC = 389.5, BW = 400, H_FAST = 230;                        // the bulge: centre, half-height, how far it swells at full speed
+  const P = 1100, OX = 201, OY = 389.5, Z0 = .86;                  // perspective distance and centre, starting zoom
+  const SX = .45;                                                   // sideways swell: keeps ~15px clear of each screen edge at the crest
+  const covers = ['r1127/vid/dark.mp4', 'r1127/vid/feast.mp4', 'r1127/vid/neon.mp4', 'r1127/vid/still.mp4'];   // clean game captures only
+  const M = 7;                                                      // belt index of the welcome card
+  const vids = document.getElementById('vids');
+  const mkVid = src => {
+    const v = document.createElement('video');
+    v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'auto';
+    v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.src = src;
+    vids.appendChild(v); return v;
+  };
+  const coverVids = covers.map(mkVid), slingVid = mkVid('r1127/vid/sling.mp4');
+  const MOB = document.documentElement.classList.contains('mob');   // phone, full screen
+  const posterOf = new Map([...coverVids, slingVid].map(v => { const i = new Image(); i.src = v.getAttribute('src').replace('.mp4', '.webp'); return [v, i]; }));
+  const welcomeImg = new Image(); welcomeImg.src = 'r1210/img/welcome.webp';
+  const sourceFor = v => v === M ? welcomeImg : v === M + 1 ? slingVid
+    : coverVids[((v % covers.length) + covers.length) % covers.length];
+
+  const cv = document.getElementById('reel'), ctx = cv.getContext('2d');
+  const vignette = document.getElementById('vignette'), blur = document.getElementById('mbBlur');
+  let Hb = H_FAST, Zm = Z0, pitch = CH + GAP_FAST;                  // current bulge, zoom and card spacing
+  const bumpZ = y => { const u = (y - YC) / BW; return Math.abs(u) >= 1 ? 0 : Hb * Math.cos(u * Math.PI / 2) ** 2; };
+  const proj = y => { const z = bumpZ(y), k = P / (P - z) * Zm; return [OY + (y - OY) * k, k, z]; };   // screen y, scale, depth
+  const kx = k => Zm + (k - Zm) * SX;                               // width scale for a row with depth scale k
+  const corner = d => d < RAD ? RAD - Math.sqrt(RAD * RAD - (RAD - d) * (RAD - d)) : 0;
+  function crop(src) {                                              // source rect for object-fit: cover
+    const w = src.videoWidth || src.naturalWidth, h = src.videoHeight || src.naturalHeight;
+    if (!w || !h || (src.tagName === 'VIDEO' && src.readyState < 2)) return null;
+    const sc = Math.max(CW / w, CH / h), sw = CW / sc, sh = CH / sc;
+    return [(w - sw) / 2, (h - sh) / 2, sw, sh];
+  }
+  function slab(top, bottom) {                                      // the same thickness as the feed cards: above the middle a card shows its bottom edge, below it its top edge
+    const [Yt, kt] = proj(top), [Yb, kb] = proj(bottom), dc = (Yt + Yb) / 2 - YC;
+    const t = Math.min(thick(dc), (pitch - CH) * .45 * Zm);       // never more than the gap can hold
+    if (t < .6 || Yb <= 0 || Yt >= H) return;                       // a card off the screen shows no edge either
+    const down = dc < 0, [, ki] = proj(down ? bottom - RAD - 2 : top + RAD + 2);   // on the bulge the face narrows inward: use the narrower width so no layer pokes out
+    const k = Math.min(kx(down ? kb : kt), kx(ki)), w = CW * k, x = OX - w / 2, r = RAD * k, Y = down ? Yb : Yt, h = r + 2;
+    const box = (dx, dy, ww, rr) => { ctx.beginPath(); ctx.roundRect(x + dx, down ? Y + dy - h : Y - dy, ww, h, down ? [0, 0, rr, rr] : [rr, rr, 0, 0]); ctx.fill(); };
+    plies(t).reverse().forEach(([y, sd, c]) => { ctx.fillStyle = c; box(sd, y, w - sd * 2, Math.max(0, r - sd)); });   // back first
+  }
+  function drawCard(v, top) {
+    let src = sourceFor(v), cr = crop(src); const bottom = top + CH;
+    if (!cr && posterOf.has(src)) { src = posterOf.get(src); cr = crop(src); }   // no video frame yet: its still instead of a dark box
+    slab(top, bottom);
+    const paint = (u0, u1, x, y, w, h) => {
+      if (cr) ctx.drawImage(src, cr[0], cr[1] + cr[3] * u0, cr[2], cr[3] * (u1 - u0), x, y, w, h);
+      else { ctx.fillStyle = '#15171c'; ctx.fillRect(x, y, w, h); }
+    };
+    const flat = (a, b) => {                                        // a stretch that lies flat: one rounded rectangle
+      if (b <= a) return;
+      const [y0, k] = proj(a), [y1] = proj(b), w = CW * kx(k), x = OX - w / 2;
+      const rt = a === top ? RAD * kx(k) : 0, rb = b === bottom ? RAD * kx(k) : 0;
+      ctx.save(); ctx.beginPath(); ctx.roundRect(x, y0, w, y1 - y0, [rt, rt, rb, rb]); ctx.clip();
+      paint((a - top) / CH, (b - top) / CH, x, y0, w, y1 - y0);
+      ctx.restore();
+    };
+    if (Hb < .5) { flat(top, bottom); return; }
+    flat(top, Math.min(bottom, YC - BW));
+    flat(Math.max(top, YC + BW), bottom);
+    for (let y = Math.max(top, YC - BW), end = Math.min(bottom, YC + BW); y < end; ) {   // over the bulge: thin rows
+      const y2 = Math.min(end, y + (y - top < RAD || bottom - y < RAD + 5 ? 1 : 5));   // finer rows at the corners, so they stay round over the edge
+      const [Y0, k0, z0] = proj(y), [Y1, k1, z1] = proj(y2);
+      const k = kx((k0 + k1) / 2), mid = (y + y2) / 2;
+      const inset = Math.max(corner(mid - top), corner(bottom - mid)) * k;
+      const x = OX - CW * k / 2 + inset, w = CW * k - inset * 2, h = Y1 - Y0 + .6;
+      paint((y - top) / CH, (y2 - top) / CH, x, Y0, w, h);
+      const ang = Math.atan((z1 - z0) / (y2 - y));                // >0 on the upper side (faces up), <0 on the lower side
+      const dark = ang < 0 ? Math.min(.38, -ang * .5) : 0, lite = ang > 0 ? Math.min(.13, ang * .18) : 0;
+      if (dark > .005) { ctx.fillStyle = `rgba(0,0,0,${dark.toFixed(3)})`; ctx.fillRect(x, Y0, w, h); }
+      if (lite > .005) { ctx.fillStyle = `rgba(255,255,255,${lite.toFixed(3)})`; ctx.fillRect(x, Y0, w, h); }
+      y = y2;
+    }
+  }
+  function render(f) {                                              // f = scroll in cards; card v's top sits at TOP + (v - f) * pitch
+    const px = MOB ? Math.min(3, Math.max(2, Math.round(devicePixelRatio * S * 4) / 4)) : 2;
+    if (cv.width !== Math.round(402 * px)) { cv.width = Math.round(402 * px); cv.height = Math.round(874 * px); }
+    ctx.setTransform(px, 0, 0, px, 0, 0);
+    ctx.clearRect(0, 0, 402, 874);
+    const base = Math.floor(f);
+    for (let v = base - 2; v <= base + 2; v++) drawCard(v, TOP + (v - f) * pitch);
+  }
+
+  // ---------- feed, hint, dock, cat ----------
+  const feed = document.getElementById('feed'), identity = document.querySelector('.idrow.first'), scrim = document.getElementById('scrim');
+  const nextVid = document.getElementById('nextVid');
+  const holdHint = document.getElementById('holdHint'), swipeHint = document.getElementById('swipeHint'), dock = document.getElementById('dock');
+  const welcome = document.getElementById('welcome'), gameFrame = document.getElementById('game');
+  const G = () => { try { return gameFrame.contentWindow.WG || null; } catch (e) { return null; } };   // the welcome game's hooks
+  const catbtn = document.getElementById('catbtn'), chip = catbtn.querySelector('.chip');
+  const catM = document.createElement('span'); catM.id = 'catM'; document.body.appendChild(catM);
+  const BADGE = { hold: 4000, dur: 260, cyc: 3 };                   // artifact settings: Grey glass · bottom left · slide up · smooth
+  const wOf = t => { catM.textContent = t; return Math.ceil(catM.getBoundingClientRect().width) + 12; };
+  let bT = [];
+  function setWord(t, animate) {
+    const old = chip.querySelector('.w'), n = document.createElement('span');
+    n.className = 'w'; n.textContent = t;
+    if (!animate) { chip.textContent = ''; chip.appendChild(n); chip.style.width = wOf(t) + 'px'; return; }
+    n.style.transform = 'translateY(100%)'; n.style.opacity = '0'; chip.appendChild(n);
+    chip.style.width = wOf(t) + 'px';
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (old) { old.style.transform = 'translateY(-100%)'; old.style.opacity = '0'; setTimeout(() => old.remove(), BADGE.dur + 40); }
+      n.style.transform = ''; n.style.opacity = '';
+    }));
+  }
+  function badgeCycle(first) {                                      // AI → Create → AI … 3 cycles, rests on AI
+    bT.forEach(clearTimeout); bT = [];
+    const w = chip.querySelector('.w:last-child');
+    if (w && w.textContent !== 'AI') setWord('AI', true);
+    let n = 0;
+    const next = () => { if (n >= BADGE.cyc * 2) return; setWord(n % 2 ? 'AI' : 'Create', true); n++; bT.push(setTimeout(next, BADGE.hold + BADGE.dur)); };
+    bT.push(setTimeout(next, first));
+  }
+  function catPlay() {                                              // pop in, then the badge cycle
+    catbtn.classList.remove('in'); setWord('AI', false); void catbtn.offsetWidth; catbtn.classList.add('in');
+    badgeCycle(1040 + BADGE.hold);
+  }
+  catbtn.addEventListener('click', catPlay);
+  // like / save: the cat reacts (same one-shot clips as before), then goes back to the new cat
+  const clipImg = catbtn.querySelector('.clip img'), blobs = {}, CLIP = { like: 1920, save: 1760 };
+  let clipT = 0;
+  ['like', 'save'].forEach(k => fetch(`r1210/img/cat-${k}.webp`).then(r => r.blob()).then(b => { blobs[k] = b; }).catch(() => {}));
+  function catReact(k) {
+    if (!blobs[k]) return;
+    clearTimeout(clipT);
+    const u = URL.createObjectURL(blobs[k]);                        // a fresh URL restarts the clip from frame one
+    clipImg.src = u;
+    clipImg.decode().catch(() => {}).then(() => {
+      catbtn.classList.add('clipon');
+      clipT = setTimeout(() => { catbtn.classList.remove('clipon'); setTimeout(() => URL.revokeObjectURL(u), 400); }, CLIP[k] - 80);
+    });
+  }
+
+  // ---------- like / save: the icon fills (board: Play · Like / Play · Save) and the cat plays its own clip ----------
+  const ICON = {
+    like: ['<svg viewBox="0 0 24 24" fill="none"><path d="M12.0028 20.9999L3.68852 12.857C2.89879 11.886 2.49718 10.6567 2.56134 9.40675C2.62551 8.15684 3.15089 6.9751 4.03589 6.09009C4.92089 5.20509 6.10264 4.67971 7.35257 4.61554C8.60252 4.55138 9.83183 4.95299 10.8028 5.74272L12.0028 6.94272L13.2028 5.74272C14.1738 4.95299 15.4031 4.55138 16.6531 4.61554C17.9029 4.67971 19.0847 5.20509 19.9697 6.09009C20.8547 6.9751 21.3801 8.15684 21.4442 9.40675C21.5084 10.6567 21.1069 11.886 20.3171 12.857L12.0028 20.9999Z" fill="#FF9A91" stroke-width="2.66667" stroke-linecap="round" stroke-linejoin="round" stroke="#FF9A91"/></svg>',
+           '<svg viewBox="0 0 20 20" fill="none"><path d="M9.99843 17.5L3.06986 10.7143C2.41175 9.90511 2.07707 8.88068 2.13055 7.83904C2.18402 6.79744 2.62184 5.81267 3.35934 5.07516C4.09684 4.33766 5.08162 3.89984 6.12324 3.84637C7.16486 3.79289 8.18929 4.12757 8.99843 4.78568L9.99843 5.78568L10.9984 4.78568C11.8076 4.12757 12.832 3.79289 13.8736 3.84637C14.9152 3.89984 15.9 4.33766 16.6375 5.07516C17.375 5.81267 17.8129 6.79744 17.8663 7.83904C17.9198 8.88068 17.5851 9.90511 16.927 10.7143L9.99843 17.5Z" fill="#FF9A91" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke="#FF9A91"/></svg>'],
+    save: ['<svg viewBox="0 0 24 24" fill="none"><path d="M11.9987 2.3999L14.9129 8.3999L21.5129 9.42843L16.7129 14.057L17.8272 20.657L11.9987 17.5713L6.17009 20.657L7.28438 14.057L2.48438 9.42843L9.08438 8.3999L11.9987 2.3999Z" fill="#FFCE66" stroke-width="2.28572" stroke-linecap="round" stroke-linejoin="round" stroke="#FFCE66"/></svg>',
+           '<svg viewBox="0 0 20 20" fill="none"><path d="M9.99888 2L12.4275 7L17.9275 7.85711L13.9275 11.7143L14.856 17.2143L9.99888 14.6428L5.14174 17.2143L6.07031 11.7143L2.07031 7.85711L7.57031 7L9.99888 2Z" fill="#FFCE66" stroke-width="1.90476" stroke-linecap="round" stroke-linejoin="round" stroke="#FFCE66"/></svg>'] };
+  const favEls = [...document.querySelectorAll('[data-g] [data-k]')];
+  favEls.forEach(el => { el.dataset.off = el.querySelector('svg').outerHTML; });   // keep each line icon to switch back to
+  const fav = {};                                                   // fav[game][like|save] = true
+  function setFav(g, k, on) {
+    (fav[g] = fav[g] || {})[k] = on;
+    favEls.filter(el => el.dataset.k === k && el.closest('[data-g]').dataset.g === g).forEach(el => {
+      const pill = el.tagName === 'BUTTON';
+      el.querySelector('svg').outerHTML = on ? ICON[k][pill ? 1 : 0] : el.dataset.off;
+      el.querySelector('span').textContent = on ? '1' : '0';
+      if (on) { el.classList.add('pop'); setTimeout(() => el.classList.remove('pop'), 140); }
+    });
+    if (on) catReact(k);
+  }
+  const toggleFav = el => { const g = el.closest('[data-g]').dataset.g, k = el.dataset.k; setFav(g, k, !(fav[g] && fav[g][k])); };
+  document.querySelectorAll('#pacts [data-k]').forEach(b => b.addEventListener('click', () => toggleFav(b)));   // the pills (rows in the feed: see release)
+
+  // ---------- feed: swipe up goes to the next game, swipe down comes back; past the ends it rubber-bands ----------
+  const FEED_PITCH = 808, LAST = 2;                                 // card + row + gap; three games in this demo
+  const vid3 = document.getElementById('vid3');
+  let idx = 0, y0 = 0, tDown = 0, cur = 0, dragging = false, live = false, onCard = false, downEl = null, pend = null, fromPlay = false;
+  const band = d => Math.sign(d) * (Math.abs(d) * .55) / (1 + Math.abs(d) / 700);
+  const setY = (y, ease) => {
+    feed.style.transition = (ease ? `transform ${ease}, ` : '') + 'scale .7s cubic-bezier(.2,.9,.25,1)';   // keep the landing zoom's own transition
+    feed.style.transform = y ? `translateY(${y.toFixed(1)}px)` : '';
+  };
+  feed.addEventListener('pointerdown', e => {
+    if (pstate === 'card') {                                        // playing: the finger belongs to the game until it heads up
+      if (e.target.closest('#pg')) pend = { y: e.clientY, t: performance.now(), id: e.pointerId };
+      return;
+    }
+    if (!live) return;
+    dragging = true; y0 = e.clientY; tDown = performance.now(); cur = 0; downEl = e.target; onCard = !!e.target.closest('#slingCard');
+    try { feed.setPointerCapture(e.pointerId); } catch (_) {}
+  });
+  const drag = y => {
+    const d = (y - y0) / S;
+    cur = (idx === 0 && d > 0) || (idx === LAST && d < 0) ? band(d) : d;
+    setY(-idx * FEED_PITCH + cur);
+    if (!fromPlay) { if (cur > 24) tb(true); else if (cur < -24) tb(false); }   // 1214: down brings the top bar, up sends it away
+  };
+
+  // ---------- 1214: Play top bar · reward ring · wanaka · Post ----------
+  const tbar = document.getElementById('tbar'), tbGift = document.getElementById('tbGift'), tbRing = document.getElementById('tbRing');
+  let tbOn = false, rw = .6, rwT = 0, gaining = false;
+  function tb(on) {                                                 // never while a game is playing (immersive)
+    if (on && pstate !== 'feed') on = false;
+    if (on === tbOn) return; tbOn = on;
+    tbar.classList.toggle('on', on); feed.classList.toggle('tb', on);
+  }
+  const ringAt = p => { tbRing.style.strokeDashoffset = (94.25 * (1 - p)).toFixed(2); };
+  function reward() {                                               // watching or playing fills the ring; full → the gift pops (coins in), then it starts over
+    clearTimeout(rwT);
+    rwT = setTimeout(() => {
+      if (!gaining && feed.classList.contains('on') && APP.tab === 'play') {
+        rw = Math.min(1, rw + .01); ringAt(rw);
+        if (rw >= 1) {
+          gaining = true; tbGift.classList.remove('gain'); void tbGift.offsetWidth; tbGift.classList.add('gain');
+          setTimeout(() => { rw = 0; ringAt(0); gaining = false; }, 900);
+        }
+      }
+      reward();
+    }, 450);
+  }
+  [tbGift, document.getElementById('tbPost')].forEach(b => b.addEventListener('pointerdown', e => e.stopPropagation()));
+  reward();
+  feed.addEventListener('pointermove', e => {                       // capture phase: runs before the game sees the move
+    if (!pend || e.pointerId !== pend.id) return;
+    if (!dragging) {
+      const d = (e.clientY - pend.y) / S;
+      if (d > 10) { pend = null; return; }                          // pulling back: that's the slingshot
+      if (d > -12) return;
+      dragging = true; fromPlay = true; y0 = pend.y; tDown = pend.t; cur = 0;   // heading up: it's a swipe to the next game
+      pacts.classList.remove('on'); dock.classList.remove('off');   // the tab bar is back while you move between games
+    }
+    e.stopPropagation();                                            // the slingshot stops seeing this finger
+    drag(e.clientY);
+  }, true);
+  feed.addEventListener('pointermove', e => { if (dragging && !fromPlay) drag(e.clientY); });
+  const release = () => {
+    pend = null;
+    if (!dragging) return; dragging = false;
+    const v = cur / Math.max(1, performance.now() - tDown);         // px per ms, negative = up
+    const tap = Math.abs(cur) < 6 && performance.now() - tDown < 450;
+    if (fromPlay) {                                                 // swiped out of a playing game: on to the next, or settle back
+      fromPlay = false;
+      if ((cur < -70 || (cur < -20 && v < -.4)) && idx < LAST) { goTo(idx + 1); leavePlay(); }
+      else { goTo(idx); pacts.classList.add('on'); dock.classList.add('off'); }
+      return;
+    }
+    const op = tap && downEl && downEl.closest('#slingRow [data-open], #slingRow .who');
+    if (op) { goTo(idx); APP.open(op.dataset.open || 'det'); return; }   // name → game details; comments / shares → their sheets
+    const fk = tap && downEl && downEl.closest('[data-k]');
+    if (fk) { goTo(idx); toggleFav(fk); return; }                    // a heart or star in a row
+    if (onCard && idx === 1 && tap) { goTo(1); startPlay(); return; }   // a tap plays it
+    let to = idx;
+    if ((cur < -70 || (cur < -20 && v < -.4)) && idx < LAST) to = idx + 1;
+    else if ((cur > 70 || (cur > 20 && v > .4)) && idx > 0) to = idx - 1;
+    goTo(to);
+  };
+  feed.addEventListener('pointerup', release); feed.addEventListener('pointercancel', release);
+  function goTo(i) {
+    const moved = i !== idx; idx = i;
+    setY(-i * FEED_PITCH, moved ? '.5s cubic-bezier(.2,.8,.25,1)' : '.6s cubic-bezier(.3,1.5,.5,1)');
+    const g = G(); if (g && g.state !== 'load') g.pause(i !== 0);   // the welcome game rests while it is off screen
+    if (i === 1) { if (pstate === 'feed') nextVid.play().catch(() => {}); warm(); } else nextVid.pause();
+    if (i === 2) vid3.play().catch(() => {}); else vid3.pause();
+  }
+
+  // ---------- the welcome game: hold to open the box; Wana leaps out and pushes the card, then the app UI comes in ----------
+  let wraf = 0, uiShown = false, holdOK = false;
+  function watch() {
+    const g = G();
+    if (g) {
+      const y = g.cardY;                                           // Wana's push (and a finger dragging the card)
+      welcome.style.transform = Math.abs(y) > .2 ? `translateY(${y.toFixed(2)}px)` : '';
+      holdHint.classList.toggle('on', holdOK && g.state === 'idle');
+      scrim.classList.toggle('on', (holdOK && g.state === 'idle') || uiShown);
+      if (g.state === 'done' && !uiShown) showUI();
+    }
+    depth(g ? g.cardY : 0);
+    wraf = requestAnimationFrame(watch);
+  }
+  // ---------- a little thickness: each card is a slab; the face toward the screen's middle shows as it moves away ----------
+  // (the bottom edge of a card going up, the top edge of the one coming in), drawn as stacked hard shadows
+  const slingCard = document.getElementById('slingCard'), cards = [[welcome, 68], [slingCard, 876], [document.getElementById('feastCard'), 1684]];
+  let lastTy = 0, movedAt = 0;
+  function edge(t, below) {                                         // the same plies as stacked hard shadows (first = on top)
+    if (t < .6) return '';
+    const sg = below ? 1 : -1;
+    return plies(t).map(([y, sd, c]) => `0 ${(sg * (y + sd)).toFixed(2)}px 0 ${(-sd).toFixed(2)}px ${c}`).join(',');
+  }
+  function depth(push) {
+    const ty = new DOMMatrixReadOnly(getComputedStyle(feed).transform).m42;
+    cards.forEach(([el, top], k) => {
+      const sy = top + (k ? 0 : push) + ty, dc = sy + CH / 2 - YC;
+      const t = sy >= H || sy + CH <= 0 ? 0 : thick(dc);            // a card off the screen shows no edge (it would peek in at the phone's edge)
+      const sh = edge(t, dc < 0);
+      if (el.dataset.sh !== sh) { el.dataset.sh = sh; el.style.boxShadow = sh; }
+    });
+    const now = performance.now();
+    if (dragging || Math.abs(ty - lastTy) > .3) movedAt = now;      // tab bar: small while the feed is moving
+    lastTy = ty;
+    dock.classList.toggle('mini', (!APP || APP.tab === 'play') && (idx > 0 || now - movedAt < 140));   // once you've scrolled on it stays small; full size only at rest on the first card
+  }
+  function showUI() {                                               // Wana is out: now a drag on the card moves the feed
+    uiShown = true;
+    gameFrame.style.pointerEvents = 'none';
+    later(() => swipeHint.classList.add('on'), 600);                // after the first push
+    later(warm, 1600);                                              // get the next game ready while Wana settles
+  }
+
+  // ---------- playing: tap the game and it plays right in the card; get the full game while you play; then full screen ----------
+  const pg = document.getElementById('pg'), ghost = document.getElementById('ghost');
+  const prow = document.getElementById('prow'), pacts = document.getElementById('pacts'), cap = document.getElementById('cap');
+  const getBtn = document.getElementById('pGet'), slingRow = document.getElementById('slingRow');
+  const RC = { x: 8, y: 68, w: 386, h: 643, r: 20 }, RF = { x: 0, y: 0, w: 402, h: 874, r: 56 };   // the card, the whole screen
+  const PLAY = '<svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M2.99219 2.56614V16.0661C2.99219 16.3708 3.12693 16.5934 3.39643 16.7341C3.66598 16.8748 3.91793 16.863 4.15228 16.6989L14.6641 9.94888C14.8984 9.80833 15.0156 9.59736 15.0156 9.31611C15.0156 9.03486 14.8984 8.82396 14.6641 8.68326L4.15228 1.93329C3.91793 1.76924 3.66598 1.75752 3.39643 1.89811C3.12693 2.03877 2.99219 2.26144 2.99219 2.56614ZM4.50388 14.695V3.93721L12.8711 9.31611L4.50388 14.695Z" fill="black"/></svg>';
+  const SPIN = '<svg class="sp" width="20" height="20" viewBox="0 0 20 20" fill="none"><path opacity=".75" d="M5 8.636H1.364a1.364 1.364 0 0 0 0 2.727H5a1.364 1.364 0 0 0 0-2.727Z" fill="black"/><path opacity=".87" d="M4.854 2.928a1.364 1.364 0 0 0-1.929 1.929l2.571 2.571a1.364 1.364 0 0 0 1.929-1.929L4.854 2.928Z" fill="black"/><path opacity=".51" d="M11.36 15a1.364 1.364 0 0 0-2.727 0v3.637a1.364 1.364 0 0 0 2.727 0V15Z" fill="black"/><path opacity=".63" d="M7.425 14.5a1.364 1.364 0 0 0-1.928-1.928l-2.572 2.571a1.364 1.364 0 0 0 1.929 1.928L7.425 14.5Z" fill="black"/><path opacity=".39" d="M14.502 12.571a1.364 1.364 0 0 0-1.929 1.928l2.572 2.572a1.364 1.364 0 0 0 1.928-1.929l-2.571-2.571Z" fill="black"/><path opacity=".27" d="M18.633 8.637h-3.637a1.364 1.364 0 0 0 0 2.727h3.637a1.364 1.364 0 0 0 0-2.727Z" fill="black"/><path opacity=".15" d="M17.074 4.858a1.364 1.364 0 0 0-1.929-1.929l-2.571 2.572a1.364 1.364 0 0 0 1.929 1.928l2.571-2.571Z" fill="black"/><path d="M11.36 1.364a1.364 1.364 0 0 0-2.727 0V5a1.364 1.364 0 0 0 2.727 0V1.364Z" fill="black"/></svg>';
+  let inst = null, instP = null, pstate = 'feed', dl = 'get', pct = 0, dlT = 0, fadeT = 0, mraf = 0;
+  function warm() {                                                 // the real game (r1127/games/sling.js), built once and kept
+    return instP || (instP = Promise.resolve().then(() => window.WK.games.sling.create(ghost))
+      .then(i => { inst = i; i.resize(); return i; })
+      .catch(e => { console.warn('game', e); instP = null; return null; }));
+  }
+  function setBtn(s) {                                              // Get full game · Loading x% · Play now
+    dl = s;
+    getBtn.classList.toggle('load', s === 'load');
+    getBtn.innerHTML = s === 'load' ? `${SPIN}<span>Loading ${pct}%</span>` : `${PLAY}<span>${s === 'ready' ? 'Play now' : 'Get full game'}</span>`;
+  }
+  function download() {                                             // it loads while you keep playing; you choose when to go in
+    pct = 0; setBtn('load');
+    const step = () => {
+      pct = Math.min(100, pct + 4 + Math.round(Math.random() * 9));
+      getBtn.querySelector('span').textContent = `Loading ${pct}%`;
+      dlT = pct < 100 ? setTimeout(step, 160 + Math.random() * 260) : setTimeout(() => setBtn('ready'), 380);
+    };
+    dlT = setTimeout(step, 300);
+  }
+  async function startPlay() {
+    if (pstate !== 'feed') return;
+    pstate = 'card'; live = false; clearTimeout(fadeT); tb(false);
+    slingRow.classList.add('off'); dock.classList.add('off'); prow.classList.add('on'); pacts.classList.add('on');
+    const i = await warm();
+    if (!i || pstate === 'feed') return;
+    i.resize(); i.setMode('play'); i.start();                       // a fresh run, your finger now
+    pg.classList.add('on');
+    fadeT = setTimeout(() => { if (pstate !== 'feed') nextVid.pause(); }, 320);
+  }
+  function backToPreview() {                                        // collapse: back to the clip in the feed
+    if (pstate !== 'card') return;
+    pstate = 'feed'; clearTimeout(fadeT);
+    pg.classList.remove('on'); prow.classList.remove('on'); pacts.classList.remove('on');
+    slingRow.classList.remove('off'); dock.classList.remove('off');
+    nextVid.play().catch(() => {});
+    fadeT = setTimeout(() => { if (pstate === 'feed' && inst) { inst.setMode('attract'); inst.stop(); } }, 320);
+    live = true;
+  }
+  function morph(a, b, ms, done) {                                  // the game grows from the card to the whole screen (and back)
+    cancelAnimationFrame(mraf);
+    const t0 = performance.now(), ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    const tick = now => {
+      const t = Math.min((now - t0) / ms, 1), e = ease(t), at = k => (a[k] + (b[k] - a[k]) * e).toFixed(2) + 'px';
+      pg.style.left = at('x'); pg.style.top = at('y'); pg.style.width = at('w'); pg.style.height = at('h'); pg.style.borderRadius = at('r');
+      if (inst) inst.resize();
+      if (t < 1) mraf = requestAnimationFrame(tick); else if (done) done();
+    };
+    mraf = requestAnimationFrame(tick);
+  }
+  function leavePlay() {                                            // swiped on: once the card is off screen, it's a clip again
+    pstate = 'feed'; live = true; clearTimeout(fadeT);
+    fadeT = setTimeout(() => {
+      pg.classList.remove('on'); prow.classList.remove('on'); slingRow.classList.remove('off');
+      if (inst) { inst.setMode('attract'); inst.stop(); }
+    }, 520);
+  }
+  function goFull() {
+    if (pstate !== 'card') return;
+    pstate = 'full';
+    Object.assign(pg.style, { left: RC.x + 'px', top: RC.y + 'px', width: RC.w + 'px', height: RC.h + 'px', borderRadius: RC.r + 'px' });
+    phone.insertBefore(pg, cap); pg.classList.add('full');          // out of the card, onto the phone (same spot), then grow
+    prow.classList.remove('on'); pacts.classList.remove('on'); catbtn.classList.add('off');
+    morph(RC, RF, 560, () => { if (pstate === 'full') { cap.classList.add('on'); APP.onFull(); } });
+  }
+  function exitFull() {                                             // ⏻: back to the card, still playing
+    if (pstate !== 'full') return;
+    pstate = 'card'; cap.classList.remove('on'); APP.offFull();
+    prow.classList.add('on'); pacts.classList.add('on'); catbtn.classList.remove('off');
+    morph(RF, RC, 480, () => { if (pstate === 'card') home(); });
+  }
+  function home() {                                                 // back into the card, which carries it when the feed moves
+    pg.classList.remove('full'); pg.removeAttribute('style');
+    if (pg.parentNode !== slingCard) slingCard.appendChild(pg);
+    if (inst) inst.resize();
+  }
+  function resetPlay() {
+    clearTimeout(dlT); clearTimeout(fadeT); cancelAnimationFrame(mraf); pstate = 'feed'; pct = 0; setBtn('get');
+    pg.classList.remove('on'); home();
+    prow.classList.remove('on'); pacts.classList.remove('on'); cap.classList.remove('on');
+    slingRow.classList.remove('off'); dock.classList.remove('off'); catbtn.classList.remove('off');
+    if (inst) { inst.setMode('attract'); inst.stop(); }
+    pend = null; fromPlay = false; vid3.pause();
+    Object.keys(fav).forEach(g => ['like', 'save'].forEach(k => { if (fav[g][k]) setFav(g, k, false); }));
+  }
+  setBtn('get');
+  document.getElementById('pBack').addEventListener('click', backToPreview);
+  getBtn.addEventListener('click', () => { if (dl === 'get') download(); else if (dl === 'ready') goFull(); });
+  document.getElementById('capExit').addEventListener('click', exitFull);
+
+  // ---------- sound: a picker-wheel ratchet while the reel spins, a cassette-latch clunk when it lands ----------
+  let AC = null, NB = null;
+  function audio() {
+    if (!AC) {
+      try {
+        AC = new (window.AudioContext || window.webkitAudioContext)();
+        NB = AC.createBuffer(1, AC.sampleRate * .25, AC.sampleRate);
+        const d = NB.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      } catch (e) { AC = null; }
+    }
+    if (AC && AC.state !== 'running') AC.resume().catch(() => {});
+    return AC;
+  }
+  addEventListener('pointerdown', audio, { capture: true });         // browsers only allow sound after a tap
+  addEventListener('touchend', audio, { capture: true, passive: true });   // iOS: a touchend counts (the swipe up that hides the bars)
+  let kicked = false;
+  addEventListener('touchend', () => {                              // and the same touch starts the reel videos, so iOS lets them run
+    if (kicked) return; kicked = true;
+    if (!feed.classList.contains('on')) [...coverVids, slingVid].forEach(v => v.play().catch(() => {}));
+  }, { capture: true, passive: true });
+  function click(t, { f = 3200, q = 1.6, vol = .2, dur = .016, ping = 2400, pv = .04 } = {}) {
+    if (!AC || AC.state !== 'running') return;
+    const src = AC.createBufferSource(), bp = AC.createBiquadFilter(), g = AC.createGain();
+    src.buffer = NB; bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = q;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .0008); g.gain.exponentialRampToValueAtTime(.0005, t + dur);
+    src.connect(bp).connect(g).connect(AC.destination); src.start(t, Math.random() * .12); src.stop(t + dur + .01);
+    if (pv) {                                                       // a tiny pitched body, so it reads as plastic, not noise
+      const o = AC.createOscillator(), og = AC.createGain();
+      o.type = 'triangle'; o.frequency.setValueAtTime(ping, t); o.frequency.exponentialRampToValueAtTime(ping * .7, t + dur);
+      og.gain.setValueAtTime(0, t); og.gain.linearRampToValueAtTime(pv, t + .001); og.gain.exponentialRampToValueAtTime(.0005, t + dur * 1.4);
+      o.connect(og).connect(AC.destination); o.start(t); o.stop(t + dur * 1.5 + .01);
+    }
+  }
+  const tick = (t, main) => click(t, main ? { f: 2500, vol: .28, ping: 1850, pv: .06, dur: .02 }      // a card passes the middle
+                                          : { f: 3800, vol: .13, ping: 2900, pv: .025, dur: .011 }); // the teeth in between
+  function latch() {
+    if (!AC || AC.state !== 'running') return;
+    const t = AC.currentTime + .005;
+    click(t, { f: 1900, q: 1.2, vol: .3, dur: .028, ping: 1500, pv: .05 });
+    click(t + .05, { f: 650, q: .9, vol: .38, dur: .09, ping: 140, pv: .2 });
+  }
+
+  // ---------- timeline ----------
+  const easeOutCubic = t => 1 - Math.pow(1 - t, 3);                 // belt visibly slows card by card
+  const sm = t => t * t * (3 - 2 * t);
+  const easeInOut = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  let raf = 0, timers = [];
+  const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+
+  function reset() {
+    cancelAnimationFrame(raf); cancelAnimationFrame(wraf); timers.forEach(clearTimeout); timers = [];
+    live = false; dragging = false; uiShown = false; holdOK = false; idx = 0;
+    feed.getAnimations().forEach(a => a.cancel()); feed.style.transition = ''; feed.style.transform = ''; welcome.style.transform = '';
+    gameFrame.style.pointerEvents = '';
+    cv.style.visibility = ''; cv.style.filter = ''; blur.setAttribute('stdDeviation', '0 0'); vignette.classList.remove('off');
+    Hb = H_FAST; Zm = Z0; pitch = CH + GAP_FAST;
+    feed.classList.remove('on', 'zoom', 'landing'); identity.classList.remove('in'); resetPlay(); dock.classList.remove('mini');
+    tb(false); rw = .6; ringAt(rw);
+    cards.forEach(([el]) => { el.dataset.sh = ''; el.style.boxShadow = ''; });
+    holdHint.classList.remove('on'); swipeHint.classList.remove('on'); scrim.classList.remove('on');
+    APP.reset(); clearTimeout(clipT); catbtn.classList.remove('clipon');
+    const g = G(); if (g && g.state !== 'load') { g.reset(); g.pause(true); }   // box closed again, still while the reel spins
+    [...coverVids, slingVid].forEach(v => v.play().catch(() => {}));
+  }
+
+  const TEETH = 4;                                                  // ratchet teeth per card
+  const note = document.getElementById('note');
+  function play() {
+    reset(); catPlay();
+    const F0 = M - 6, OVER = .04, SPIN = 3800, BACK = 480;          // glide up six games, overshoot a touch, settle back
+    cv.style.filter = MOB ? '' : 'url(#mb)';                          // phones: no SVG blur, it renders soft and slow there
+    let t0 = 0, prevF = F0, lastTooth = Math.floor(F0 * TEETH);
+    audio();
+    later(() => { note.textContent = AC && AC.state === 'running' ? 'Play · swipe down for the top bar' : 'Tap Replay to hear the sound'; }, 400);
+    const step = now => {
+      if (!t0) t0 = now;
+      const el = now - t0, tp = Math.min(el / SPIN, 1);
+      const gl = F0 + (M + OVER - F0) * easeOutCubic(tp), n = Math.floor(gl), u = gl - n;
+      // mechanical: each card snaps into its slot like a ratchet; the snap gets firmer as the reel slows
+      const f = el < SPIN ? n + u + (.3 + .62 * sm(tp)) * (sm(u) - u)
+                          : M + OVER - OVER * easeInOut(Math.min((el - SPIN) / BACK, 1));
+      const tooth = Math.floor(f * TEETH);
+      if (tooth > lastTooth) {                                      // one tick per tooth, a firmer one as a card crosses the middle
+        if (AC) for (let k = 1, c = Math.min(tooth - lastTooth, 4); k <= c; k++) tick(AC.currentTime + (k - 1) * .014, (lastTooth + k) % TEETH === TEETH / 2);
+        lastTooth = tooth;
+      }
+      Hb = H_FAST * (1 - sm(Math.min(Math.max((tp - .35) / .6, 0), 1)));   // the bulge relaxes flat as it slows
+      pitch = CH + GAP_FAST + (GAP_OUT - GAP_FAST) * sm(Math.min(Math.max((tp - .45) / .35, 0), 1));   // neighbours ease apart; the next card slides off the bottom
+      render(f);
+      const v = Math.abs(f - prevF) * pitch * Zm; prevF = f;        // screen px moved this frame
+      blur.setAttribute('stdDeviation', `0 ${Math.min(v * .16, 10).toFixed(2)}`);
+      if (el < SPIN + BACK) raf = requestAnimationFrame(step);
+      else land();
+    };
+    raf = requestAnimationFrame(step);
+  }
+
+  function land() {                                                 // hand over to the real screen, which zooms in with its UI
+    latch();
+    Hb = 0; pitch = CH + GAP_REST; render(M);
+    try { nextVid.currentTime = slingVid.currentTime; } catch (e) {}
+    feed.classList.add('on'); cv.style.visibility = 'hidden';
+    cv.style.filter = ''; blur.setAttribute('stdDeviation', '0 0'); vignette.classList.add('off');
+    coverVids.forEach(v => v.pause());
+    const g = G(); if (g) g.pause(false);                           // the card is now the live game
+    feed.classList.add('landing'); later(() => feed.classList.remove('landing'), 800);
+    requestAnimationFrame(() => requestAnimationFrame(() => feed.classList.add('zoom')));
+    identity.classList.add('in');                                   // the Wanaka Official row comes in with the zoom
+    later(() => { holdOK = true; }, 500);
+    later(() => { live = true; }, 700);
+    wraf = requestAnimationFrame(watch);
+  }
+
+  // ---------- 1213: the rest of the board (section "1210 1211 1213A"): tabs, search, chats, sheets, game details, multiplayer ----------
+  var APP = (() => {
+    const $ = id => document.getElementById(id), IMG = 'r1213/img/';
+    const A = { tab: 'play' };
+    const scr = { home: $('scrHome'), search: $('scrSearch'), inbox: $('scrInbox'), cody: $('scrCody'), assist: $('scrAssist') };
+    const L = { cm: $('layCm'), share: $('layShare'), det: $('layDet'), card: $('layCard'), mp8: $('layMp8'), menu: $('layMenu'), coach: $('layCoach') };
+    const dockImg = $('dockImg');
+    function sbar() {                                                // the feed's status bar has its own dark backdrop; other screens get a clear one
+      const t = A.tab !== 'play' || scr.cody.classList.contains('on') || scr.assist.classList.contains('on');
+      $('sbT').classList.toggle('on', t); $('sbF').classList.toggle('off', t);
+    }
+    const ready = () => feed.classList.contains('on');
+
+    // tab bar: Home · Play · Chats (Me is not on the board)
+    function goTab(t) {
+      if (t === A.tab) { if (t === 'home') { scr.search.classList.remove('on'); $('homeScroll').scrollTo({ top: 0, behavior: 'smooth' }); } return; }
+      A.tab = t;
+      scr.home.classList.toggle('on', t === 'home'); scr.inbox.classList.toggle('on', t === 'chats');
+      if (t !== 'home') scr.search.classList.remove('on');
+      plus(false); sbar(); badgeCycle(900);
+      dockImg.src = IMG + 'dock-' + t + '.webp'; dock.classList.remove('mini');
+      if (t === 'play') goTo(idx);                                   // videos / welcome game pick up again
+      else { nextVid.pause(); vid3.pause(); const g = G(); if (g && g.state !== 'load') g.pause(true); }
+    }
+    dock.addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b && ready()) goTab(b.dataset.tab); });
+
+    // search (merged into Home): Popular · Rankings · Rooms, header stays put while the list scrolls
+    const SRCH = { pop: 's-pop', rank: 's-rank', rooms: 's-rooms' };
+    function searchTab(t) { const u = IMG + SRCH[t] + '.webp'; $('searchImg').src = u; $('searchStick').style.backgroundImage = `url(${u})`; $('searchScroll').scrollTop = 0; }
+
+    // chats: + menu, Cody Jay (his game invite comes in: MP 7), Creation assistant
+    let mp7T = 0;
+    function plus(on) { $('plusImg').classList.toggle('on', on); $('plusClose').style.display = on ? '' : 'none'; }
+    function openChat(c) {
+      scr[c].classList.add('on'); sbar();
+      if (c !== 'cody') return;
+      $('mp7Img').classList.remove('on'); $('joinBtn').style.display = 'none'; clearTimeout(mp7T);
+      mp7T = setTimeout(() => { $('mp7Img').classList.add('on'); $('joinBtn').style.display = ''; }, 1600);
+    }
+    function closeChats() { clearTimeout(mp7T); scr.cody.classList.remove('on'); scr.assist.classList.remove('on'); sbar(); }
+
+    // sheets: a stack; the dim or the handle closes the top one
+    const stack = [];
+    function push(k) {
+      if (stack.includes(k)) return;
+      stack.push(k); const el = L[k];
+      if (!el.classList.contains('low')) el.style.zIndex = 20 + stack.length;
+      el.classList.add('on');
+    }
+    function close1(k) { L[k].classList.remove('on'); if (k === 'det') carStop(); if (k === 'mp8') mp8Done(); }
+    function pop() { const k = stack.pop(); if (k) close1(k); }
+    function shut(k) { const i = stack.indexOf(k); if (i < 0) return; stack.splice(i, 1); close1(k); }
+    function closeAll() { while (stack.length) pop(); }
+    function open(k) {
+      if (k === 'cm' || k === 'typ') { cmState(k); push('cm'); return; }
+      if (k === 'det') { $('detScroll').scrollTop = 0; push('det'); carStart(); return; }
+      if (k === 'card') renderCard();
+      push(k);
+    }
+
+    // comments: list → typing (stickers above the keyboard) / replying to Mia
+    const STX = [16, 63, 109, 156, 202, 249, 295, 342];
+    const CM = {
+      cm:  { st: 736, hs: [['typ', 16, 796, 370, 50], ['rep', 60, 694, 48, 30], ['close', 16, 266, 370, 30]] },
+      typ: { st: 457, hs: [['send', 342, 524, 36, 36], ['close', 16, 102, 370, 30]] },
+      rep: { st: 392, hs: [['send', 342, 524, 36, 36], ['unreply', 350, 460, 34, 34], ['close', 16, 102, 370, 30]] },
+    };
+    function cmState(s) {
+      const c = CM[s]; $('cmImg').src = IMG + s + '.webp';
+      $('cmHs').innerHTML = c.hs.map(([a, x, y, w, h]) => `<button class="hs" data-act="cm-${a}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"></button>`).join('')
+        + STX.map(x => `<button class="hs" data-act="sticker" data-x="${x}" data-y="${c.st}" style="left:${x}px;top:${c.st}px;width:44px;height:44px"></button>`).join('');
+    }
+    function sticker(x, y) {                                         // the sticker pops and goes; the keyboard drops
+      const d = document.createElement('div'); d.className = 'flysticker';
+      d.style.cssText = `left:${x}px;top:${y}px;background:url(${$('cmImg').src}) -${x}px -${y}px / 402px 874px no-repeat`;
+      L.cm.querySelector('.pane').appendChild(d); setTimeout(() => d.remove(), 600); setTimeout(() => cmState('cm'), 380);
+    }
+
+    // game details: comment carousel pages every 5 s (board: after 5 s → Page 2), swipe works too
+    const track = $('carTrack'), dots = [...$('carDots').children];
+    let carT = 0;
+    track.addEventListener('scroll', () => { const p = Math.min(3, Math.round(track.scrollLeft / 310)); dots.forEach((d, i) => d.classList.toggle('on', i === p)); }, { passive: true });
+    function carStart() { carStop(); track.scrollLeft = 0; carT = setInterval(() => { const p = Math.round(track.scrollLeft / 310); track.scrollTo({ left: ((p + 1) % 4) * 310, behavior: 'smooth' }); }, 5000); }
+    function carStop() { clearInterval(carT); }
+
+    // invite card (MP 2 from details, MP 5 in the game): tap friends to pick, one Invite button; friends join → Start
+    const PEOPLE = [['cody', 'Cody Jay'], ['yang', 'Yang Zhang'], ['wanaka', 'Wanaka'], ['mia', 'Mia'], ['sam', 'Sam'], ['noor', 'Noor']];
+    const inv = { sel: new Set(), st: {}, started: false };
+    const CK = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2.4 6.3 4.9 8.7 9.6 3.6" stroke="#000" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    const joined = () => PEOPLE.filter(([k]) => inv.st[k] === 'joined').length;
+    function renderCard() {
+      const game = pstate === 'full', j = joined(), sub = $('icSub'), b = $('icBtn');
+      sub.style.display = game ? '' : 'none'; sub.textContent = `${1 + j}/8 in this game`;
+      $('icRow').innerHTML = PEOPLE.map(([k, n]) => {
+        const s = inv.st[k];
+        return `<div class="ic-c${inv.sel.has(k) ? ' sel' : ''}" data-p="${k}"><div class="a"><img src="${IMG}av-${k}.webp" alt=""><i class="ck">${CK}</i></div><div class="n">${n}</div>`
+          + (s ? `<div class="s${s === 'joined' ? ' j' : ''}">${s === 'joined' ? 'Joined' : 'Sent'}</div>` : '') + '</div>';
+      }).join('');
+      if (inv.sel.size) { b.textContent = `Invite · ${inv.sel.size}`; b.dataset.m = 'invite'; b.style.display = ''; }
+      else if (game && j && !inv.started) { b.textContent = `Start · ${j + 1} players`; b.dataset.m = 'start'; b.style.display = ''; }
+      else b.style.display = 'none';
+    }
+    $('icRow').addEventListener('click', e => {
+      const c = e.target.closest('.ic-c'); if (!c) return; const k = c.dataset.p;
+      if (inv.st[k]) return;
+      if (inv.sel.has(k)) inv.sel.delete(k); else inv.sel.add(k);
+      renderCard();
+    });
+    $('icBtn').addEventListener('click', () => {
+      const m = $('icBtn').dataset.m;
+      if (m === 'invite') { inv.sel.forEach(k => { inv.st[k] = 'sent'; }); inv.sel.clear(); renderCard(); maybeJoin(); }
+      else if (m === 'start') { inv.started = true; shut('card'); pill(true); }
+    });
+    let joinT = 0;
+    function maybeJoin() {                                           // Cody accepts a moment after you're both in the game
+      if (inv.st.cody !== 'sent' || pstate !== 'full') return;
+      clearTimeout(joinT);
+      joinT = setTimeout(() => { if (pstate !== 'full' || inv.st.cody !== 'sent') return; inv.st.cody = 'joined'; if (L.card.classList.contains('on')) renderCard(); }, 1800);
+    }
+
+    // full game: first time → coach card; then the Invite friends hint on ··· for 4 s; ··· opens the multiplayer menu (MP 4)
+    let hintT = 0, mp8T = 0, coachSeen = false, hintSeen = false, viaJoin = false;
+    function pill(on) { $('pill').classList.toggle('on', on); }
+    function hint() { hintSeen = true; $('hintB').classList.add('on'); clearTimeout(hintT); hintT = setTimeout(() => $('hintB').classList.remove('on'), 4000); }
+    function onFull() {
+      if (viaJoin) { viaJoin = false; open('mp8'); clearTimeout(mp8T); mp8T = setTimeout(() => shut('mp8'), 5000); }   // joined Cody's game; he starts it
+      else if (!coachSeen) push('coach');
+      else if (!hintSeen) hint();
+      if (inv.started) pill(true);
+      maybeJoin();
+    }
+    function offFull() { closeAll(); clearTimeout(hintT); $('hintB').classList.remove('on'); pill(false); }
+    function mp8Done() { clearTimeout(mp8T); inv.st.cody = 'joined'; inv.started = true; pill(pstate === 'full'); }
+    cap.querySelector('.more').addEventListener('click', () => {
+      if (pstate !== 'full') return;
+      if (stack.includes('menu')) { shut('menu'); return; }
+      $('hintB').classList.remove('on'); push('menu');
+    });
+
+    // into the game from elsewhere (details Play / Quick trial, assistant draft, Join in chat)
+    async function toPlay(get) {
+      closeAll(); closeChats(); goTab('play');
+      if (idx !== 1) goTo(1);
+      if (pstate === 'feed') await startPlay();
+      if (get && dl === 'get') download();
+    }
+    async function enterGame() {
+      viaJoin = true; closeAll(); closeChats(); goTab('play');
+      if (idx !== 1) goTo(1);
+      if (pstate === 'feed') await startPlay();
+      if (pstate === 'card') setTimeout(goFull, 380);
+    }
+
+    const ACT = {
+      search: () => { searchTab('pop'); scr.search.classList.add('on'); },
+      searchBack: () => scr.search.classList.remove('on'),
+      stab: b => searchTab(b.dataset.t),
+      plus: () => plus(true), plusClose: () => plus(false),
+      chat: b => openChat(b.dataset.c),
+      chatBack: b => { const c = b.closest('.scr'); c.classList.remove('on'); if (c === scr.cody) clearTimeout(mp7T); sbar(); },
+      details: () => open('det'),
+      join: () => enterGame(),
+      receipt: () => toPlay(false),
+      close: () => pop(),
+      share: () => open('share'),
+      quickTrial: () => { if (pstate === 'full') closeAll(); else toPlay(false); },
+      allComments: () => open('cm'),
+      write: () => open('typ'),
+      invite: () => open('card'),
+      detPlay: () => { if (pstate === 'full') closeAll(); else toPlay(true); },
+      'cm-typ': () => cmState('typ'), 'cm-rep': () => cmState('rep'), 'cm-send': () => cmState('cm'), 'cm-unreply': () => cmState('cm'), 'cm-close': () => pop(),
+      sticker: b => sticker(+b.dataset.x, +b.dataset.y),
+      gotIt: () => { shut('coach'); coachSeen = true; if (!hintSeen) setTimeout(hint, 250); },
+      menuClose: () => shut('menu'),
+      menuInvite: () => { shut('menu'); open('card'); },
+      menuShare: () => { shut('menu'); open('share'); },
+      menuDetails: () => { shut('menu'); open('det'); },
+      menuExit: () => { shut('menu'); exitFull(); },
+      pill: () => open('card'),
+    };
+    phone.addEventListener('click', e => {
+      const b = e.target.closest('[data-act]');
+      if (!b || !ACT[b.dataset.act]) return;
+      e.stopPropagation(); ACT[b.dataset.act](b);
+    });
+
+    // playing: Comment / Share pills, the name opens details; feed row: name, comments, shares
+    const pb = pacts.querySelectorAll('button');
+    pb[1].addEventListener('click', () => open('cm')); pb[3].addEventListener('click', () => open('share'));
+    prow.querySelector('.name').addEventListener('click', () => open('det')); prow.querySelector('.name').style.cursor = 'pointer';
+    const rx = document.querySelectorAll('#slingRow .rx > div'); rx[1].dataset.open = 'cm'; rx[3].dataset.open = 'share';
+    rx[1].style.cursor = rx[3].style.cursor = document.querySelector('#slingRow .who').style.cursor = 'pointer';
+    new MutationObserver(() => catbtn.classList.toggle('nob', dock.classList.contains('off'))).observe(dock, { attributes: true, attributeFilter: ['class'] });
+
+    function reset() {
+      closeAll(); closeChats(); plus(false);
+      scr.home.classList.remove('on'); scr.search.classList.remove('on'); scr.inbox.classList.remove('on');
+      A.tab = 'play'; dockImg.src = IMG + 'dock-play.webp'; sbar();
+      inv.sel.clear(); inv.st = {}; inv.started = false; clearTimeout(joinT);
+      coachSeen = hintSeen = viaJoin = false; clearTimeout(hintT); $('hintB').classList.remove('on'); pill(false);
+    }
+    function preload() {
+      ['home', 's-pop', 's-rank', 's-rooms', 'inbox', 'plus', 'cody', 'mp7', 'assist', 'cm', 'typ', 'rep', 'share', 'det', 'detbar', 'coach', 'menu', 'mp8',
+       'dock-home', 'dock-chats', 'card0', 'card1', 'card2', 'card3'].forEach(n => { const i = new Image(); i.src = IMG + n + '.webp'; });
+    }
+    return { get tab() { return A.tab; }, open, goTab, onFull, offFull, reset, preload, inv, stack };
+  })();
+
+  window.__onb = { app: APP, render, play, land, reset, showUI, goTo, G, M, ac: () => AC, startPlay, backToPreview, download, goFull, exitFull, setFav, inst: () => inst, st: () => ({ pstate, dl, pct, idx, fav }), set: o => { if ('Hb' in o) Hb = o.Hb; if ('Zm' in o) Zm = o.Zm; if ('gap' in o) pitch = CH + o.gap; } };     // for checking frames
+  document.getElementById('replay').addEventListener('click', play);
+  const ready = v => new Promise(res => {                          // wait until a video can draw, but never hang on one
+    if (v.readyState >= 2) return res();
+    v.addEventListener('loadeddata', res, { once: true }); setTimeout(res, 5000);
+  });
+  [...coverVids, slingVid].forEach(v => v.play().catch(() => {}));
+  const imgs = [...document.querySelectorAll('.phone img')].filter(i => i.src).map(i => i.decode().catch(() => {}));
+  // the reel's welcome card is a still of the live game (box closed on the shore); falls back to the old still
+  const gameReady = new Promise(res => {
+    const t0 = performance.now();
+    const poll = () => {
+      const g = G();
+      if (g && g.ready) return g.ready.then(() => res(g));
+      if (performance.now() - t0 > 15000) return res(null);
+      setTimeout(poll, 100);
+    };
+    poll();
+  });
+  const poster = Promise.race([gameReady, new Promise(r => setTimeout(() => r(null), 15000))]).then(g => {
+    if (!g) return welcomeImg.decode().catch(() => {});
+    g.pause(true);
+    welcomeImg.src = g.snap();
+    return welcomeImg.decode().catch(() => {});
+  });
+  Promise.all([
+               poster, ...imgs, ...[...posterOf.values()].map(i => i.decode().catch(() => {})), ...[...coverVids, slingVid].map(ready)])
+    .then(() => WK_FS.ready)                                         // on a phone: once the browser bars are swiped away
+    .then(() => { setTimeout(play, 300); APP.preload(); });
+})();
+</script>
+</body>
+</html>
