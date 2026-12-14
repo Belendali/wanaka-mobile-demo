@@ -223,22 +223,23 @@
   .tbar { position: absolute; left: 0; top: 62px; width: 402px; height: 44px; z-index: 5; pointer-events: none;
     opacity: 0; transform: translateY(-10px); transition: opacity .22s ease, transform .34s cubic-bezier(.2,.8,.25,1); }
   .tbar.on { opacity: 1; transform: none; pointer-events: auto; }
-  .tbar .gl { position: absolute; top: 2px; width: 40px; height: 40px; border-radius: 20px; padding: 0; border: 0; cursor: pointer;
-    appearance: none; -webkit-tap-highlight-color: transparent;
-    background: rgba(32,36,48,.6); box-shadow: inset 0 0 0 1px rgba(255,255,255,.16), 0 5px 16px rgba(0,0,0,.22);
-    -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); transition: transform .3s cubic-bezier(.3,1.6,.5,1); }
+  /* sizes and colours from the board frame (your hand-tuned version): 32px, 8px in from each side, flush with the card */
+  .tbar .gl { position: absolute; top: 6px; width: 32px; height: 32px; border-radius: 16px; padding: 0; border: 0; cursor: pointer;
+    appearance: none; -webkit-tap-highlight-color: transparent; background: none; transition: transform .3s cubic-bezier(.3,1.6,.5,1); }
   .tbar .gl:active { transform: scale(.9); transition-duration: .1s; }
-  .tbar .gift { left: 16px; } .tbar .post { right: 16px; }
+  .tbar .gift { left: 8px; }
+  .tbar .post { right: 8px; background: rgba(0,0,0,.05); box-shadow: 0 5px 16px rgba(0,0,0,.22);
+    -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); }
   .tbar .gl svg { position: absolute; display: block; }
-  .tbar .ring { left: 0; top: 0; width: 40px; height: 40px; transform: rotate(-90deg); }
-  .tbar .ring circle { fill: none; stroke-width: 2; }
-  .tbar .ring .tr { stroke: rgba(255,255,255,.16); }
-  .tbar .ring .pr { stroke: #fff; stroke-linecap: round; transition: stroke-dashoffset .5s ease; }
-  .tbar .gift .gi { left: 12px; top: 12px; width: 16px; height: 16px; }
+  .tbar .ring { left: 0; top: 0; width: 32px; height: 32px; transform: rotate(-90deg); }
+  .tbar .ring circle { fill: none; stroke-width: 1.92; }
+  .tbar .ring .tr { stroke: rgba(0,0,0,.05); }
+  .tbar .ring .pr { stroke: rgba(255,255,255,.05); transition: stroke-dashoffset .5s ease; }
+  .tbar .gift .gi { left: 6px; top: 6px; width: 20px; height: 20px; }
   .tbar .gift.gain .gi { animation: gain .7s cubic-bezier(.3,1.6,.5,1); }
   @keyframes gain { 0% { transform: scale(1) } 35% { transform: scale(1.45) rotate(-10deg) } 65% { transform: scale(.92) rotate(6deg) } 100% { transform: none } }
-  .tbar .post .gi { left: 10px; top: 10px; width: 20px; height: 20px; }
-  .tbar .mark { position: absolute; left: 161px; top: 13px; width: 80px; height: 17px; display: block; }
+  .tbar .post .gi { left: 6px; top: 6px; width: 20px; height: 20px; opacity: .8; }
+  .tbar .mark { position: absolute; left: 156px; top: 12px; width: 90px; height: 19.14px; display: block; }
 
   .replay { appearance: none; border: 0; border-radius: 16px; padding: 10px 18px; background: #fff; color: #000;
     font: 600 14px/20px "Poppins", sans-serif; cursor: pointer; }
@@ -304,7 +305,7 @@
 
       <!-- 1214: Play top bar · reward (gift + ring) · wanaka · Post (+); only while you swipe down, never while playing -->
       <div class="tbar" id="tbar">
-        <button class="gl gift" id="tbGift" aria-label="Rewards"><svg class="ring" viewBox="0 0 40 40"><circle class="tr" cx="20" cy="20" r="15"/><circle class="pr" id="tbRing" cx="20" cy="20" r="15" stroke-dasharray="94.25" stroke-dashoffset="37.7"/></svg><svg class="gi" viewBox="0 0 22 22" fill="none" stroke="white" stroke-width="1.925" stroke-linecap="round" stroke-linejoin="round"><path d="M4.67578 7.15002H17.3258C18.0848 7.15002 18.7008 7.76602 18.7008 8.52502V9.90002C18.7008 10.659 18.0848 11.275 17.3258 11.275H4.67578C3.91678 11.275 3.30078 10.659 3.30078 9.90002V8.52502C3.30078 7.76602 3.91678 7.15002 4.67578 7.15002Z"/><path d="M4.94922 11.275V16.5C4.94922 17.7155 5.93372 18.7 7.14922 18.7H14.8492C16.0647 18.7 17.0492 17.7155 17.0492 16.5V11.275"/><path d="M11 7.15002V18.7"/><path d="M11.0005 7.15002C10.1205 4.73002 8.74547 3.02502 6.98547 3.02502C5.66547 3.02502 4.73047 3.96002 4.73047 5.11502C4.73047 6.27002 5.66547 7.15002 6.98547 7.15002H11.0005Z"/><path d="M11 7.15002C11.88 4.73002 13.255 3.02502 15.015 3.02502C16.335 3.02502 17.27 3.96002 17.27 5.11502C17.27 6.27002 16.335 7.15002 15.015 7.15002H11Z"/></svg></button>
+        <button class="gl gift" id="tbGift" aria-label="Rewards"><svg class="ring" viewBox="0 0 32 32"><circle class="tr" cx="16" cy="16" r="15.04"/><circle class="pr" id="tbRing" cx="16" cy="16" r="15.04" stroke-dasharray="94.5" stroke-dashoffset="37.8"/></svg><svg class="gi" viewBox="0 0 22 22" fill="none" stroke="white" stroke-width="1.925" stroke-linecap="round" stroke-linejoin="round"><path d="M4.67578 7.15002H17.3258C18.0848 7.15002 18.7008 7.76602 18.7008 8.52502V9.90002C18.7008 10.659 18.0848 11.275 17.3258 11.275H4.67578C3.91678 11.275 3.30078 10.659 3.30078 9.90002V8.52502C3.30078 7.76602 3.91678 7.15002 4.67578 7.15002Z"/><path d="M4.94922 11.275V16.5C4.94922 17.7155 5.93372 18.7 7.14922 18.7H14.8492C16.0647 18.7 17.0492 17.7155 17.0492 16.5V11.275"/><path d="M11 7.15002V18.7"/><path d="M11.0005 7.15002C10.1205 4.73002 8.74547 3.02502 6.98547 3.02502C5.66547 3.02502 4.73047 3.96002 4.73047 5.11502C4.73047 6.27002 5.66547 7.15002 6.98547 7.15002H11.0005Z"/><path d="M11 7.15002C11.88 4.73002 13.255 3.02502 15.015 3.02502C16.335 3.02502 17.27 3.96002 17.27 5.11502C17.27 6.27002 16.335 7.15002 15.015 7.15002H11Z"/></svg></button>
         <svg class="mark" viewBox="0 0 96 20.42" fill="none" aria-label="wanaka"><rect width="95.998" height="16.5514" fill="black"/><rect x="8.27734" y="6.06848" width="79.4466" height="14.3445" fill="black"/><g fill="white"><path d="M1.10547 1.10474H5.51917V15.4493H1.10547V1.10474Z"/><path d="M7.73047 1.10449H11.0407V11.0353H7.73047V1.10449Z"/><path d="M13.2422 1.10449H17.6559V15.449H13.2422V1.10449Z"/><path d="M7.73047 11.0354L7.73047 15.4491L5.52362 15.4491L5.52362 11.0354L7.73047 11.0354Z"/><path d="M13.2422 11.0354L13.2422 15.4491L11.0353 15.4491L11.0353 11.0354L13.2422 11.0354Z"/><path d="M32.5527 11.5857L32.5527 15.4477L19.3116 15.4477L19.3116 11.5857L32.5527 11.5857Z"/><path d="M19.3086 6.34644L23.7223 6.34644L23.7223 15.4497H19.3086L19.3086 6.34644Z"/><path d="M28.1367 1.10449L32.5504 1.10449L32.5504 15.449H28.1367L28.1367 1.10449Z"/><path d="M32.5527 6.34644L32.5527 10.2084L19.3116 10.2084L19.3116 6.34644L32.5527 6.34644Z"/><path d="M32.5527 1.10449L32.5527 4.96648L19.3116 4.96648L19.3116 1.10449L32.5527 1.10449Z"/><path d="M63.4473 11.5835L63.4473 15.4455L50.2062 15.4455L50.2062 11.5835L63.4473 11.5835Z"/><path d="M50.2051 6.34424L54.6188 6.34424L54.6188 15.4475H50.2051L50.2051 6.34424Z"/><path d="M59.0332 1.10205L63.4469 1.10205L63.4469 15.4466H59.0332L59.0332 1.10205Z"/><path d="M63.4473 6.34424L63.4473 10.2062L50.2062 10.2062L50.2062 6.34424L63.4473 6.34424Z"/><path d="M63.4473 1.10205L63.4473 4.96404L50.2062 4.96404L50.2062 1.10205L63.4473 1.10205Z"/><path d="M94.8984 11.5857L94.8984 15.4477L81.6573 15.4477L81.6573 11.5857L94.8984 11.5857Z"/><path d="M81.6543 6.34644L86.068 6.34644L86.068 15.4497H81.6543L81.6543 6.34644Z"/><path d="M90.4824 1.10449L94.8961 1.10449L94.8961 15.449H90.4824L90.4824 1.10449Z"/><path d="M94.8984 6.34644L94.8984 10.2084L81.6573 10.2084L81.6573 6.34644L94.8984 6.34644Z"/><path d="M94.8984 1.10449L94.8984 4.96648L81.6573 4.96648L81.6573 1.10449L94.8984 1.10449Z"/><path d="M34.2051 1.10486H38.6188V15.4494H34.2051V1.10486Z"/><path d="M44.1387 5.51733H48.5524V15.4482H44.1387V5.51733Z"/><path d="M44.1387 1.10474L44.1387 5.51844L38.6215 5.51844L38.6215 1.10474L44.1387 1.10474Z"/><path d="M65.1035 1.10474H69.5172V15.4493H65.1035V1.10474Z"/><path d="M75.0352 5.51733L75.0352 11.0345L69.518 11.0345L69.518 5.51733L75.0352 5.51733Z"/><path d="M80 1.10449L80 5.51819L75.0346 5.51819L75.0346 1.10449L80 1.10449Z"/><path d="M80 11.0354L80 15.4491L75.0346 15.4491L75.0346 11.0354L80 11.0354Z"/></g><path d="M8.27569 20.4169L0 16.5549H8.27569V20.4169Z" fill="black"/><path d="M87.7243 20.4169L96 16.5549H87.7243V20.4169Z" fill="black"/></svg>
         <button class="gl post" id="tbPost" aria-label="Post"><svg class="gi" viewBox="0 0 24 24" fill="none"><path d="M12.9844 5.43755C12.9844 5.15628 12.8906 4.91408 12.7031 4.71095C12.5156 4.50782 12.2813 4.40625 12 4.40625C11.7187 4.40625 11.4844 4.50782 11.2969 4.71095C11.1094 4.91408 11.0156 5.15628 11.0156 5.43755V19.4063C11.0156 19.6876 11.1094 19.9298 11.2969 20.1329C11.4844 20.336 11.7187 20.4376 12 20.4376C12.2813 20.4376 12.5156 20.336 12.7031 20.1329C12.8906 19.9298 12.9844 19.6876 12.9844 19.4063V5.43755ZM5.01558 11.4376C4.73438 11.4376 4.49221 11.5314 4.28908 11.7189C4.08594 11.9064 3.98438 12.1407 3.98438 12.422C3.98438 12.7033 4.08594 12.9376 4.28908 13.1251C4.49221 13.3126 4.73438 13.4063 5.01558 13.4063H18.9844C19.2656 13.4063 19.5078 13.3126 19.7109 13.1251C19.914 12.9376 20.0156 12.7033 20.0156 12.422C20.0156 12.1407 19.914 11.9064 19.7109 11.7189C19.5078 11.5314 19.2656 11.4376 18.9844 11.4376H5.01558Z" fill="white"/></svg></button>
       </div>
@@ -640,7 +641,7 @@
     if (on === tbOn) return; tbOn = on;
     tbar.classList.toggle('on', on); feed.classList.toggle('tb', on);
   }
-  const ringAt = p => { tbRing.style.strokeDashoffset = (94.25 * (1 - p)).toFixed(2); };
+  const ringAt = p => { tbRing.style.strokeDashoffset = (94.5 * (1 - p)).toFixed(2); };
   function reward() {                                               // watching or playing fills the ring; full → the gift pops (coins in), then it starts over
     clearTimeout(rwT);
     rwT = setTimeout(() => {
