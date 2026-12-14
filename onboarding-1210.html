@@ -526,12 +526,17 @@
       n.style.transform = ''; n.style.opacity = '';
     }));
   }
-  function catPlay() {                                              // pop in, then AI → Create → AI … 3 cycles, rests on AI
+  function badgeCycle(first) {                                      // AI → Create → AI … 3 cycles, rests on AI
     bT.forEach(clearTimeout); bT = [];
-    catbtn.classList.remove('in'); setWord('AI', false); void catbtn.offsetWidth; catbtn.classList.add('in');
+    const w = chip.querySelector('.w:last-child');
+    if (w && w.textContent !== 'AI') setWord('AI', true);
     let n = 0;
     const next = () => { if (n >= BADGE.cyc * 2) return; setWord(n % 2 ? 'AI' : 'Create', true); n++; bT.push(setTimeout(next, BADGE.hold + BADGE.dur)); };
-    bT.push(setTimeout(next, 1040 + BADGE.hold));
+    bT.push(setTimeout(next, first));
+  }
+  function catPlay() {                                              // pop in, then the badge cycle
+    catbtn.classList.remove('in'); setWord('AI', false); void catbtn.offsetWidth; catbtn.classList.add('in');
+    badgeCycle(1040 + BADGE.hold);
   }
   catbtn.addEventListener('click', catPlay);
   // like / save: the cat reacts (same one-shot clips as before), then goes back to the new cat
@@ -908,7 +913,7 @@
       A.tab = t;
       scr.home.classList.toggle('on', t === 'home'); scr.inbox.classList.toggle('on', t === 'chats');
       if (t !== 'home') scr.search.classList.remove('on');
-      plus(false); sbar();
+      plus(false); sbar(); badgeCycle(900);
       dockImg.src = IMG + 'dock-' + t + '.webp'; dock.classList.remove('mini');
       if (t === 'play') goTo(idx);                                   // videos / welcome game pick up again
       else { nextVid.pause(); vid3.pause(); const g = G(); if (g && g.state !== 'load') g.pause(true); }
