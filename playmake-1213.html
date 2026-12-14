@@ -90,17 +90,19 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 .tc.live .gh{opacity:1}
 .tag{position:absolute;left:12px;top:12px;z-index:2;display:flex;align-items:center;gap:5px;height:26px;padding:0 10px;border-radius:13px;background:rgba(0,0,0,.45);backdrop-filter:blur(8px);font-size:12px;font-weight:500}
 .tag svg{width:14px;height:14px}
-.au{display:flex;align-items:center;gap:8px;padding:12px 4px 0}
-.au img{width:36px;height:36px;border-radius:50%}
-.au .tx{flex:1;min-width:0;display:flex;align-items:center;gap:4px}
-.au .tx b{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:96px;display:block}
-.au .tx small{font-size:11px;color:rgba(255,255,255,.5)}
-.au .tx svg{width:14px;height:14px;opacity:.6}
-.acts{display:flex;gap:10px}
-.pf{flex:none;height:34px;padding:0 14px;border-radius:17px;background:#fff;color:#000;font-size:13px;font-weight:600;display:flex;align-items:center;gap:5px}
-.pf svg{width:12px;height:12px;fill:#000;stroke:none}
-.act{display:flex;flex-direction:column;align-items:center;font-size:10px;color:rgba(255,255,255,.75)}
-.act svg{width:21px;height:21px}
+.au{display:flex;align-items:center;gap:12px;padding:14px 4px 0}
+.who{flex:1;min-width:0}
+.nm{display:flex;align-items:center;gap:8px;cursor:pointer;min-width:0}
+.nm img{width:30px;height:30px;border-radius:50%;flex:none}
+.nm .t{min-width:0}
+.nm b{display:block;font-size:15px;font-weight:600;line-height:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nm small{display:block;font-size:11px;line-height:14px;color:rgba(255,255,255,.5)}
+.nm>svg{width:13px;height:13px;opacity:.5;flex:none}
+.acts{display:flex;gap:16px;margin-top:9px;padding-left:2px}
+.act{display:flex;align-items:center;gap:4px;font-size:11px;color:rgba(255,255,255,.6)}
+.act svg{width:15px;height:15px}
+.pf{flex:none;height:44px;padding:0 18px;border-radius:12px;background:#fff;color:#000;font-size:14px;font-weight:600;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.pf svg{width:13px;height:13px;fill:#000;stroke:none}
 .act.liked{color:#ff9a91}.act.liked svg{fill:#ff9a91;stroke:#ff9a91}
 .act.saved{color:#ffce66}.act.saved svg{fill:#ffce66;stroke:#ffce66}
 /* ---------- MAKE ---------- */
@@ -381,8 +383,9 @@ const FEED=[
 const V='r1127/vid/';
 $('#game').innerHTML=FEED.map((f,k)=>`<div class="tr" data-i="${k}"><div class="tc" data-live="${k}"><img class="poster" src="${V+f.eng}.webp" alt=""><video src="${V+f.eng}.mp4" poster="${V+f.eng}.webp" muted loop playsinline preload="metadata"></video><div class="gh"></div>
  <span class="tag"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10.5v4M5 12.5h4"/></svg>Playable</span></div>
- <div class="au"><img src="${I+f.a}.webp" alt=""><div class="tx" data-f="${k}"><div><b>${f.t}</b><small>${f.u}</small></div>${chev}</div><button class="pf" data-pf="${k}"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>Play</button>
- <div class="acts"><button class="act" data-k="liked"><svg viewBox="0 0 24 24">${ic.h}</svg><span>${f.n[0]}</span></button><button class="act" data-toast="Comments"><svg viewBox="0 0 24 24">${ic.c}</svg><span>${f.n[1]}</span></button><button class="act" data-k="saved"><svg viewBox="0 0 24 24">${ic.s}</svg><span>${f.n[2]}</span></button><button class="act" data-toast="Share"><svg viewBox="0 0 24 24">${ic.sh}</svg><span>${f.n[3]}</span></button></div></div></div>`).join('');
+ <div class="au"><div class="who"><div class="nm" data-f="${k}"><img src="${I+f.a}.webp" alt=""><div class="t"><b>${f.t}</b><small>${f.u}</small></div>${chev}</div>
+ <div class="acts"><button class="act" data-k="liked"><svg viewBox="0 0 24 24">${ic.h}</svg><span>${f.n[0]}</span></button><button class="act" data-toast="Comments"><svg viewBox="0 0 24 24">${ic.c}</svg><span>${f.n[1]}</span></button><button class="act" data-k="saved"><svg viewBox="0 0 24 24">${ic.s}</svg><span>${f.n[2]}</span></button><button class="act" data-toast="Share"><svg viewBox="0 0 24 24">${ic.sh}</svg><span>${f.n[3]}</span></button></div></div>
+ <button class="pf" data-pf="${k}"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>Get full game</button></div></div>`).join('');
 
 /* live games (r1127/games/*.js): the card on screen runs its real game in attract mode; tap = play it full screen */
 const LG={}; let gk=-1, fullK=-1;
