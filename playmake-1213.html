@@ -90,8 +90,6 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 .tc.live .gh{opacity:1}
 .tag{position:absolute;left:12px;top:12px;z-index:2;display:flex;align-items:center;gap:5px;height:26px;padding:0 10px;border-radius:13px;background:rgba(0,0,0,.45);backdrop-filter:blur(8px);font-size:12px;font-weight:500}
 .tag svg{width:14px;height:14px}
-.tap{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:2;height:40px;padding:0 18px;border-radius:20px;background:rgba(255,255,255,.95);color:#000;font-size:14px;font-weight:600;display:flex;align-items:center;gap:6px;white-space:nowrap}
-.tap svg{width:14px;height:14px;fill:#000;stroke:none}
 .au{display:flex;align-items:center;gap:8px;padding:12px 4px 0}
 .au img{width:36px;height:36px;border-radius:50%}
 .au .tx{flex:1;min-width:0;display:flex;align-items:center;gap:4px}
@@ -127,10 +125,27 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 .send.ok{background:#fff;color:#000}
 .send svg{width:18px;height:18px}
 /* ---------- bottom switch ---------- */
-.seg{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);width:262px;height:48px;border-radius:24px;background:rgba(30,34,40,.82);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);display:flex;padding:4px;z-index:50;box-shadow:0 0 0 1px rgba(255,255,255,.06)}
-.seg button{flex:1;border-radius:20px;display:flex;align-items:center;justify-content:center;gap:7px;font-size:13px;color:rgba(255,255,255,.6);transition:.2s}
+.dock{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;z-index:50}
+.glass{background:rgba(30,34,40,.82);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 0 0 1px rgba(255,255,255,.06)}
+.libb{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:rgba(255,255,255,.8);transition:.2s}
+.libb svg{width:20px;height:20px}
+.libb.on{background:#fff;color:#000;box-shadow:none}
+.seg{position:relative;width:232px;height:48px;border-radius:24px;display:flex;padding:4px;transition:opacity .2s}
+.knob{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:20px;background:rgba(255,255,255,.16);transition:transform .32s cubic-bezier(.3,.9,.3,1)}
+.seg.make .knob{transform:translateX(100%)}
+.seg button{position:relative;z-index:1;flex:1;display:flex;align-items:center;justify-content:center;gap:7px;font-size:13px;color:rgba(255,255,255,.55);transition:color .2s}
 .seg button svg{width:18px;height:18px}
-.seg button.on{background:rgba(255,255,255,.14);color:#fff;font-weight:600}
+.seg button.on{color:#fff;font-weight:600}
+.seg.dim .knob{background:rgba(255,255,255,.07)}
+.seg.dim button.on{color:rgba(255,255,255,.75);font-weight:500}
+/* library */
+#lib{background:linear-gradient(180deg,#1c2030,#121318 45%)}
+.ltop{position:absolute;top:54px;left:14px;right:14px;height:58px;display:flex;align-items:center;justify-content:space-between}
+.ltop h2{font-size:17px;font-weight:600}
+.lbody{position:absolute;top:116px;left:0;right:0;bottom:0;overflow-y:auto;padding:0 16px 120px;scrollbar-width:none}
+.lbody::-webkit-scrollbar{display:none}
+.lbody .grid{margin-top:16px}
+.lempty{text-align:center;color:rgba(255,255,255,.55);font-size:13px;margin-top:120px;line-height:1.6}
 /* ---------- drawer / panel / sheet ---------- */
 .scrim{position:absolute;inset:0;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:.25s;z-index:60}
 .scrim.on{opacity:1;pointer-events:auto}
@@ -202,6 +217,18 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
   </section>
 
   <!-- MAKE -->
+  <section class="view" id="lib">
+    <div class="ltop">
+      <button class="ib me" data-open="drawer"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button>
+      <h2>Library</h2>
+      <button class="ib" data-toast="Messages"><svg viewBox="0 0 24 24"><path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.2A8.5 8.5 0 1 1 21 12z"/></svg></button>
+    </div>
+    <div class="lbody">
+      <div class="chips"><button class="chip on" data-lt="played">Played</button><button class="chip" data-lt="saved">Saved</button></div>
+      <div id="libg"></div>
+    </div>
+  </section>
+
   <section class="view" id="make">
     <div class="mtop">
       <button class="ib me" data-open="drawer"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button>
@@ -220,9 +247,12 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
   </section>
 
   <!-- bottom switch -->
-  <div class="seg">
-    <button class="on" data-view="play"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10.5v4M5 12.5h4"/><circle cx="16" cy="12" r=".6" fill="currentColor"/><circle cx="18" cy="14" r=".6" fill="currentColor"/></svg>Play</button>
-    <button data-view="make"><svg viewBox="0 0 24 24"><path d="M20 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h5"/><path d="M17.5 2.5a2.1 2.1 0 0 1 3 3L12 14l-4 1 1-4z"/></svg>Make</button>
+  <div class="dock">
+    <button class="libb glass" data-view="lib" aria-label="Library"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg></button>
+    <div class="seg glass" id="seg"><i class="knob"></i>
+      <button class="on" data-view="play"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10.5v4M5 12.5h4"/><circle cx="16" cy="12" r=".6" fill="currentColor"/><circle cx="18" cy="14" r=".6" fill="currentColor"/></svg>Play</button>
+      <button data-view="make"><svg viewBox="0 0 24 24"><path d="M20 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h5"/><path d="M17.5 2.5a2.1 2.1 0 0 1 3 3L12 14l-4 1 1-4z"/></svg>Make</button>
+    </div>
   </div>
 
   <div class="search" id="search">
@@ -348,8 +378,7 @@ const FEED=[
 ];
 const V='r1127/vid/';
 $('#game').innerHTML=FEED.map((f,k)=>`<div class="tr" data-i="${k}"><div class="tc" data-live="${k}"><img class="poster" src="${V+f.eng}.webp" alt=""><video src="${V+f.eng}.mp4" poster="${V+f.eng}.webp" muted loop playsinline preload="metadata"></video><div class="gh"></div>
- <span class="tag"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10.5v4M5 12.5h4"/></svg>Playable</span>
- <button class="tap"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg>Play full screen</button></div>
+ <span class="tag"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10.5v4M5 12.5h4"/></svg>Tap to play</span></div>
  <div class="au"><img src="${I+f.a}.webp" alt=""><div class="tx" data-f="${k}"><div><b>${f.t}</b><small>${f.u}</small></div>${chev}</div>
  <div class="acts"><button class="act" data-k="liked"><svg viewBox="0 0 24 24">${ic.h}</svg><span>${f.n[0]}</span></button><button class="act" data-toast="Comments"><svg viewBox="0 0 24 24">${ic.c}</svg><span>${f.n[1]}</span></button><button class="act" data-k="saved"><svg viewBox="0 0 24 24">${ic.s}</svg><span>${f.n[2]}</span></button><button class="act" data-toast="Share"><svg viewBox="0 0 24 24">${ic.sh}</svg><span>${f.n[3]}</span></button></div></div></div>`).join('');
 
@@ -371,11 +400,11 @@ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&gameOn
 $$('#game .tr').forEach(t=>io.observe(t));
 async function playFull(k){
  const c=card(k),host=c.querySelector('.gh'),r=$('#run');const i=await inst(k);if(!i)return;
- fullK=k;r.classList.add('on','real');r.insertBefore(host,r.querySelector('.cap'));host.style.pointerEvents='auto';
+ fullK=k;updGo();addPlayed('f'+k);r.classList.add('on','real');r.insertBefore(host,r.querySelector('.cap'));host.style.pointerEvents='auto';
  i.resize();i.setMode('play');i.start();
 }
 function exitFull(){const r=$('#run');r.classList.remove('on','real');if(fullK<0)return;
- const k=fullK;fullK=-1;const c=card(k),host=r.querySelector('.gh');host.style.pointerEvents='';c.insertBefore(host,c.querySelector('.tag'));
+ const k=fullK;fullK=-1;updGo();const c=card(k),host=r.querySelector('.gh');host.style.pointerEvents='';c.insertBefore(host,c.querySelector('.tag'));
  LG[k].then(i=>{if(!i)return;i.resize();i.setMode('attract');if(gameOn()&&gk===k)i.start();else i.stop()})}
 
 
@@ -386,9 +415,16 @@ $('#sugs').innerHTML=SUG.map(s=>`<button class="sug" data-sug="${s}"><span>${s}<
 // ---------- behaviour ----------
 let tab='explore';
 function setTab(t){tab=t;setTimeout(feedState,0);$$('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));$$('#play .pane').forEach(p=>p.classList.toggle('on',p.id===t));}
-function feedState(){if(gameOn()){const t=$$('#game .tr'),k=Math.round($('#game').scrollTop/($('#game').clientHeight||1));wakeK(Math.max(0,Math.min(t.length-1,k)))}else if(fullK<0)sleepAll()}
-function setView(v){setTimeout(feedState,0);$$('.view').forEach(x=>x.classList.toggle('on',x.id===v));$$('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.view===v));}
-function route(){const h=location.hash.slice(1)||'explore';if(h==='make')setView('make');else{setView('play');if(['explore','game'].includes(h))setTab(h)}}
+let lt='played';const played=['g2','g3'],saved=[];
+const li=k=>k[0]==='f'?{t:FEED[+k.slice(1)].t,img:V+FEED[+k.slice(1)].eng+'.webp'}:{t:G[+k.slice(1)].t,img:src(G[+k.slice(1)])};
+function renderLib(){const l=lt==='played'?played:saved;$$('[data-lt]').forEach(b=>b.classList.toggle('on',b.dataset.lt===lt));
+ $('#libg').innerHTML=l.length?`<div class="grid">${l.map(k=>{const x=li(k);return `<div class="th" data-lib="${k}"><img src="${x.img}" alt=""><span>${x.t}</span></div>`}).join('')}</div>`:`<div class="lempty">${lt==='saved'?'Tap ☆ on a game to keep it here.':'Games you play show up here.'}</div>`}
+function addPlayed(k){const j=played.indexOf(k);if(j>=0)played.splice(j,1);played.unshift(k);renderLib()}
+renderLib();
+let mode='play';function updGo(){}
+function feedState(){updGo();if(gameOn()){const t=$$('#game .tr'),k=Math.round($('#game').scrollTop/($('#game').clientHeight||1));wakeK(Math.max(0,Math.min(t.length-1,k)))}else if(fullK<0)sleepAll()}
+function setView(v){setTimeout(feedState,0);$$('.view').forEach(x=>x.classList.toggle('on',x.id===v));if(v!=='lib')mode=v;$('.libb').classList.toggle('on',v==='lib');$('#seg').classList.toggle('make',mode==='make');$('#seg').classList.toggle('dim',v==='lib');$$('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.view===mode));}
+function route(){const h=location.hash.slice(1)||'explore';if(h==='make'||h==='lib')setView(h);else{setView('play');if(['explore','game'].includes(h))setTab(h)}}
 window.addEventListener('hashchange',route);route();
 
 let openEl=null;
@@ -400,14 +436,16 @@ let cur=0;
 function fsheet(k){const f=FEED[k];cur=-k-1;$('#sc').src=V+f.eng+'.webp';$('#st').textContent=f.t;$('#sg').textContent=f.g;$('#sa').src=I+f.a+'.webp';$('#sn').textContent='by '+f.u;$('#sd').textContent=f.d;open('sheet')}
 function sheet(i){const g=G[i];cur=i;$('#sc').src=src(g);$('#st').textContent=g.t;$('#sg').textContent=g.g;$('#sa').src=av(g);$('#sn').textContent='by '+g.u;$('#sd').textContent=g.d;open('sheet')}
 const recent=[];
-function run(i){closeAll();const g=G[i];$('#rc').src=src(g);$('#rt').textContent=g.t;$('#rl').style.opacity=1;$('#rp').style.transition='none';$('#rp').style.width=0;$('#run').classList.add('on');
+function run(i){closeAll();const g=G[i];$('#rc').src=src(g);$('#rt').textContent=g.t;$('#rl').style.opacity=1;$('#rp').style.transition='none';$('#rp').style.width=0;$('#run').classList.add('on');addPlayed('g'+i);
  requestAnimationFrame(()=>requestAnimationFrame(()=>{$('#rp').style.transition='width 1.4s ease';$('#rp').style.width='100%'}));
  setTimeout(()=>$('#rl').style.opacity=0,1500);
  if(!recent.includes(g.t)){recent.unshift(g.t);$('#recent').textContent=recent.slice(0,3).join(' · ')}}
 
 document.addEventListener('click',e=>{
  const q=s=>e.target.closest(s);let el;
- if(el=q('[data-view]')){location.hash=el.dataset.view==='make'?'make':tab;return}
+ if(el=q('[data-view]')){const v=el.dataset.view;location.hash=v==='play'?tab:v;return}
+ if(el=q('[data-lt]')){lt=el.dataset.lt;renderLib();return}
+ if(el=q('[data-lib]')){const k=el.dataset.lib;if(k[0]==='g'){sheet(+k.slice(1));return}const i=+k.slice(1);location.hash='game';setTimeout(()=>{const t=$(`#game .tr[data-i="${i}"]`);$('#game').scrollTop=t.offsetTop;playFull(i)},60);return}
  if(el=q('[data-tab]')){location.hash=el.dataset.tab;return}
  if(el=q('[data-open]')){open(el.dataset.open);return}
  if(q('[data-close]')||q('#scrim')){closeAll();return}
@@ -417,7 +455,7 @@ document.addEventListener('click',e=>{
  if(q('#openq')){openSearch();return}
  if(q('#qx')){$('#search').classList.remove('on');return}
  if(el=q('[data-q]')){$('#q').value=el.dataset.q;$('#qb').innerHTML=qBody(el.dataset.q);return}
- if(el=q('[data-k]')){const k=el.dataset.k,s=el.querySelector('span'),on=el.classList.toggle(k);s.textContent=+s.textContent+(on?1:-1);return}
+ if(el=q('[data-k]')){const k=el.dataset.k,s=el.querySelector('span'),on=el.classList.toggle(k);s.textContent=+s.textContent+(on?1:-1);const tr=el.closest('.tr');if(k==='saved'&&tr){const key='f'+tr.dataset.i,j=saved.indexOf(key);if(on&&j<0)saved.unshift(key);if(!on&&j>=0)saved.splice(j,1);renderLib()}return}
  if(el=q('[data-live]')){playFull(+el.dataset.live);return}
  if(el=q('[data-f]')){fsheet(+el.dataset.f);return}
  if(q('#splay')){if(cur<0){const k=-cur-1;closeAll();location.hash='game';playFull(k)}else run(cur);return}
