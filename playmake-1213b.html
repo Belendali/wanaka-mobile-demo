@@ -146,7 +146,10 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 .seg.dim .knob{background:rgba(255,255,255,.07)}
 .seg.dim button.on{color:rgba(255,255,255,.75);font-weight:500}
 /* library */
-#lib{background:linear-gradient(180deg,#1c2030,#121318 45%)}
+#ph{overflow:clip}
+#lib{background:linear-gradient(180deg,#1c2030,#121318 45%);position:absolute;inset:0;z-index:70;transform:translateX(100%);transition:transform .32s cubic-bezier(.3,.7,.2,1),visibility 0s .32s;visibility:hidden;box-shadow:-20px 0 40px rgba(0,0,0,.5)}
+#lib.on{transform:none;visibility:visible;transition:transform .32s cubic-bezier(.3,.7,.2,1)}
+.ltop .bk{width:40px;height:40px;display:grid;place-items:center;margin-left:-6px}.ltop .bk svg{width:24px;height:24px}.ltop .sp{width:40px}
 .ltop{position:absolute;top:54px;left:14px;right:14px;height:58px;display:flex;align-items:center;justify-content:space-between}
 .ltop h2{font-size:17px;font-weight:600}
 .ltop .tabs{flex:1;display:flex;justify-content:center;gap:26px}
@@ -240,11 +243,11 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
   </section>
 
   <!-- MAKE -->
-  <section class="view" id="lib">
+  <section class="sub" id="lib">
     <div class="ltop">
-      <button class="ib me" data-open="drawer"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button>
+      <button class="bk" data-back aria-label="Back"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
       <div class="tabs"><button class="tab on" data-lt2="ex">Explore</button><button class="tab" data-lt2="mine">My games</button></div>
-      <button class="ib" data-toast="Messages"><svg viewBox="0 0 24 24"><path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.2A8.5 8.5 0 1 1 21 12z"/></svg></button>
+      <span class="sp"></span>
     </div>
     <div class="lbody">
       <div id="explore"></div>
@@ -414,7 +417,7 @@ const LG={}; let gk=-1, fullK=-1;
 const card=k=>$(`#game .tr[data-i="${k}"] .tc`);
 function inst(k){const f=FEED[k];if(LG[k])return LG[k];const host=card(k).querySelector('.gh');
  return LG[k]=WK.games[f.eng].create(host,{onEvent(){}}).then(i=>{i.resize();return i}).catch(e=>{console.warn('game',e);LG[k]=null;return null})}
-const gameOn=()=>$('#play').classList.contains('on')&&tab==='game'&&!$('#run').classList.contains('on');
+const gameOn=()=>$('#play').classList.contains('on')&&!$('#lib').classList.contains('on')&&tab==='game'&&!$('#run').classList.contains('on');
 async function wakeK(k){
  FEED.forEach((f,j)=>{if(j!==k){const v=card(j).querySelector('video');v.pause();if(LG[j])LG[j].then(i=>i&&i.stop())}});
  gk=k;const c=card(k),v=c.querySelector('video');v.play().catch(()=>{});
@@ -460,7 +463,7 @@ let mode='play';function updGo(){}
 function feedState(){updGo();if(gameOn()){const t=$$('#game .tr').filter(x=>x.style.display!=='none'),k=Math.round($('#game').scrollTop/($('#game').clientHeight||1));const el=t[Math.max(0,Math.min(t.length-1,k))];if(el)wakeK(+el.dataset.i)}else if(fullK<0)sleepAll()}
 function setFt(v){if(v===ft)return;ft=v;$$('[data-ft]').forEach(b=>b.classList.toggle('on',b.dataset.ft===v));const g=$('#game');g.classList.toggle('fr',v==='fr');
  const on=ORDER[v];$$('#game .tr').forEach(t=>t.style.display=on.includes(+t.dataset.i)?'':'none');on.forEach(i=>g.appendChild($(`#game .tr[data-i="${i}"]`)));g.scrollTop=0;feedState()}
-function setView(v){setTimeout(feedState,0);$$('.view').forEach(x=>x.classList.toggle('on',x.id===v));if(v!=='lib')mode=v;$('.libb').classList.toggle('on',v==='lib');$('#seg').classList.toggle('make',mode==='make');$('#seg').classList.toggle('dim',v==='lib');$$('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.view===mode));}
+function setView(v){setTimeout(feedState,0);$$('.view').forEach(x=>x.classList.toggle('on',x.id===(v==='lib'?mode:v)));$('#lib').classList.toggle('on',v==='lib');if(v!=='lib')mode=v;$('.libb').classList.toggle('on',v==='lib');$('#seg').classList.toggle('make',mode==='make');$('#seg').classList.toggle('dim',v==='lib');$$('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.view===mode));}
 function route(){let h=location.hash.slice(1)||'game';if(h==='explore')h='lib';if(h==='mine'){h='lib';pendMine=true}if(h==='lib'&&pendMine){pendMine=false;setLt2('mine')}if(h==='make'||h==='lib')setView(h);else{setView('play');if(['explore','game'].includes(h))setTab(h)}}
 window.addEventListener('hashchange',route);route();
 
@@ -481,6 +484,7 @@ function run(i){closeAll();const g=G[i];$('#rc').src=src(g);$('#rt').textContent
 
 document.addEventListener('click',e=>{
  const q=s=>e.target.closest(s);let el;
+ if(q('[data-back]')){location.hash=mode==='make'?'make':tab;return}
  if(el=q('[data-view]')){const v=el.dataset.view;location.hash=v==='play'?tab:v;return}
  if(el=q('[data-lt]')){lt=el.dataset.lt;renderLib();return}
  if(el=q('[data-lib]')){const k=el.dataset.lib;if(k[0]==='g'){sheet(+k.slice(1));return}const i=+k.slice(1);location.hash='game';setTimeout(()=>{const t=$(`#game .tr[data-i="${i}"]`);$('#game').scrollTop=t.offsetTop;playFull(i)},60);return}
