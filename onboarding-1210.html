@@ -159,6 +159,11 @@
   .ic-c .s.j { color: #fff; font-weight: 500; }
   .ic-fx { margin: 16px 16px 0; width: 370px; height: 75px; }
   .ic-b { margin: 16px 16px 0; height: 52px; border: 0; border-radius: 16px; background: #fff; color: #000; font: 600 15px/21px "Poppins", sans-serif; cursor: pointer; }
+  .sbt { opacity: 0; transition: opacity .18s ease; }
+  .sbt.on { opacity: 1; }
+  .sbt img { position: absolute; left: 0; top: 0; width: 402px; height: 62px; }
+  .sbt i { position: absolute; left: 139px; top: 14px; width: 125px; height: 37px; border-radius: 18.5px; background: #000; }
+  #sbF { transition: opacity .18s ease; }
   .pill { position: absolute; left: 190px; top: 48px; width: 127px; height: 72px; z-index: 10; }
   .hintb { position: absolute; left: 201px; top: 92px; width: 208px; height: 80px; z-index: 10; pointer-events: none; }
 
@@ -316,7 +321,8 @@
         <button class="hs" data-act="menuExit" aria-label="Exit game" style="left:235px;top:321px;width:97px;height:80px"></button></div></div>
       <img class="hintb fade" id="hintB" src="r1213/img/hint.webp" alt="">
       <div class="pill fade" id="pill"><img src="r1213/img/pill.webp" alt="" style="width:127px;height:72px"><button class="hs" data-act="pill" aria-label="Room 2/8" style="left:20px;top:20px;width:87px;height:32px"></button></div>
-      <img class="abs statusbar" src="r1210/img/statusbar.webp" alt="">
+      <img class="abs statusbar" id="sbF" src="r1210/img/statusbar.webp" alt="">
+      <div class="abs statusbar sbt" id="sbT"><img src="r1213/img/statusbar-t.webp" alt=""><i></i></div>   <!-- Home / Search / Chats: just the glyphs, over each screen's own backdrop -->
 
       <!-- sheets (over the status bar, as on the board) -->
       <div class="lay" id="layCm"><div class="dim" data-act="close"></div><div class="pane"><img class="full" id="cmImg" src="r1213/img/cm.webp" alt=""><div id="cmHs"></div></div></div>
@@ -890,6 +896,10 @@
     const scr = { home: $('scrHome'), search: $('scrSearch'), inbox: $('scrInbox'), cody: $('scrCody'), assist: $('scrAssist') };
     const L = { cm: $('layCm'), share: $('layShare'), det: $('layDet'), card: $('layCard'), mp8: $('layMp8'), menu: $('layMenu'), coach: $('layCoach') };
     const dockImg = $('dockImg');
+    function sbar() {                                                // the feed's status bar has its own dark backdrop; other screens get a clear one
+      const t = A.tab !== 'play' || scr.cody.classList.contains('on') || scr.assist.classList.contains('on');
+      $('sbT').classList.toggle('on', t); $('sbF').classList.toggle('off', t);
+    }
     const ready = () => feed.classList.contains('on');
 
     // tab bar: Home · Play · Chats (Me is not on the board)
@@ -898,7 +908,7 @@
       A.tab = t;
       scr.home.classList.toggle('on', t === 'home'); scr.inbox.classList.toggle('on', t === 'chats');
       if (t !== 'home') scr.search.classList.remove('on');
-      plus(false);
+      plus(false); sbar();
       dockImg.src = IMG + 'dock-' + t + '.webp'; dock.classList.remove('mini');
       if (t === 'play') goTo(idx);                                   // videos / welcome game pick up again
       else { nextVid.pause(); vid3.pause(); const g = G(); if (g && g.state !== 'load') g.pause(true); }
@@ -913,12 +923,12 @@
     let mp7T = 0;
     function plus(on) { $('plusImg').classList.toggle('on', on); $('plusClose').style.display = on ? '' : 'none'; }
     function openChat(c) {
-      scr[c].classList.add('on');
+      scr[c].classList.add('on'); sbar();
       if (c !== 'cody') return;
       $('mp7Img').classList.remove('on'); $('joinBtn').style.display = 'none'; clearTimeout(mp7T);
       mp7T = setTimeout(() => { $('mp7Img').classList.add('on'); $('joinBtn').style.display = ''; }, 1600);
     }
-    function closeChats() { clearTimeout(mp7T); scr.cody.classList.remove('on'); scr.assist.classList.remove('on'); }
+    function closeChats() { clearTimeout(mp7T); scr.cody.classList.remove('on'); scr.assist.classList.remove('on'); sbar(); }
 
     // sheets: a stack; the dim or the handle closes the top one
     const stack = [];
@@ -1038,7 +1048,7 @@
       stab: b => searchTab(b.dataset.t),
       plus: () => plus(true), plusClose: () => plus(false),
       chat: b => openChat(b.dataset.c),
-      chatBack: b => { const c = b.closest('.scr'); c.classList.remove('on'); if (c === scr.cody) clearTimeout(mp7T); },
+      chatBack: b => { const c = b.closest('.scr'); c.classList.remove('on'); if (c === scr.cody) clearTimeout(mp7T); sbar(); },
       details: () => open('det'),
       join: () => enterGame(),
       receipt: () => toPlay(false),
@@ -1076,7 +1086,7 @@
     function reset() {
       closeAll(); closeChats(); plus(false);
       scr.home.classList.remove('on'); scr.search.classList.remove('on'); scr.inbox.classList.remove('on');
-      A.tab = 'play'; dockImg.src = IMG + 'dock-play.webp';
+      A.tab = 'play'; dockImg.src = IMG + 'dock-play.webp'; sbar();
       inv.sel.clear(); inv.st = {}; inv.started = false; clearTimeout(joinT);
       coachSeen = hintSeen = viaJoin = false; clearTimeout(hintT); $('hintB').classList.remove('on'); pill(false);
     }
