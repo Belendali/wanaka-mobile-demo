@@ -113,6 +113,26 @@
   #scrCreate { z-index: 8; opacity: 1; transform: translateY(100%); transition: transform .42s cubic-bezier(.2,.8,.25,1), visibility 0s linear .42s; }
   #scrCreate.on { transform: none; transition: transform .42s cubic-bezier(.2,.8,.25,1); }
   #scrCreate .cs { height: 874px; opacity: 0; transition: opacity .22s ease; }
+  /* 1214C: ☰ pushes the chat right (dimmed) and slides the chats in from the left · board: Sidebar 318 wide, dim 50% */
+  #scrCreate .cmain { position: absolute; inset: 0; transition: transform .36s cubic-bezier(.2,.8,.25,1); }
+  #scrCreate .cmain > img { position: absolute; left: 0; top: 0; width: 402px; }
+  #scrCreate.sd .cmain { transform: translateX(318px); }
+  .cdim { position: absolute; inset: 0; z-index: 6; background: #000; opacity: 0; pointer-events: none; transition: opacity .36s ease; }
+  #scrCreate.sd .cdim { opacity: .5; pointer-events: auto; cursor: pointer; }
+  .cside { position: absolute; left: 0; top: 0; width: 318px; height: 874px; z-index: 7; background: #0e0e0f;
+    transform: translateX(-100%); transition: transform .36s cubic-bezier(.2,.8,.25,1); }
+  #scrCreate.sd .cside { transform: none; }
+  .clist { position: absolute; left: 16px; top: 76px; width: 286px; display: flex; flex-direction: column; gap: 2px; }
+  .clbl { height: 24px; padding: 0 12px; font: 600 13px/18px "Poppins", sans-serif; color: rgba(255,255,255,.5); }
+  .crow { appearance: none; border: 0; margin: 0; display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 12px; border-radius: 14px;
+    background: transparent; text-align: left; color: rgba(255,255,255,.85); font: 400 15px/22px "Poppins", sans-serif; -webkit-tap-highlight-color: transparent; }
+  .crow b { flex: 1; min-width: 0; font-weight: inherit; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .crow i { font: 400 12px/17px "Poppins", sans-serif; color: rgba(255,255,255,.5); }
+  button.crow { cursor: pointer; }
+  .crow.cur { background: rgba(255,255,255,.08); color: #fff; font-weight: 600; }
+  .cnew { appearance: none; border: 0; margin: 0; position: absolute; left: 16px; top: 786px; height: 48px; padding: 0 16px; border-radius: 24px;
+    display: flex; align-items: center; gap: 8px; background: #fff; color: #000; font: 600 15px/22px "Poppins", sans-serif; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .cnew svg { width: 20px; height: 20px; display: block; }
   #scrCreate .cs.on { opacity: 1; }
   .wf { position: absolute; left: 157px; top: 76px; width: 88px; height: 88px; border-radius: 24.4px; z-index: 2; touch-action: none; cursor: grab;
     background: rgba(0,0,0,.1); box-shadow: inset 0 0 0 .6px rgba(255,255,255,.1), 0 7.3px 22px rgba(0,0,0,.35);
@@ -121,7 +141,7 @@
   .wf.drag { transition: transform .15s ease; transform: scale(1.06); cursor: grabbing; }
   .wf img { position: absolute; left: 4.9px; top: 4.9px; width: 78.2px; height: 78.2px; pointer-events: none; }
   /* building: the steps tick over ~30 s (board: Creation / Build updates · Steps) */
-  .bsteps .rail { position: absolute; left: 16px; top: 348px; width: 2px; height: 122px; background: rgba(194,173,255,.45); }
+  .bsteps .rail { position: absolute; left: 16px; top: 367px; width: 2px; height: 122px; background: rgba(194,173,255,.45); }
   .bsteps .bs { position: absolute; left: 30px; height: 21px; font: 400 14px/21px "Poppins", sans-serif; color: rgba(255,255,255,.4); white-space: nowrap; }
   .bsteps .bs span { position: absolute; left: 24px; top: 0; }
   .bsteps .bs i { position: absolute; left: 0; top: 4px; width: 14px; height: 14px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.35); }
@@ -372,24 +392,31 @@
         <button class="hs" data-act="receipt" aria-label="Play current draft" style="left:16px;top:476px;width:340px;height:248px"></button></div>
 
       <!-- 1214: Create (board: start · + open · building · ready); the Wana float is a live animation: Say hi → Idle · Waiting · Typing · Done -->
-      <div class="scr" id="scrCreate">
+      <!-- 1214C: one screen for talking to Wana · ☰ (left) slides the chats out · ✕ (right) = back to Play -->
+      <div class="scr" id="scrCreate"><div class="cmain">
         <img class="cs on" data-s="start" src="r1214/img/create-start.webp" alt="">
         <img class="cs" data-s="open" src="r1214/img/create-open.webp" alt="">
         <img class="cs" data-s="build" src="r1214/img/create-build.webp" alt="">
         <img class="cs" data-s="ready" src="r1214/img/create-ready.webp" alt="">
-        <button class="hs" data-cr="close" data-on="start open" aria-label="Close" style="left:6px;top:66px;width:44px;height:44px"></button>
+        <button class="hs" data-cr="side" data-on="start open build ready" aria-label="Chats" style="left:6px;top:66px;width:44px;height:44px"></button>
+        <button class="hs" data-cr="close" data-on="start open build ready" aria-label="Close" style="left:352px;top:66px;width:44px;height:44px"></button>
         <button class="hs" data-cr="plus" data-on="start" aria-label="Attach" style="left:14px;top:786px;width:44px;height:49px"></button>
         <button class="hs" data-cr="plus" data-on="start" aria-label="Ask Wana anything" style="left:58px;top:786px;width:250px;height:49px"></button>
         <button class="hs" data-cr="unplus" data-on="open" aria-label="Close attach" style="left:14px;top:786px;width:44px;height:49px"></button>
         <button class="hs" data-cr="make" data-on="start open" aria-label="Turn my day into a game" style="left:16px;top:354px;width:370px;height:51px"></button>
         <button class="hs" data-cr="make" data-on="start open" aria-label="Brainstorm a one-finger game" style="left:16px;top:415px;width:370px;height:51px"></button>
-        <button class="hs" data-cr="back" data-on="build ready" aria-label="Back" style="left:6px;top:66px;width:44px;height:44px"></button>
         <div class="bsteps" id="bsteps"><b class="rail"></b>
-          <div class="bs" style="top:352px"><i></i><span>Rules &amp; goal</span></div>
-          <div class="bs" style="top:383px"><i></i><span>Farm map</span></div>
-          <div class="bs" style="top:414px"><i></i><span>Trucks &amp; crates</span></div>
-          <div class="bs" style="top:445px"><i></i><span>Sounds</span></div></div>
-        <div class="wf" id="wf" aria-label="Wana"><img alt=""></div></div>
+          <div class="bs" style="top:371px"><i></i><span>Rules &amp; goal</span></div>
+          <div class="bs" style="top:402px"><i></i><span>Farm map</span></div>
+          <div class="bs" style="top:433px"><i></i><span>Trucks &amp; crates</span></div>
+          <div class="bs" style="top:464px"><i></i><span>Sounds</span></div></div>
+        <div class="wf" id="wf" aria-label="Wana"><img alt=""></div>
+        <div class="cdim" data-sd="shut" aria-label="Close chats"></div></div>
+        <div class="cside" id="cside">
+          <div class="clist"><div class="clbl">Chats</div>
+            <button class="crow" id="rowMud" data-sd="mud"><b>Make a muddy farm game</b><i>Building</i></button>
+            <div class="crow"><b>Camp 1 Low Ford</b></div></div>
+          <button class="cnew" data-sd="new"><svg viewBox="0 0 20 20"><path d="M10.8203 4.53129C10.8203 4.2969 10.7421 4.09507 10.5859 3.92579C10.4296 3.75652 10.2344 3.67188 9.99997 3.67188C9.76555 3.67188 9.5703 3.75652 9.41405 3.92579C9.2578 4.09507 9.17964 4.2969 9.17964 4.53129V16.1719C9.17964 16.4063 9.2578 16.6081 9.41405 16.7774C9.5703 16.9466 9.76555 17.0313 9.99997 17.0313C10.2344 17.0313 10.4296 16.9466 10.5859 16.7774C10.7421 16.6081 10.8203 16.4063 10.8203 16.1719V4.53129ZM4.17965 9.5313C3.94531 9.5313 3.7435 9.60947 3.57423 9.76572C3.40495 9.92197 3.32031 10.1172 3.32031 10.3516C3.32031 10.586 3.40495 10.7813 3.57423 10.9376C3.7435 11.0938 3.94531 11.1719 4.17965 11.1719H15.8203C16.0546 11.1719 16.2565 11.0938 16.4257 10.9376C16.595 10.7813 16.6796 10.586 16.6796 10.3516C16.6796 10.1172 16.595 9.92197 16.4257 9.76572C16.2565 9.60947 16.0546 9.5313 15.8203 9.5313H4.17965Z" fill="#000"/></svg>New chat</button></div></div>
 
       <!-- full game: first-time coach, ··· menu (multiplayer: Invite friends on top), the 4 s hint, the room pill -->
       <div class="lay low pop" id="layCoach"><div class="pane"><img class="full" src="r1213/img/coach.webp" alt="">
@@ -1220,12 +1247,18 @@
     const stImg = document.createElement('img'); stImg.className = 'st'; stImg.alt = ''; catbtn.insertBefore(stImg, catbtn.querySelector('.clip'));
     const ONCE = { hi: 1920, done: 5040, 'dock-done': 5040 };                           // one-shot clips (ms); the loops are idle / wait / type
     const blobs = {}, load = k => blobs[k] || (blobs[k] = fetch(`r1214/img/cat-${k}.webp`).then(r => r.ok ? r.blob() : null).catch(() => null));
-    const POS = { start: [157, 76], open: [157, 76], build: [310, 695], ready: [310, 695] };   // board positions of the 88px float
+    const POS = { start: [157, 76], open: [157, 76], build: [157, 76], ready: [157, 76] };     // board 1214C: the 88px float stays on top on every state
     const BUILD_MS = 30000, STEP_AT = [0, 6500, 13500, 21500, 28500];   // each step starts at STEP_AT[i]; all ticked at the last
     const CHECK = '<svg viewBox="0 0 16 16"><path d="M13.8125 4.75C14.0209 4.54165 14.0677 4.30207 13.9531 4.03127C13.8385 3.76042 13.6354 3.625 13.3437 3.625C13.1563 3.625 13 3.68751 12.875 3.81253L6 10.6875L3.125 7.81253C2.91669 7.6042 2.67711 7.55727 2.40627 7.67187C2.13542 7.78647 2 7.9896 2 8.28127C2 8.4688 2.06249 8.625 2.18747 8.75L5.53127 12.0937C5.65625 12.2187 5.81249 12.2813 6 12.2813C6.18751 12.2813 6.34375 12.2187 6.46873 12.0937L13.8125 4.75Z" fill="#fff"/></svg>';
     const SPIN = '<svg viewBox="0 0 16 16" fill="#fff"><path opacity=".75" d="M4 6.909H1.091a1.091 1.091 0 0 0 0 2.182H4a1.091 1.091 0 0 0 0-2.182Z"/><path opacity=".87" d="M3.884 2.343a1.091 1.091 0 0 0-1.542 1.543l2.057 2.057a1.091 1.091 0 0 0 1.543-1.543L3.884 2.343Z"/><path opacity=".51" d="M9.088 12a1.091 1.091 0 0 0-2.182 0v2.909a1.091 1.091 0 0 0 2.182 0V12Z"/><path opacity=".63" d="M5.943 11.6a1.091 1.091 0 0 0-1.543-1.542l-2.056 2.057a1.091 1.091 0 0 0 1.542 1.542L5.943 11.6Z"/><path opacity=".39" d="M11.603 10.057a1.091 1.091 0 0 0-1.542 1.543l2.057 2.057a1.091 1.091 0 0 0 1.542-1.543l-2.057-2.057Z"/><path opacity=".27" d="M14.906 6.909h-2.909a1.091 1.091 0 0 0 0 2.182h2.909a1.091 1.091 0 0 0 0-2.182Z"/><path opacity=".15" d="M13.662 3.885a1.091 1.091 0 0 0-1.543-1.542L10.062 4.4a1.091 1.091 0 0 0 1.543 1.542l2.057-2.057Z"/><path d="M9.088 1.091a1.091 1.091 0 0 0-2.182 0V4a1.091 1.091 0 0 0 2.182 0V1.091Z"/></svg>';
     const bsteps = document.getElementById('bsteps'), rows = [...bsteps.querySelectorAll('.bs')];
     let s = 'start', work = 'none', buildT = 0, t0 = 0, stepT = [], cur = '', moved = false;   // work: none · building · done (a new game waits on ready)
+    let view = 'new', chat = false;                                 // view: the chat on screen — 'mud' (Make a muddy farm game) or 'new'; chat: the mud chat exists
+    const rowMud = document.getElementById('rowMud');
+    function side() {                                               // the chats list: current chat highlighted, Building while Wana works
+      rowMud.style.display = chat ? '' : 'none'; rowMud.classList.toggle('cur', view === 'mud');
+      rowMud.querySelector('i').style.display = work === 'building' ? '' : 'none';
+    }
     function steps() {                                              // ✓ done · spinner working · ○ next, from the time since the build started
       const e = work === 'building' ? Date.now() - t0 : work === 'done' ? Infinity : -1;
       rows.forEach((r, i) => {
@@ -1248,7 +1281,7 @@
         });
       });
     }
-    const rest = () => work === 'building' ? 'type' : 'idle';
+    const rest = () => view === 'mud' && work === 'building' ? 'type' : 'idle';
     function cat(k) { if (k === cur && !ONCE[k]) return; cur = k; clip(wfImg, k, null, () => cat(rest())); }
     function dockCat(k) {
       if (!k) { stImg._tok = (stImg._tok || 0) + 1; clearTimeout(stImg._t); catbtn.classList.remove('ston'); return; }
@@ -1263,23 +1296,23 @@
     }
     function open() {
       if (el.classList.contains('on')) return;
-      moved = false; cur = ''; wf.style.transition = 'none';
-      to(work === 'building' ? 'build' : work === 'done' ? 'ready' : 'start');
+      moved = false; cur = ''; wf.style.transition = 'none'; el.classList.remove('sd');
+      to(view === 'mud' ? (work === 'building' ? 'build' : 'ready') : 'start');   // reopening shows the latest chat as it is now
       void wf.offsetWidth; wf.style.transition = '';
-      cat(work === 'building' ? 'type' : 'hi');                      // every way in says hi first, unless Wana is busy typing
+      cat(rest() === 'type' ? 'type' : 'hi');                        // every way in says hi first, unless Wana is busy typing
       dockCat(null); el.classList.add('on'); APP.sbar();
     }
     function close() {
-      el.classList.remove('on'); APP.sbar();
+      el.classList.remove('on', 'sd'); APP.sbar();
       if (work === 'building') dockCat('type');                       // Wana keeps working: the Dock cat types
     }
     function make() {
-      work = 'building'; t0 = Date.now(); to('build'); cat('type');
+      work = 'building'; view = 'mud'; chat = true; t0 = Date.now(); to('build'); cat('type'); side();
       clearTimeout(buildT); stepT.forEach(clearTimeout); stepT = STEP_AT.slice(1).map(t => setTimeout(steps, t + 20));
       buildT = setTimeout(finish, BUILD_MS);
     }
     function finish() {
-      work = 'done'; steps();
+      work = 'done'; steps(); side();
       if (!el.classList.contains('on')) { dockCat('done'); return; }  // Dock cat: Done once, then the usual cat
       if (s === 'build') to('ready');
       cat('done');
@@ -1289,9 +1322,17 @@
       plus: () => { to('open'); cat('wait'); },
       unplus: () => { to('start'); cat(rest()); },
       make,
-      back: () => { if (s === 'ready') work = 'none'; to('start'); cat(rest()); },
+      side: () => { side(); el.classList.add('sd'); },
     };
-    el.addEventListener('click', e => { const b = e.target.closest('[data-cr]'); if (b) { e.stopPropagation(); ACT[b.dataset.cr](); } });
+    const SD = {                                                    // inside the chats drawer
+      shut: () => el.classList.remove('sd'),
+      mud: () => { el.classList.remove('sd'); if (view === 'mud') return; view = 'mud'; to(work === 'building' ? 'build' : 'ready'); cat(rest()); },
+      new: () => { el.classList.remove('sd'); view = 'new'; to('start'); cat('hi'); },
+    };
+    el.addEventListener('click', e => {
+      const b = e.target.closest('[data-cr]'), d = e.target.closest('[data-sd]');
+      if (b) { e.stopPropagation(); ACT[b.dataset.cr](); } else if (d) { e.stopPropagation(); SD[d.dataset.sd](); }
+    });
 
     // drag the float anywhere; a tap on it (no drag) says hi again while it rests
     let d = null;
@@ -1311,12 +1352,12 @@
     wf.addEventListener('pointerup', up); wf.addEventListener('pointercancel', up);
 
     function reset() {
-      clearTimeout(buildT); stepT.forEach(clearTimeout); work = 'none'; moved = false; cur = '';
-      el.classList.remove('on'); dockCat(null); wfImg._tok = (wfImg._tok || 0) + 1; clearTimeout(wfImg._t); to('start');
+      clearTimeout(buildT); stepT.forEach(clearTimeout); work = 'none'; view = 'new'; chat = false; moved = false; cur = '';
+      el.classList.remove('on', 'sd'); dockCat(null); wfImg._tok = (wfImg._tok || 0) + 1; clearTimeout(wfImg._t); to('start');
     }
     function preload() { Object.keys(POS).forEach(n => { const i = new Image(); i.src = `r1214/img/create-${n}.webp`; }); ['hi', 'idle', 'wait', 'type', 'done', 'dock-type', 'dock-done'].forEach(load); }
     to('start');
-    return { open, close, reset, preload, st: () => ({ s, work, cur, dock: catbtn.classList.contains('ston'), on: el.classList.contains('on') }) };
+    return { open, close, reset, preload, st: () => ({ s, work, view, chat, cur, dock: catbtn.classList.contains('ston'), on: el.classList.contains('on'), sd: el.classList.contains('sd') }) };
   })();
   window.__create = CREATE;
 
