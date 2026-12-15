@@ -133,7 +133,8 @@
   .bsteps .bs.go i svg { animation: bspin .8s steps(8) infinite; }
   .bsteps i svg { display: block; width: 16px; height: 16px; }
   @keyframes bspin { to { transform: rotate(360deg) } }
-  .catbtn .st { position: absolute; left: -6px; top: -8px; width: 76px; height: 76px; visibility: hidden; pointer-events: none; }
+  .catbtn .st { position: absolute; left: 0; top: 0; width: 64px; height: 64px; border-radius: 50%; visibility: hidden; pointer-events: none;   /* inside the circle, like the like/save clips */
+    -webkit-mask-image: radial-gradient(closest-side, #000 84.6%, transparent 100%); mask-image: radial-gradient(closest-side, #000 84.6%, transparent 100%); }
   .catbtn.ston .st { visibility: visible; }
   .catbtn.ston .cat { visibility: hidden; }                       /* Dock cat: Typing while Wana works, Done once when it finishes */
   .fade { opacity: 0; pointer-events: none; transition: opacity .35s ease; }
@@ -1217,7 +1218,7 @@
     const el = document.getElementById('scrCreate'), wf = document.getElementById('wf'), wfImg = wf.querySelector('img');
     const shots = [...el.querySelectorAll('.cs')], btns = [...el.querySelectorAll('[data-cr]')];
     const stImg = document.createElement('img'); stImg.className = 'st'; stImg.alt = ''; catbtn.insertBefore(stImg, catbtn.querySelector('.clip'));
-    const ONCE = { hi: 1920, done: 5040 };                           // one-shot clips (ms); the loops are idle / wait / type
+    const ONCE = { hi: 1920, done: 5040, 'dock-done': 5040 };                           // one-shot clips (ms); the loops are idle / wait / type
     const blobs = {}, load = k => blobs[k] || (blobs[k] = fetch(`r1214/img/cat-${k}.webp`).then(r => r.ok ? r.blob() : null).catch(() => null));
     const POS = { start: [157, 76], open: [157, 76], build: [310, 695], ready: [310, 695] };   // board positions of the 88px float
     const BUILD_MS = 30000, STEP_AT = [0, 6500, 13500, 21500, 28500];   // each step starts at STEP_AT[i]; all ticked at the last
@@ -1251,7 +1252,7 @@
     function cat(k) { if (k === cur && !ONCE[k]) return; cur = k; clip(wfImg, k, null, () => cat(rest())); }
     function dockCat(k) {
       if (!k) { stImg._tok = (stImg._tok || 0) + 1; clearTimeout(stImg._t); catbtn.classList.remove('ston'); return; }
-      clip(stImg, k, () => catbtn.classList.add('ston'), () => dockCat(null));
+      clip(stImg, 'dock-' + k, () => catbtn.classList.add('ston'), () => dockCat(null));   // Dock close-ups: cat-dock-type / cat-dock-done
     }
     function to(n) {
       s = n;
@@ -1313,7 +1314,7 @@
       clearTimeout(buildT); stepT.forEach(clearTimeout); work = 'none'; moved = false; cur = '';
       el.classList.remove('on'); dockCat(null); wfImg._tok = (wfImg._tok || 0) + 1; clearTimeout(wfImg._t); to('start');
     }
-    function preload() { Object.keys(POS).forEach(n => { const i = new Image(); i.src = `r1214/img/create-${n}.webp`; }); ['hi', 'idle', 'wait', 'type', 'done'].forEach(load); }
+    function preload() { Object.keys(POS).forEach(n => { const i = new Image(); i.src = `r1214/img/create-${n}.webp`; }); ['hi', 'idle', 'wait', 'type', 'done', 'dock-type', 'dock-done'].forEach(load); }
     to('start');
     return { open, close, reset, preload, st: () => ({ s, work, cur, dock: catbtn.classList.contains('ston'), on: el.classList.contains('on') }) };
   })();
