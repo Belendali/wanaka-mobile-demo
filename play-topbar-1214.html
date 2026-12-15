@@ -175,7 +175,7 @@
   .lay.pop .pane { transform: none; opacity: 0; transition: opacity .2s ease; }
   .lay.pop.on .pane { opacity: 1; }
   .det { position: absolute; left: 0; top: 78px; width: 402px; height: 796px; border-radius: 28px 28px 0 0; overflow: hidden; }
-  .det .scroll > img { height: 1462px; }
+  .det .scroll > img { height: 1194px; }   /* "You might also like" removed (board 1215) */
   .det .bar { position: absolute; left: 0; top: 712px; width: 402px; height: 84px; }
   .car { position: absolute; left: 16px; top: 633px; width: 386px; height: 156px; }
   .car .track { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-right: 16px; height: 140px; touch-action: pan-x pan-y; }
@@ -370,11 +370,13 @@
         <button class="hs" data-act="stab" data-t="pop" aria-label="Popular" style="left:21px;top:131px;width:114px;height:34px"></button>
         <button class="hs" data-act="stab" data-t="rank" aria-label="Rankings" style="left:139px;top:131px;width:114px;height:34px"></button>
         <button class="hs" data-act="stab" data-t="rooms" aria-label="Rooms" style="left:258px;top:131px;width:114px;height:34px"></button></div>
-      <div class="scr" id="scrInbox"><img src="r1213/img/inbox.webp" alt="" style="height:874px"><img class="fade" id="plusImg" src="r1213/img/plus.webp" alt="" style="position:absolute;left:0;top:0;width:402px;height:874px">
-        <button class="hs" data-act="chat" data-c="assist" aria-label="Creation assistant" style="left:0;top:187px;width:402px;height:60px"></button>
+      <div class="scr" id="scrInbox"><img src="r1213/img/inbox.webp" alt="" style="height:874px"><img class="fade" id="plusImg" src="r1213/img/plus.webp" alt="" style="position:absolute;left:0;top:0;width:402px;height:874px"><img class="fade" id="filterImg" src="r1213/img/filter.webp" alt="" style="position:absolute;left:0;top:0;width:402px;height:874px">
+        <button class="hs" data-act="chat" data-c="assist" aria-label="Times Square Dash 3D" style="left:0;top:187px;width:402px;height:60px"></button>
         <button class="hs" data-act="chat" data-c="cody" aria-label="Cody Jay" style="left:0;top:459px;width:402px;height:74px"></button>
         <button class="hs" data-act="plus" aria-label="New chat" style="left:342px;top:68px;width:44px;height:44px"></button>
-        <button class="hs" id="plusClose" data-act="plusClose" aria-label="Close menu" style="left:0;top:0;width:402px;height:874px;display:none"></button></div>
+        <button class="hs" data-act="filter" aria-label="Filter" style="left:295px;top:68px;width:44px;height:44px"></button>
+        <button class="hs" id="plusClose" data-act="plusClose" aria-label="Close menu" style="left:0;top:0;width:402px;height:874px;display:none"></button>
+        <button class="hs" id="filterClose" data-act="filterClose" aria-label="Close filter" style="left:0;top:0;width:402px;height:874px;display:none"></button></div>
 
       <div class="abs dock" id="dock"><img id="dockImg" src="r1213/img/dock-play.webp" alt="">
         <button class="hs tab" data-tab="home" aria-label="Home" style="left:33px"></button>
@@ -389,7 +391,7 @@
         <button class="hs" id="joinBtn" data-act="join" aria-label="Join" style="left:240px;top:292px;width:77px;height:39px;display:none"></button></div>
       <div class="scr chat" id="scrAssist"><img src="r1213/img/assist.webp" alt="" style="height:874px">
         <button class="hs" data-act="chatBack" aria-label="Back" style="left:6px;top:71px;width:44px;height:44px"></button>
-        <button class="hs" data-act="receipt" aria-label="Play current draft" style="left:16px;top:476px;width:340px;height:248px"></button></div>
+        <button class="hs" data-act="receipt" aria-label="Play current draft" style="left:16px;top:470px;width:340px;height:248px"></button></div>
 
       <!-- 1214: Create (board: start · + open · building · ready); the Wana float is a live animation: Say hi → Idle · Waiting · Typing · Done -->
       <!-- 1214C: one screen for talking to Wana · ☰ (left) slides the chats out · ✕ (right) = back to Play -->
@@ -1050,7 +1052,7 @@
       A.tab = t;
       scr.home.classList.toggle('on', t === 'home'); scr.inbox.classList.toggle('on', t === 'chats');
       if (t !== 'home') scr.search.classList.remove('on');
-      plus(false); sbar(); badgeCycle(900);
+      plus(false); filt(false); sbar(); badgeCycle(900);
       dockImg.src = IMG + 'dock-' + t + '.webp'; dock.classList.remove('mini');
       if (t === 'play') goTo(idx);                                   // videos / welcome game pick up again
       else { nextVid.pause(); vid3.pause(); const g = G(); if (g && g.state !== 'load') g.pause(true); }
@@ -1064,6 +1066,7 @@
     // chats: + menu, Cody Jay (his game invite comes in: MP 7), Creation assistant
     let mp7T = 0;
     function plus(on) { $('plusImg').classList.toggle('on', on); $('plusClose').style.display = on ? '' : 'none'; }
+    function filt(on) { $('filterImg').classList.toggle('on', on); $('filterClose').style.display = on ? '' : 'none'; }   // inbox filter menu (board: All selected · tap anywhere closes)
     function openChat(c) {
       scr[c].classList.add('on'); sbar();
       if (c !== 'cody') return;
@@ -1188,7 +1191,7 @@
       search: () => { searchTab('pop'); scr.search.classList.add('on'); },
       searchBack: () => scr.search.classList.remove('on'),
       stab: b => searchTab(b.dataset.t),
-      plus: () => plus(true), plusClose: () => plus(false),
+      plus: () => plus(true), plusClose: () => plus(false), filter: () => filt(true), filterClose: () => filt(false),
       chat: b => openChat(b.dataset.c),
       chatBack: b => { const c = b.closest('.scr'); c.classList.remove('on'); if (c === scr.cody) clearTimeout(mp7T); sbar(); },
       details: () => open('det'),
@@ -1226,14 +1229,14 @@
     new MutationObserver(() => catbtn.classList.toggle('nob', dock.classList.contains('off'))).observe(dock, { attributes: true, attributeFilter: ['class'] });
 
     function reset() {
-      closeAll(); closeChats(); plus(false);
+      closeAll(); closeChats(); plus(false); filt(false);
       scr.home.classList.remove('on'); scr.search.classList.remove('on'); scr.inbox.classList.remove('on');
       A.tab = 'play'; dockImg.src = IMG + 'dock-play.webp'; sbar();
       inv.sel.clear(); inv.st = {}; inv.started = false; clearTimeout(joinT);
       coachSeen = hintSeen = viaJoin = false; clearTimeout(hintT); $('hintB').classList.remove('on'); pill(false);
     }
     function preload() {
-      ['home', 's-pop', 's-rank', 's-rooms', 'inbox', 'plus', 'cody', 'mp7', 'assist', 'cm', 'typ', 'rep', 'share', 'det', 'detbar', 'coach', 'menu', 'mp8',
+      ['home', 's-pop', 's-rank', 's-rooms', 'inbox', 'plus', 'filter', 'cody', 'mp7', 'assist', 'cm', 'typ', 'rep', 'share', 'det', 'detbar', 'coach', 'menu', 'mp8',
        'dock-home', 'dock-chats', 'card0', 'card1', 'card2', 'card3'].forEach(n => { const i = new Image(); i.src = IMG + n + '.webp'; });
     }
     return { get tab() { return A.tab; }, open, goTab, onFull, offFull, reset, preload, inv, stack, sbar };
