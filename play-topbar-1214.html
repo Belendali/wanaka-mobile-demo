@@ -140,7 +140,7 @@
     transition: left .45s cubic-bezier(.2,.8,.25,1), top .45s cubic-bezier(.2,.8,.25,1), transform .15s ease; }
   .wf.drag { transition: transform .15s ease; transform: scale(1.06); cursor: grabbing; }
   .wf img { position: absolute; left: 4.9px; top: 4.9px; width: 78.2px; height: 78.2px; pointer-events: none; }
-  /* building: the steps tick over ~30 s (board: Creation / Build updates · Steps) */
+  /* building: the steps tick over ~15 s (board: Creation / Build updates · Steps) */
   .bsteps .rail { position: absolute; left: 16px; top: 367px; width: 2px; height: 122px; background: rgba(194,173,255,.45); }
   .bsteps .bs { position: absolute; left: 30px; height: 21px; font: 400 14px/21px "Poppins", sans-serif; color: rgba(255,255,255,.4); white-space: nowrap; }
   .bsteps .bs span { position: absolute; left: 24px; top: 0; }
@@ -1251,7 +1251,7 @@
     const ONCE = { hi: 1920, done: 5040, 'dock-done': 5040 };                           // one-shot clips (ms); the loops are idle / wait / type
     const blobs = {}, load = k => blobs[k] || (blobs[k] = fetch(`r1214/img/cat-${k}.webp`).then(r => r.ok ? r.blob() : null).catch(() => null));
     const POS = { start: [157, 76], open: [157, 76], build: [157, 76], ready: [157, 76] };     // board 1214C: the 88px float stays on top on every state
-    const BUILD_MS = 30000, STEP_AT = [0, 6500, 13500, 21500, 28500];   // each step starts at STEP_AT[i]; all ticked at the last
+    const BUILD_MS = 15000, STEP_AT = [0, 3250, 6750, 10750, 14250];   // each step starts at STEP_AT[i]; all ticked at the last
     const CHECK = '<svg viewBox="0 0 16 16"><path d="M13.8125 4.75C14.0209 4.54165 14.0677 4.30207 13.9531 4.03127C13.8385 3.76042 13.6354 3.625 13.3437 3.625C13.1563 3.625 13 3.68751 12.875 3.81253L6 10.6875L3.125 7.81253C2.91669 7.6042 2.67711 7.55727 2.40627 7.67187C2.13542 7.78647 2 7.9896 2 8.28127C2 8.4688 2.06249 8.625 2.18747 8.75L5.53127 12.0937C5.65625 12.2187 5.81249 12.2813 6 12.2813C6.18751 12.2813 6.34375 12.2187 6.46873 12.0937L13.8125 4.75Z" fill="#fff"/></svg>';
     const SPIN = '<svg viewBox="0 0 16 16" fill="#fff"><path opacity=".75" d="M4 6.909H1.091a1.091 1.091 0 0 0 0 2.182H4a1.091 1.091 0 0 0 0-2.182Z"/><path opacity=".87" d="M3.884 2.343a1.091 1.091 0 0 0-1.542 1.543l2.057 2.057a1.091 1.091 0 0 0 1.543-1.543L3.884 2.343Z"/><path opacity=".51" d="M9.088 12a1.091 1.091 0 0 0-2.182 0v2.909a1.091 1.091 0 0 0 2.182 0V12Z"/><path opacity=".63" d="M5.943 11.6a1.091 1.091 0 0 0-1.543-1.542l-2.056 2.057a1.091 1.091 0 0 0 1.542 1.542L5.943 11.6Z"/><path opacity=".39" d="M11.603 10.057a1.091 1.091 0 0 0-1.542 1.543l2.057 2.057a1.091 1.091 0 0 0 1.542-1.543l-2.057-2.057Z"/><path opacity=".27" d="M14.906 6.909h-2.909a1.091 1.091 0 0 0 0 2.182h2.909a1.091 1.091 0 0 0 0-2.182Z"/><path opacity=".15" d="M13.662 3.885a1.091 1.091 0 0 0-1.543-1.542L10.062 4.4a1.091 1.091 0 0 0 1.543 1.542l2.057-2.057Z"/><path d="M9.088 1.091a1.091 1.091 0 0 0-2.182 0V4a1.091 1.091 0 0 0 2.182 0V1.091Z"/></svg>';
     const bsteps = document.getElementById('bsteps'), rows = [...bsteps.querySelectorAll('.bs')];
