@@ -289,6 +289,38 @@
   .tbar .post .gi { left: 6px; top: 6px; width: 20px; height: 20px; opacity: .8; }
   .tbar .mark { position: absolute; left: 156px; top: 12px; width: 90px; height: 19.14px; display: block; }
 
+  /* ---------- 1215: Post (board rows "Post" · "Post · Media") · ＋ in the top bar slides it up ----------
+     screens are the board frames; the Wana float, the making bar and the finished video are live */
+  #scrPost { z-index: 10; opacity: 1; transform: translateY(100%); transition: transform .42s cubic-bezier(.2,.8,.25,1), visibility 0s linear .42s; }
+  #scrPost.on { transform: none; transition: transform .42s cubic-bezier(.2,.8,.25,1); }
+  #scrPost .ps { height: 874px; opacity: 0; transition: opacity .2s ease; }
+  #scrPost .ps.on { opacity: 1; }
+  #scrPost .pvid { position: absolute; left: 48px; top: 171px; width: 300px; height: 532px; border-radius: 20px; object-fit: cover; background: #000;
+    opacity: 0; pointer-events: none; transition: opacity .3s ease; }
+  .ptag, .premake { position: absolute; display: flex; align-items: center; color: #fff; background: rgba(0,0,0,.45);
+    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); opacity: 0; pointer-events: none; transition: opacity .3s ease; }
+  .ptag { left: 60px; top: 183px; height: 27px; padding: 0 10px; gap: 5px; border-radius: 13.5px; font: 500 11px/1 "Poppins", sans-serif; }
+  .ptag svg { width: 9px; height: 9px; display: block; }
+  .premake { left: 236px; top: 659px; width: 100px; height: 32px; justify-content: center; gap: 6px; border: 0; border-radius: 16px; padding: 0;
+    font: 500 13px/1 "Poppins", sans-serif; cursor: pointer; appearance: none; -webkit-tap-highlight-color: transparent; }
+  .premake svg { width: 16px; height: 16px; display: block; }
+  #scrPost[data-s="ready"] .pvid, #scrPost[data-s="ready"] .ptag { opacity: 1; }
+  #scrPost[data-s="ready"] .premake { opacity: 1; pointer-events: auto; }
+  .pwf { position: absolute; left: 154px; top: 347px; width: 88px; height: 88px; border-radius: 24.4px; opacity: 0; pointer-events: none; transition: opacity .25s ease;
+    background: rgba(0,0,0,.1); box-shadow: inset 0 0 0 .6px rgba(255,255,255,.1), 0 7.3px 22px rgba(0,0,0,.35);
+    -webkit-backdrop-filter: blur(14.7px); backdrop-filter: blur(14.7px); }
+  .pwf img { position: absolute; left: 4.9px; top: 4.9px; width: 78.2px; height: 78.2px; }
+  #scrPost[data-s="none"] .pwf, #scrPost[data-s="making"] .pwf { opacity: 1; }
+  .pprog { position: absolute; left: 118px; top: 463px; width: 160px; height: 4px; border-radius: 2px; background: rgba(255,255,255,.2); overflow: hidden; opacity: 0; }
+  #scrPost[data-s="making"] .pprog { opacity: 1; }
+  .pprog i { display: block; width: 0; height: 100%; border-radius: 2px; background: #fff; }
+  .pprog.run i { width: 100%; transition: width 3s linear; }
+  .pdim { position: absolute; inset: 0; z-index: 3; background: #000; opacity: 0; pointer-events: none; transition: opacity .3s ease; }
+  .psheet { position: absolute; left: 0; top: 504px; width: 402px; height: 370px; z-index: 4; transform: translateY(100%); transition: transform .38s cubic-bezier(.2,.8,.25,1); }
+  .psheet img { display: block; width: 402px; height: 370px; }
+  #scrPost.sh .pdim { opacity: .6; pointer-events: auto; cursor: pointer; }
+  #scrPost.sh .psheet { transform: none; }
+
   .replay { appearance: none; border: 0; border-radius: 16px; padding: 10px 18px; background: #fff; color: #000;
     font: 600 14px/20px "Poppins", sans-serif; cursor: pointer; }
   .note { color: #a79da0; font-size: 12px; }
@@ -420,6 +452,73 @@
             <div class="crow"><b>Camp 1 Low Ford</b></div></div>
           <button class="cnew" data-sd="new"><svg viewBox="0 0 20 20"><path d="M10.8203 4.53129C10.8203 4.2969 10.7421 4.09507 10.5859 3.92579C10.4296 3.75652 10.2344 3.67188 9.99997 3.67188C9.76555 3.67188 9.5703 3.75652 9.41405 3.92579C9.2578 4.09507 9.17964 4.2969 9.17964 4.53129V16.1719C9.17964 16.4063 9.2578 16.6081 9.41405 16.7774C9.5703 16.9466 9.76555 17.0313 9.99997 17.0313C10.2344 17.0313 10.4296 16.9466 10.5859 16.7774C10.7421 16.6081 10.8203 16.4063 10.8203 16.1719V4.53129ZM4.17965 9.5313C3.94531 9.5313 3.7435 9.60947 3.57423 9.76572C3.40495 9.92197 3.32031 10.1172 3.32031 10.3516C3.32031 10.586 3.40495 10.7813 3.57423 10.9376C3.7435 11.0938 3.94531 11.1719 4.17965 11.1719H15.8203C16.0546 11.1719 16.2565 11.0938 16.4257 10.9376C16.595 10.7813 16.6796 10.586 16.6796 10.3516C16.6796 10.1172 16.595 9.92197 16.4257 9.76572C16.2565 9.60947 16.0546 9.5313 15.8203 9.5313H4.17965Z" fill="#000"/></svg>New chat</button></div></div>
 
+      <!-- 1215: Post (board rows "Post" · "Post · Media") · ＋ in the top bar opens it
+           Game: Dark Room → Game Demo | Video (no video yet → Make a video → Wana works → ready) → Publish → Posted
+           Media: pick up to 5 → Edit (Sound / Text / Trim) → Publish → Add a link (your own web page) → Posted -->
+      <div class="scr" id="scrPost">
+        <img class="ps" data-s="game" data-src="r1215/img/post-game.webp" alt="">
+        <img class="ps" data-s="media" data-src="r1215/img/post-media.webp" alt="">
+        <img class="ps" data-s="picked" data-src="r1215/img/post-picked.webp" alt="">
+        <img class="ps" data-s="demo" data-src="r1215/img/share-demo.webp" alt="">
+        <img class="ps" data-s="none" data-src="r1215/img/share-none.webp" alt="">
+        <img class="ps" data-s="making" data-src="r1215/img/share-making.webp" alt="">
+        <img class="ps" data-s="ready" data-src="r1215/img/share-ready.webp" alt="">
+        <img class="ps" data-s="pubGame" data-src="r1215/img/pub-game.webp" alt="">
+        <img class="ps" data-s="pubGameLink" data-src="r1215/img/pub-game-link.webp" alt="">
+        <img class="ps" data-s="posted" data-src="r1215/img/posted.webp" alt="">
+        <img class="ps" data-s="edit" data-src="r1215/img/edit.webp" alt="">
+        <img class="ps" data-s="sound" data-src="r1215/img/sound.webp" alt="">
+        <img class="ps" data-s="text" data-src="r1215/img/text.webp" alt="">
+        <img class="ps" data-s="trim" data-src="r1215/img/trim.webp" alt="">
+        <img class="ps" data-s="pubMedia" data-src="r1215/img/pub-media.webp" alt="">
+        <img class="ps" data-s="pubMediaLink" data-src="r1215/img/pub-media-link.webp" alt="">
+        <video class="pvid" id="pVid" muted loop playsinline preload="none"></video>
+        <div class="ptag"><svg viewBox="0 0 10 10"><path d="M2 1.2v7.6L8.6 5z" fill="#fff"/></svg>Video · 0:15</div>
+        <button class="premake" data-to="making" data-on="ready"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M10 5c.6 3.6 2.4 5.4 6 6-3.6.6-5.4 2.4-6 6-.6-3.6-2.4-5.4-6-6 3.6-.6 5.4-2.4 6-6Z"/><path d="M18 3v4M16 5h4"/></svg>Remake</button>
+        <div class="pwf"><img alt=""></div>
+        <div class="pprog"><i></i></div>
+        <!-- Post · Game | Media -->
+        <button class="hs" data-po="close" data-on="game media picked" aria-label="Close" style="left:350px;top:63px;width:48px;height:48px"></button>
+        <button class="hs" data-to="media" data-on="game" aria-label="Media" style="left:201px;top:112px;width:180px;height:44px"></button>
+        <button class="hs" data-to="game" data-on="media picked" aria-label="Game" style="left:20px;top:112px;width:180px;height:44px"></button>
+        <button class="hs" data-to="demo" data-on="game" aria-label="Dark Room" style="left:20px;top:259px;width:117px;height:178px"></button>
+        <button class="hs" data-to="demo" data-on="game" aria-label="Dark Room" style="left:20px;top:449px;width:117px;height:178px"></button>
+        <button class="hs" data-to="demo" data-on="game" aria-label="Dark Room" style="left:20px;top:639px;width:117px;height:178px"></button>
+        <button class="hs" data-to="picked" data-on="media" aria-label="Pick videos and photos" style="left:20px;top:262px;width:361px;height:612px"></button>
+        <button class="hs" data-to="edit" data-on="picked" aria-label="Next (5)" style="left:300px;top:782px;width:90px;height:48px"></button>
+        <!-- Share Dark Room · Game Demo | Video -->
+        <button class="hs" data-to="game" data-on="demo none making ready" aria-label="Back" style="left:10px;top:62px;width:48px;height:48px"></button>
+        <button class="hs" data-po="video" data-on="demo" aria-label="Video" style="left:197px;top:111px;width:180px;height:44px"></button>
+        <button class="hs" data-to="demo" data-on="none making ready" aria-label="Game Demo" style="left:16px;top:111px;width:180px;height:44px"></button>
+        <button class="hs" data-to="making" data-on="none" aria-label="Make a video" style="left:108px;top:627px;width:188px;height:48px"></button>
+        <button class="hs" data-po="pub" data-on="demo ready" aria-label="Next" style="left:16px;top:785px;width:361px;height:44px"></button>
+        <!-- Publish (game) -->
+        <button class="hs" data-po="back" data-on="pubGame" aria-label="Back" style="left:10px;top:62px;width:48px;height:48px"></button>
+        <button class="hs" data-po="link" data-on="pubGame" aria-label="Add a link" style="left:25px;top:516px;width:353px;height:60px"></button>
+        <button class="hs" data-to="posted" data-on="pubGame pubMedia" aria-label="Post" style="left:16px;top:745px;width:361px;height:44px"></button>
+        <!-- Posted -->
+        <button class="hs" data-po="close" data-on="posted" aria-label="Done" style="left:21px;top:733px;width:361px;height:54px"></button>
+        <button class="hs" data-po="close" data-on="posted" aria-label="View post" style="left:146px;top:790px;width:110px;height:48px"></button>
+        <!-- Media · Edit · Sound / Text / Trim -->
+        <button class="hs" data-to="picked" data-on="edit" aria-label="Back" style="left:19px;top:74px;width:52px;height:52px"></button>
+        <button class="hs" data-to="sound" data-on="edit" aria-label="Sound" style="left:328px;top:86px;width:56px;height:70px"></button>
+        <button class="hs" data-to="text" data-on="edit" aria-label="Text" style="left:328px;top:167px;width:56px;height:70px"></button>
+        <button class="hs" data-to="trim" data-on="edit" aria-label="Trim" style="left:328px;top:248px;width:56px;height:70px"></button>
+        <button class="hs" data-to="pubMedia" data-on="edit" aria-label="Next" style="left:21px;top:780px;width:361px;height:52px"></button>
+        <button class="hs" data-to="edit" data-on="sound" aria-label="Close sounds" style="left:0;top:0;width:402px;height:300px"></button>
+        <button class="hs" data-to="edit" data-on="text" aria-label="Done" style="left:325px;top:68px;width:64px;height:44px"></button>
+        <button class="hs" data-to="edit" data-on="trim" aria-label="Cancel" style="left:15px;top:60px;width:52px;height:52px"></button>
+        <button class="hs" data-to="edit" data-on="trim" aria-label="Done" style="left:21px;top:780px;width:361px;height:52px"></button>
+        <!-- Publish (media) -->
+        <button class="hs" data-to="edit" data-on="pubMedia" aria-label="Back" style="left:10px;top:62px;width:48px;height:48px"></button>
+        <button class="hs" data-po="link" data-on="pubMedia" aria-label="Add a link" style="left:25px;top:410px;width:353px;height:60px"></button>
+        <!-- Add a link sheet (over either Publish) -->
+        <div class="pdim" data-po="unsheet"></div>
+        <div class="psheet"><img data-src="r1215/img/link-sheet.webp" alt="">
+          <button class="hs" data-po="unsheet" aria-label="Close" style="left:348px;top:20px;width:48px;height:44px"></button>
+          <button class="hs" data-po="addLink" aria-label="Add link" style="left:16px;top:270px;width:361px;height:48px"></button></div>
+      </div>
+
       <!-- full game: first-time coach, ··· menu (multiplayer: Invite friends on top), the 4 s hint, the room pill -->
       <div class="lay low pop" id="layCoach"><div class="pane"><img class="full" src="r1213/img/coach.webp" alt="">
         <button class="hs" data-act="gotIt" aria-label="Got it" style="left:134px;top:254px;width:236px;height:44px"></button></div></div>
@@ -457,7 +556,7 @@
     </div>
   </div>
   <button class="replay" id="replay">Replay</button>
-  <div class="note" id="note">Play top bar · tap the AI cat for Create</div>
+  <div class="note" id="note">Play top bar · tap the AI cat for Create · swipe down, ＋ to Post</div>
 </div>
 <div id="sa"></div>
 <script>
@@ -1364,6 +1463,41 @@
   })();
   window.__create = CREATE;
 
+  // ---------- 1215: Post · ＋ in the top bar opens it (board rows "Post" · "Post · Media") ----------
+  var POST = (() => {
+    const el = document.getElementById('scrPost'), shots = [...el.querySelectorAll('.ps')], btns = [...el.querySelectorAll('[data-on]')];
+    const vid = document.getElementById('pVid'), wfImg = el.querySelector('.pwf img'), prog = el.querySelector('.pprog');
+    let s = 'game', made = false, back = 'demo', makeT = 0, link = {};   // made: Wana has made the video · link: which Publish has a web link
+    function to(n) {
+      s = n; el.dataset.s = n;
+      const shot = link[n] ? n + 'Link' : n;
+      shots.forEach(i => i.classList.toggle('on', i.dataset.s === shot));
+      btns.forEach(b => { b.style.display = b.dataset.on.split(' ').includes(n) ? '' : 'none'; });
+      if (n === 'none' || n === 'making') { const src = `r1214/img/cat-${n === 'none' ? 'idle' : 'type'}.webp`; if (!wfImg.src.endsWith(src)) wfImg.src = src; }
+      clearTimeout(makeT);
+      if (n === 'making') { prog.classList.remove('run'); void prog.offsetWidth; prog.classList.add('run'); makeT = setTimeout(() => { made = true; to('ready'); }, 3000); }
+      if (n === 'ready') { if (!vid.getAttribute('src')) vid.src = 'r1127/vid/dark.mp4'; vid.currentTime = 0; vid.play().catch(() => {}); } else vid.pause();
+    }
+    const sheet = on => el.classList.toggle('sh', on);
+    function load() { [...el.querySelectorAll('img[data-src]')].forEach(i => { if (!i.getAttribute('src')) i.src = i.dataset.src; }); }
+    function open() { load(); made = false; back = 'demo'; link = {}; sheet(false); to('game'); el.classList.add('on'); }
+    function close() { sheet(false); clearTimeout(makeT); vid.pause(); el.classList.remove('on'); }
+    const ACT = {
+      close, video: () => to(made ? 'ready' : 'none'),
+      pub: () => { back = s; to('pubGame'); }, back: () => to(back),
+      link: () => sheet(true), unsheet: () => sheet(false),
+      addLink: () => { link[s] = true; sheet(false); to(s); },
+    };
+    el.addEventListener('click', e => {
+      const b = e.target.closest('[data-to],[data-po]'); if (!b) return;
+      if (b.dataset.to) to(b.dataset.to); else if (ACT[b.dataset.po]) ACT[b.dataset.po]();
+    });
+    document.getElementById('tbPost').addEventListener('click', e => { e.stopPropagation(); open(); });
+    to('game');
+    return { open, close, to, load, st: () => ({ s, made, link, sh: el.classList.contains('sh'), on: el.classList.contains('on') }) };
+  })();
+  window.__post = POST;
+
   window.__onb = { app: APP, render, play, land, reset, showUI, goTo, G, M, ac: () => AC, startPlay, backToPreview, download, goFull, exitFull, setFav, inst: () => inst, st: () => ({ pstate, dl, pct, idx, fav }), set: o => { if ('Hb' in o) Hb = o.Hb; if ('Zm' in o) Zm = o.Zm; if ('gap' in o) pitch = CH + o.gap; } };     // for checking frames
   document.getElementById('replay').addEventListener('click', play);
   const ready = v => new Promise(res => {                          // wait until a video can draw, but never hang on one
@@ -1392,7 +1526,7 @@
   Promise.all([
                poster, ...imgs, ...[...posterOf.values()].map(i => i.decode().catch(() => {})), ...[...coverVids, slingVid].map(ready)])
     .then(() => WK_FS.ready)                                         // on a phone: once the browser bars are swiped away
-    .then(() => { setTimeout(play, 300); APP.preload(); CREATE.preload(); });
+    .then(() => { setTimeout(play, 300); APP.preload(); CREATE.preload(); setTimeout(POST.load, 3000); });
 })();
 </script>
 </body>
