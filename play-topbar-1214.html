@@ -375,6 +375,21 @@
   .pcard video { inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .3s; }
   .pcard .shade { left: 0; right: 0; top: 260px; bottom: 0; background: linear-gradient(rgba(0,0,0,0), rgba(0,0,0,.85)); transition: opacity .3s; }
   .pcard .ctap { inset: 0; }
+  .pcard iframe { left: 0; top: 0; width: calc(100% + 2px); height: calc(100% + 2px); border: 0; background: #000; }   /* +2px hides the game page's 1px edge */
+  .pcard[data-m="demoPlay"] > :not(iframe):not(.pfull) { pointer-events: none !important; }   /* taps go to the game */
+  .pcard.novid[data-m="ready"] .cv { animation: pkb 9s ease-in-out infinite alternate; }   /* no real video yet: a slow pan on the shot */
+  @keyframes pkb { from { transform: none } to { transform: scale(1.14) translateY(-12px) } }
+  .pcard .pfull { inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 28px; text-align: center;
+    background: rgba(10,13,12,.8); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); opacity: 0; pointer-events: none; transition: opacity .25s; }
+  .pcard.full .pfull { opacity: 1; pointer-events: auto; }
+  .pfull h4 { margin: 0; font: 600 17px/24px "Poppins", sans-serif; text-wrap: balance; }
+  .pfull p { margin: 6px 0 20px; font: 400 13px/20px "Poppins", sans-serif; opacity: .6; text-wrap: balance; }
+  .pfull .go { height: 36px; padding: 0 22px; border-radius: 16px; background: #fff; color: #140d0f; font: 600 15px/36px "Poppins", sans-serif; }
+  .pfull .go:active { transform: scale(.97); }
+  .pgfull { position: absolute; inset: 0; z-index: 25; background: #0a0d0c url(r1215/m/backdrop.webp) 0 0 / 402px 874px no-repeat; transform: translateY(100%); visibility: hidden;
+    transition: transform .4s cubic-bezier(.2,.8,.25,1), visibility 0s linear .4s; }
+  .pgfull.on { transform: none; visibility: visible; transition: transform .4s cubic-bezier(.2,.8,.25,1); }
+  .pgfull iframe { position: absolute; left: 0; top: 108px; width: 402px; height: 766px; border: 0; }   /* the game sits under the ··· | ⏻ capsule row */
   .pcard .ring { left: 161px; top: 317px; width: 65px; height: 65px; border-radius: 50%; background: rgba(217,217,217,.1); pointer-events: none;
     animation: pring 1.8s ease-in-out infinite; transition: opacity .3s; }
   .pcard .ring::after { content: ""; position: absolute; left: 12.5px; top: 12.5px; width: 40px; height: 40px; border-radius: 50%; background: rgba(217,217,217,.1); }
@@ -392,9 +407,10 @@
   .pcard .ptag { left: 12px; top: 12px; opacity: 0; transition: opacity .3s; }
   .premake { left: 188px; top: 488px; width: 100px; height: 32px; display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 999px;
     background: rgba(0,0,0,.5); font: 500 13px/20px "Poppins", sans-serif; opacity: 0; pointer-events: none; transition: opacity .3s, transform .15s; }
-  .pcard:not([data-m^="demo"]) .shade, .pcard:not([data-m="demo"]) .ring, .pcard:not([data-m^="demo"]) .ctap { opacity: 0; pointer-events: none; }
+  .pcard:not([data-m^="demo"]) .shade, .pcard:not([data-m="demo"]) .ring, .pcard:not([data-m="demo"]) .ctap { opacity: 0; pointer-events: none; }
   .pcard[data-m="demoPlay"] .shade { opacity: 0; }
-  .pcard[data-m="demoPlay"] video, .pcard[data-m="ready"] video, .pcard[data-m="ready"] .ptag { opacity: 1; }
+  .pcard[data-m="ready"] video, .pcard[data-m="ready"] .ptag { opacity: 1; }
+  .pcard.novid video { display: none; }
   .pcard[data-m="none"] .dim, .pcard[data-m="making"] .dim, .pcard[data-m="done"] .dim,
   .pcard[data-m="none"] .pwf, .pcard[data-m="making"] .pwf, .pcard[data-m="done"] .pwf,
   .pcard[data-m="making"] .pprog, .pcard[data-m="done"] .pprog { opacity: 1; }
@@ -1635,10 +1651,16 @@
   // Media → pick up to 5 → Edit (Sound · Text · Trim) → Publish → Posted
   var POST = (() => {
     const el = document.getElementById('scrPost');
+    // My games: the real games, played live in the card. Dumpling Workshop's demo is one dumpling (the rest = full game);
+    // Mint Dollhouse shows the video form with its real 10 s video.
+    const G = 'r1215/games/';
     const GAMES = [
-      { k: 'dark', name: 'Dark Room', tile: 'r1215/m/g-dark.webp', card: 'r1215/m/g-dark.webp', vid: 'r1127/vid/dark.mp4' },
-      { k: 'sling', name: 'Slingshot Menace', tile: 'r1215/m/g-sling.webp', card: 'r1127/vid/sling.webp', vid: 'r1127/vid/sling.mp4' },
-      { k: 'neon', name: 'Wanaka Neon', tile: 'r1215/m/g-neon.webp', card: 'r1127/vid/neon.webp', vid: 'r1127/vid/neon.mp4' }];
+      { k: 'summer', name: 'Summer on the Line', url: 'https://belendali.github.io/summer-on-the-line/' },
+      { k: 'mint', name: 'Mint Dollhouse', url: 'https://mint-dollhouse.belendali.chatgpt.site/', vid: G + 'mint.mp4', dur: 10 },
+      { k: 'pillow', name: 'Pillow Meadow', url: 'https://belendali.github.io/pillow-meadow/' },
+      { k: 'dumpling', name: 'Dumpling Workshop', url: G + 'dumpling-demo.html?demo=1', full: 'https://belendali.github.io/dumpling-workshop/',
+        gate: ['Want to make more dumplings?', 'This demo has one. The full game has all six.'] }]
+      .map(g => ({ ...g, tile: G + g.k + '-tile.webp', card: G + g.k + '-card.webp' }));
     const MEDIA = ['b35e', '0145:0:15', 'c838', '9e5f', '6d40', '50c3:2:05', '6da0:0:33', '0fd5', 'b35e', '7d8e', '638d:0:27', '9e5f']
       .map(s => { const [id, ...d] = s.split(':'); return { img: `r1215/m/m-${id}.webp`, dur: d.join(':') }; });
     const SOUNDS = [
@@ -1676,8 +1698,7 @@
       closeL: sv(18, 18, st('M13.5 4.5l-9 9M4.5 4.5l9 9', 1.58)),
       x: sv(24, 24, st('M6 6L18 18M18 6L6 18', 1.8)),
     };
-    const gameTiles = Array.from({ length: 12 }, (_, i) => { const g = GAMES[i % 3];
-      return `<button class="pgame" data-a="game" data-k="${i % 3}"><span class="cv" style="background-image:url('${g.tile}')"></span><b>${g.name}</b></button>`; }).join('');
+    const gameTiles = GAMES.map((g, i) => `<button class="pgame" data-a="game" data-k="${i}"><span class="cv" style="background-image:url('${g.tile}')"></span><b>${g.name}</b></button>`).join('');
     const mediaTiles = MEDIA.map((m, i) => `<button class="ptile" data-a="pick" data-i="${i}" style="background-image:url('${m.img}')">${m.dur ? `<span class="sh"></span><span class="du">${m.dur}</span>` : ''}<span class="ck"></span></button>`).join('');
     el.innerHTML = `
       <div class="pv on" data-v="pick">
@@ -1700,8 +1721,9 @@
           <div class="shade"></div><div class="ring"></div><button class="ctap" data-a="demoPlay" aria-label="Play the demo"></button>
           <div class="dim"></div><div class="pwf"><img alt=""></div>
           <button class="pmake" data-a="make">Make a video</button><div class="pprog"><i></i></div>
-          <div class="ptag">${I.play}<span>Video · 0:15</span></div>
+          <div class="ptag">${I.play}<span data-f="vlen">Video · 0:15</span></div>
           <button class="premake" data-a="make">${I.sparkle}Remake</button>
+          <div class="pfull"><h4 data-f="gt"></h4><p data-f="gs"></p><button class="go" data-a="fullGame">Play full game</button></div>
         </div>
         <div class="pa pfoot"><div class="pnote" data-f="snote"></div><button class="pbtn" data-a="toPub" data-f="snext">Next</button></div>
       </div>
@@ -1759,6 +1781,7 @@
           <span class="plen"></span><span class="ptl a"></span><span class="ptl b"></span></div>
         <button class="pa pbtn" style="left:20.5px;top:784px" data-a="trimDone">Done</button>
       </div>
+      <div class="pgfull"></div>
       <div class="psb"></div><div class="phome"></div>`;
 
     const q = s => el.querySelector(s), f = n => el.querySelector(`[data-f="${n}"]`);
@@ -1780,7 +1803,7 @@
       S.v = v; ({ pick: rPick, share: rShare, pub: rPub, done: rDone, edit: rEdit, trim: rTrimView })[v]();
     }
     function leave(v) {
-      if (v === 'share') { S.playing = false; vid.pause(); }
+      if (v === 'share') { S.playing = false; vid.pause(); stopDemo(); }
       if (v === 'pub') V.pub.classList.remove('sh');
       if (v === 'edit') { V.edit.classList.remove('sd'); if (V.edit.classList.contains('tx')) textDone(); }
       if (v === 'trim') tplay(false);
@@ -1809,12 +1832,32 @@
       f('stitle').textContent = 'Share ' + g.name; seg('gtab', S.gtab); bg(card.querySelector('.cv'), g.card);
       const m = S.gtab === 'demo' ? (S.playing ? 'demoPlay' : 'demo') : vs;
       card.dataset.m = m;
-      if (m === 'demoPlay' || m === 'ready') { if (vid.dataset.src !== g.vid) { vid.src = g.vid; vid.dataset.src = g.vid; } vid.play().catch(() => {}); } else vid.pause();
+      if (m === 'demoPlay') { let fr = card.querySelector('iframe');
+        if (!fr || fr.dataset.k !== g.k) { if (fr) fr.remove(); fr = document.createElement('iframe'); fr.dataset.k = g.k; fr.title = g.name;
+          fr.allow = 'autoplay; fullscreen'; fr.src = g.url; card.querySelector('.ring').before(fr); } }
+      else stopDemo();
+      if (m === 'ready' && g.vid) { if (vid.dataset.src !== g.vid) { vid.src = g.vid; vid.dataset.src = g.vid; } vid.play().catch(() => {}); } else vid.pause();
+      card.classList.toggle('novid', !g.vid);
+      const dur = g.dur || 15; f('vlen').textContent = 'Video · 0:' + String(dur).padStart(2, '0');
       const cat = { none: 'idle', making: 'type', done: 'done' }[m];
       if (cat) { const img = card.querySelector('.pwf img'), src = `r1214/img/cat-${cat}.webp`; if (!img.src.endsWith(src)) img.src = src; }
-      f('snote').textContent = NOTE[m];
+      f('snote').textContent = m === 'ready' ? `A ${dur} s video Wana made from your game.` : NOTE[m];
       f('snext').disabled = !(S.gtab === 'demo' || vs === 'ready');
     }
+    { const cap = document.getElementById('cap').cloneNode(true); cap.removeAttribute('id'); cap.className = 'cap';   // full game keeps only the kit capsule; ⏻ closes it
+      cap.querySelector('.exit').dataset.a = 'unfull'; q('.pgfull').appendChild(cap); }
+    function stopDemo() { const fr = q('.pcard iframe'); if (fr) fr.remove(); q('.pcard').classList.remove('full'); }
+    // the demo build tells us when the player reaches past the demo (e.g. another dumpling)
+    addEventListener('message', e => {
+      const g = GAMES[S && S.g]; if (!e.data || e.data.wanaka !== 'full-game' || !g || !g.gate || S.v !== 'share') return;
+      f('gt').textContent = g.gate[0]; f('gs').textContent = g.gate[1]; q('.pcard').classList.add('full');
+    });
+    function fullGame() {
+      const g = GAMES[S.g], box = q('.pgfull'); let fr = box.querySelector('iframe');
+      if (!fr) { fr = document.createElement('iframe'); fr.allow = 'autoplay; fullscreen'; box.prepend(fr); }
+      fr.title = g.name; fr.src = g.full; q('.pcard').classList.remove('full'); box.classList.add('on');
+    }
+    function unfull() { const box = q('.pgfull'), fr = box.querySelector('iframe'); box.classList.remove('on'); if (fr) setTimeout(() => fr.remove(), 420); }
     function make() {
       const k = GAMES[S.g].k; S.made[k] = 'making'; rShare();
       const p = q('.pprog'); p.classList.remove('run'); void p.offsetWidth; p.classList.add('run');
@@ -1922,7 +1965,8 @@
       back: () => ({ share: () => go('pick', -1), pub: () => go(S.kind === 'game' ? 'share' : 'edit', -1), edit: () => go('pick', -1) })[S.v](),
       game: b => { const k = +b.dataset.k; S.g = k; S.gtab = 'demo'; S.playing = false; go('share'); },
       pick, toEdit: () => { if (!S.picks.length) return; S.cur = 0; go('edit'); },
-      demoPlay: () => { S.playing = !S.playing; rShare(); },
+      demoPlay: () => { S.playing = true; rShare(); },
+      fullGame, unfull,
       make,
       toPub: b => { if (b.disabled) return; S.kind = S.v === 'share' ? 'game' : 'media'; go('pub'); },
       link: openLink, unsheet: () => { f('lin').blur(); V.pub.classList.remove('sh'); }, addLink,
@@ -1958,7 +2002,7 @@
       Object.values(V).forEach(v => v.classList.remove('on', 'l', 'sh', 'sd', 'tx')); V.pick.classList.add('on');
       f('sq').value = ''; q('.pscroll').scrollTop = 0; rPick(); el.classList.add('on');
     }
-    function close() { if (S) leave(S.v); clearTimeout(T.mk); vid.pause(); el.classList.remove('on'); }
+    function close() { if (S) leave(S.v); unfull(); clearTimeout(T.mk); vid.pause(); el.classList.remove('on'); }
     function load() {
       [...GAMES.flatMap(g => [g.tile, g.card]), ...MEDIA.map(m => m.img), 'r1215/m/keyboard.webp', 'r1214/img/cat-idle.webp', 'r1214/img/cat-type.webp', 'r1214/img/cat-done.webp']
         .forEach(u => { const i = new Image(); i.src = u; });
