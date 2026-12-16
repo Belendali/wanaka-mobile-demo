@@ -397,7 +397,7 @@
   .pfull p { margin: 6px 0 20px; font: 400 13px/20px "Poppins", sans-serif; opacity: .6; text-wrap: balance; }
   .pfull .go { height: 36px; padding: 0 22px; border-radius: 16px; background: #fff; color: #140d0f; font: 600 15px/36px "Poppins", sans-serif; }
   .pfull .go:active { transform: scale(.97); }
-  .pgfull { position: absolute; inset: 0; z-index: 25; background: #0a0d0c url(r1215/m/backdrop.webp) 0 0 / 402px 874px no-repeat; transform: translateY(100%); visibility: hidden;
+  .pgfull { position: absolute; inset: 0; z-index: 25; background: var(--gt, #0a0d0c);   /* the band above the game takes the game's own top colour, so it reads as one full screen */ transform: translateY(100%); visibility: hidden;
     transition: transform .4s cubic-bezier(.2,.8,.25,1), visibility 0s linear .4s; }
   .pgfull.on { transform: none; visibility: visible; transition: transform .4s cubic-bezier(.2,.8,.25,1); }
   .pgfull iframe { position: absolute; left: 0; top: 108px; width: 402px; height: 766px; border: 0; }   /* the game sits under the ··· | ⏻ capsule row */
@@ -1232,8 +1232,8 @@
   // tap → the game plays right in the card; ⤡ back to the clip; Get full game → full screen under the kit capsule (⏻ closes)
   // Dumpling's card runs the demo build (one dumpling); picking another asks for the full game
   const WEB = {
-    mint: { name: 'Mint Dollhouse', url: 'https://mint-dollhouse.belendali.chatgpt.site/', full: 'https://mint-dollhouse.belendali.chatgpt.site/' },
-    dumpling: { name: 'Dumpling Workshop', url: 'r1215/games/dumpling-demo.html?demo=1', full: 'https://belendali.github.io/dumpling-workshop/',
+    mint: { name: 'Mint Dollhouse', url: 'https://mint-dollhouse.belendali.chatgpt.site/', full: 'https://mint-dollhouse.belendali.chatgpt.site/', top: '#0e3d50' },
+    dumpling: { name: 'Dumpling Workshop', url: 'r1215/games/dumpling-demo.html?demo=1', full: 'https://belendali.github.io/dumpling-workshop/', top: '#5c7a55',
       gate: ['Want to make more dumplings?', 'This demo has one. The full game has all six.'] } };
   let web = null;
   const wrow = k => document.querySelector(`.wrow[data-w="${k}"]`), wid = k => document.querySelector(`.idrow[data-g="${k}"]`);
@@ -1269,14 +1269,14 @@
     if (!e.data || e.data.wanaka !== 'full-game' || !web) return;
     const fr = web.querySelector('iframe'); if (fr && e.source === fr.contentWindow && WEB[web.dataset.w].gate) web.classList.add('gate');
   });
-  const wfull = document.createElement('div'); wfull.className = 'pgfull'; phone.appendChild(wfull);
+  const wfull = document.createElement('div'); wfull.className = 'pgfull'; wfull.innerHTML = '<img class="abs statusbar" src="r1213/img/statusbar-t.webp" alt="">'; phone.appendChild(wfull);
   phone.addEventListener('scroll', () => { if (phone.scrollTop || phone.scrollLeft) { phone.scrollTop = 0; phone.scrollLeft = 0; } });   // a game taking focus must not scroll the phone frame
   { const c = cap.cloneNode(true); c.removeAttribute('id'); c.className = 'cap'; c.querySelector('.exit').addEventListener('click', wUnfull); wfull.appendChild(c); }
   function wFull(k) {
     webStop();                                                      // the card goes back to its clip; the full game takes the screen
     let fr = wfull.querySelector('iframe');
     if (!fr) { fr = document.createElement('iframe'); fr.allow = 'autoplay; fullscreen'; wfull.prepend(fr); }
-    fr.title = WEB[k].name; fr.src = WEB[k].full; wfull.classList.add('on'); catbtn.classList.add('off'); dock.classList.add('off');
+    fr.title = WEB[k].name; fr.src = WEB[k].full; wfull.style.setProperty('--gt', WEB[k].top); wfull.classList.add('on'); catbtn.classList.add('off'); dock.classList.add('off');
   }
   function wUnfull() {
     const fr = wfull.querySelector('iframe'); wfull.classList.remove('on'); catbtn.classList.remove('off'); dock.classList.remove('off');
@@ -1739,10 +1739,10 @@
     // Mint Dollhouse shows the video form with its real 10 s video.
     const G = 'r1215/games/';
     const GAMES = [
-      { k: 'summer', name: 'Summer on the Line', url: 'https://belendali.github.io/summer-on-the-line/' },
-      { k: 'mint', name: 'Mint Dollhouse', url: 'https://mint-dollhouse.belendali.chatgpt.site/', vid: G + 'mint.mp4', dur: 10 },
-      { k: 'pillow', name: 'Pillow Meadow', url: 'https://belendali.github.io/pillow-meadow/' },
-      { k: 'dumpling', name: 'Dumpling Workshop', url: G + 'dumpling-demo.html?demo=1', full: 'https://belendali.github.io/dumpling-workshop/',
+      { k: 'summer', name: 'Summer on the Line', url: 'https://belendali.github.io/summer-on-the-line/', top: '#f8a24b' },
+      { k: 'mint', name: 'Mint Dollhouse', url: 'https://mint-dollhouse.belendali.chatgpt.site/', vid: G + 'mint.mp4', dur: 10, top: '#0e3d50' },
+      { k: 'pillow', name: 'Pillow Meadow', url: 'https://belendali.github.io/pillow-meadow/', top: '#191c3d' },
+      { k: 'dumpling', name: 'Dumpling Workshop', url: G + 'dumpling-demo.html?demo=1', full: 'https://belendali.github.io/dumpling-workshop/', top: '#5c7a55',
         gate: ['Want to make more dumplings?', 'This demo has one. The full game has all six.'] }]
       .map(g => ({ ...g, tile: G + g.k + '-tile.webp', card: G + g.k + '-card.webp' }));
     const MEDIA = ['b35e', '0145:0:15', 'c838', '9e5f', '6d40', '50c3:2:05', '6da0:0:33', '0fd5', 'b35e', '7d8e', '638d:0:27', '9e5f']
@@ -1865,7 +1865,7 @@
           <span class="plen"></span><span class="ptl a"></span><span class="ptl b"></span></div>
         <button class="pa pbtn" style="left:20.5px;top:784px" data-a="trimDone">Done</button>
       </div>
-      <div class="pgfull"></div>
+      <div class="pgfull"><img class="abs statusbar" src="r1213/img/statusbar-t.webp" alt=""></div>
       <div class="psb"></div><div class="phome"></div>`;
 
     const q = s => el.querySelector(s), f = n => el.querySelector(`[data-f="${n}"]`);
@@ -1939,7 +1939,7 @@
     function fullGame() {
       const g = GAMES[S.g], box = q('.pgfull'); let fr = box.querySelector('iframe');
       if (!fr) { fr = document.createElement('iframe'); fr.allow = 'autoplay; fullscreen'; box.prepend(fr); }
-      fr.title = g.name; fr.src = g.full; q('.pcard').classList.remove('full'); box.classList.add('on');
+      fr.title = g.name; fr.src = g.full; box.style.setProperty('--gt', g.top || '#0a0d0c'); q('.pcard').classList.remove('full'); box.classList.add('on');
     }
     function unfull() { const box = q('.pgfull'), fr = box.querySelector('iframe'); box.classList.remove('on'); if (fr) setTimeout(() => fr.remove(), 420); }
     function make() {
