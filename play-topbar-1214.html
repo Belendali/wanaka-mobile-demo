@@ -18,6 +18,7 @@
     border-radius: 56px; overflow: hidden; overflow: clip; background: #000; isolation: isolate;
     box-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 30px 80px rgba(0,0,0,.6); touch-action: none; }
   .phone img { display: block; user-select: none; -webkit-user-drag: none; }
+  #feed { -webkit-user-select: none; user-select: none; }          /* a mouse drag moves the feed, never selects text */
   .abs { position: absolute; }
   .bg { left: 0; top: 0; width: 402px; height: 874px; }
   .statusbar { left: 0; top: 0; width: 402px; height: 62px; z-index: 9; pointer-events: none; }
@@ -1017,6 +1018,7 @@
     feed.style.transform = y ? `translateY(${y.toFixed(1)}px)` : '';
   };
   feed.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;        // 1216: only the main mouse button drags (a right click used to leave the feed stuck)
     if (web) return;                                                // 1215: a web game is playing in its card (leave with ⤡)
     if (pstate === 'card') {                                        // playing: the finger belongs to the game until it heads up
       if (e.target.closest('#pg')) pend = { y: e.clientY, t: performance.now(), id: e.pointerId };
@@ -1059,6 +1061,7 @@
   reward();
   feed.addEventListener('pointermove', e => {                       // capture phase: runs before the game sees the move
     if (!pend || e.pointerId !== pend.id) return;
+    if (e.pointerType === 'mouse' && !(e.buttons & 1)) { release(); return; }   // 1216: the button is already up (missed pointerup)
     if (!dragging) {
       const d = (e.clientY - pend.y) / S;
       if (d > 10) { pend = null; return; }                          // pulling back: that's the slingshot
@@ -1069,7 +1072,11 @@
     e.stopPropagation();                                            // the slingshot stops seeing this finger
     drag(e.clientY);
   }, true);
-  feed.addEventListener('pointermove', e => { if (dragging && !fromPlay) drag(e.clientY); });
+  feed.addEventListener('pointermove', e => {
+    if (!dragging || fromPlay) return;
+    if (e.pointerType === 'mouse' && !(e.buttons & 1)) { release(); return; }   // 1216: the button is already up: don't let the feed follow the mouse
+    drag(e.clientY);
+  });
   const release = () => {
     pend = null;
     if (!dragging) return; dragging = false;
@@ -1098,6 +1105,25 @@
     goTo(to);
   };
   feed.addEventListener('pointerup', release); feed.addEventListener('pointercancel', release);
+  feed.addEventListener('lostpointercapture', release); addEventListener('blur', release);   // 1216: a drag never stays half-way
+  feed.addEventListener('dragstart', e => e.preventDefault());
+
+  // ---------- 1216: PC — the mouse wheel / two-finger trackpad swipe flips games too, one game per gesture ----------
+  let wAcc = 0, wLock = false, wIdle = 0;
+  feed.addEventListener('wheel', e => {
+    if (web || dragging) return;                                    // a web game playing in its card keeps its own wheel
+    const play = pstate === 'card';
+    if (!play && (pstate !== 'feed' || !live)) return;
+    e.preventDefault();
+    clearTimeout(wIdle); wIdle = setTimeout(() => { wAcc = 0; wLock = false; }, 240);   // the gesture (and its trackpad glide) ends when the wheel goes quiet
+    if (wLock) return;
+    wAcc += e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+    if (Math.abs(wAcc) < 40) return;
+    const dir = Math.sign(wAcc); wAcc = 0; wLock = true;
+    if (play) { if (dir > 0 && idx < LAST) { pacts.classList.remove('on'); dock.classList.remove('off'); goTo(idx + 1); leavePlay(); } return; }   // playing: scrolling on goes to the next game
+    const to = Math.max(0, Math.min(LAST, idx + dir));
+    if (to !== idx) { tb(dir < 0); goTo(to); }
+  }, { passive: false });
   function goTo(i) {
     const moved = i !== idx, fwd = i > idx; idx = i;
     if (moved && fwd && i === 1 && !tbIntro) {                      // 1214: the first real game brings the top bar in once, so you know it's there
