@@ -327,9 +327,7 @@
   .pbtn { display: flex; align-items: center; justify-content: center; width: 361px; height: 44px; border-radius: 16px; background: #fff; color: #000;
     font: 600 16px/22px "Poppins", sans-serif; transition: opacity .2s, transform .15s; }
   .pbtn:disabled { opacity: .4; cursor: default; }
-  .ppill { display: flex; align-items: center; justify-content: center; width: 361px; height: 52px; border-radius: 999px; background: #fff; color: #140e10;
-    font: 600 16px/24px "Poppins", sans-serif; transition: transform .15s; }
-  .pbtn:not(:disabled):active, .ppill:active, .pmake:active, .premake:active, .pladd:not(:disabled):active { transform: scale(.97); }
+  .pbtn:not(:disabled):active, .pmake:active, .premake:active, .pladd:not(:disabled):active { transform: scale(.97); }
   .pnote { width: 361px; text-align: center; font: 400 13px/20px "Poppins", sans-serif; color: rgba(255,255,255,.6); }
   .pfoot { left: 16px; top: 745px; display: flex; flex-direction: column; gap: 20px; }
   .ptag { position: absolute; display: flex; align-items: center; gap: 5px; height: 27px; padding: 0 10px 0 8px; box-sizing: border-box; border-radius: 999px;
@@ -457,7 +455,7 @@
   .pshare button span { opacity: .8; }
   .pshare button svg { transition: transform .15s; }
   .pshare button:active svg { transform: scale(.92); }
-  .pview { left: 147px; top: 793px; width: 110px; height: 45px; text-align: center; font: 600 14px/21px "Poppins", sans-serif; opacity: .75; }
+  .pview { left: 146px; top: 794px; width: 110px; height: 45px; text-align: center; font: 600 14px/21px "Poppins", sans-serif; opacity: .75; }
   /* Media · Edit */
   .pprev { left: 8px; top: 66px; width: 386px; height: 612px; border-radius: 32px; overflow: hidden; background: #000 center / cover no-repeat; }
   .pprev .bar { position: absolute; left: 16px; top: 596px; width: 354px; height: 3px; border-radius: 2px; background: rgba(255,255,255,.3); overflow: hidden; }
@@ -1713,8 +1711,8 @@
         <div class="pa pcov" data-f="pcov"><div class="ptag">${I.play}<span></span></div></div>
         <div class="pa pform">
           <div data-f="grow"><div class="lb">Game</div><div class="plrow"><span class="pic" data-f="gic"></span><span class="t" data-f="gname"></span></div></div>
-          <div class="lb">Link</div>
-          <button class="plrow" data-a="link" data-f="lrow"><span class="pic"></span><span class="t"></span><span class="u"></span><span class="chev">${I.right}</span></button>
+          <div data-f="lwrap"><div class="lb">Link</div>
+          <button class="plrow" data-a="link" data-f="lrow"><span class="pic"></span><span class="t"></span><span class="u"></span><span class="chev">${I.right}</span></button></div>
           <div class="lb">Who can see</div>
           <div class="pseg soft" data-seg="who"><button class="on" data-val="Everyone">Everyone</button><button data-val="Friends">Friends</button><button data-val="Only me">Only me</button></div>
         </div>
@@ -1731,7 +1729,7 @@
         <div class="pa ppcard" data-f="pcard"><span class="live">LIVE</span></div>
         <div class="pa pmsg"><h2>Your post is live!</h2><p data-f="who"></p></div>
         <div class="pa pshare"><button data-a="copy">${I.copy}<span data-f="copyl">Copy link</span></button><button data-a="friends">${I.friends}<span>Friends</span></button></div>
-        <button class="pa ppill" style="left:21px;top:733px;height:54px" data-a="close">Done</button>
+        <button class="pa pbtn" style="left:21px;top:744px" data-a="close">Done</button>
         <button class="pa pview" data-a="close">View post</button>
       </div>
       <div class="pv" data-v="edit">
@@ -1739,7 +1737,7 @@
         <button class="pa pebk" data-a="back" aria-label="Back">${I.ebk}</button>
         <div class="pa ptools"><button class="ptool" data-a="sound">${I.sound}<span>Sound</span></button><button class="ptool" data-a="text">${I.text}<span>Text</span></button><button class="ptool" data-a="trim">${I.trim}<span>Trim</span></button></div>
         <div class="pa pstrip" data-f="strip"></div>
-        <button class="pa ppill" style="left:21px;top:780px" data-a="toPub">Next</button>
+        <button class="pa pbtn" style="left:21px;top:784px" data-a="toPub">Next</button>
         <div class="pdim sn" data-a="unsound"></div>
         <div class="psheet sn"><div class="pa pgrab"></div><div class="pa pssh">Video sound</div>
           <button class="pa pswitch" data-a="vsound" aria-label="Video sound"><i></i></button>
@@ -1759,7 +1757,7 @@
         <div class="pa ptrim"><div class="pfilm" data-f="film"></div><div class="pout a"></div><div class="pout b"></div>
           <div class="pwin"><span class="phd a" data-h="0"><i></i></span><span class="phd b" data-h="1"><i></i></span><span class="pph"></span></div>
           <span class="plen"></span><span class="ptl a"></span><span class="ptl b"></span></div>
-        <button class="pa ppill" style="left:20.5px;top:780px" data-a="trimDone">Done</button>
+        <button class="pa pbtn" style="left:20.5px;top:784px" data-a="trimDone">Done</button>
       </div>
       <div class="psb"></div><div class="phome"></div>`;
 
@@ -1828,7 +1826,7 @@
     // ---- Publish · caption, your own link, who can see
     function rPub() {
       const game = S.kind === 'game', g = GAMES[S.g];
-      f('grow').style.display = game ? '' : 'none';
+      f('grow').style.display = game ? '' : 'none'; f('lwrap').style.display = game ? 'none' : '';   // a game made here needs no link
       if (game) { bg(f('gic'), g.tile); f('gname').textContent = g.name; }
       bg(f('pcov'), game ? g.card : MEDIA[S.picks[0]].img);
       f('pcov').querySelector('span').textContent = game ? (S.gtab === 'video' ? 'Video' : 'Demo') : `1 / ${S.picks.length}`;
