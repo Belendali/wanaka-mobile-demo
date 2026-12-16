@@ -801,6 +801,8 @@
   const ov = document.createElement('div'); ov.className = 'xfs-ov';
   ov.innerHTML = '<div class="xfs-in"><svg width="40" height="44" viewBox="0 0 40 44" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20 20 6l14 14M6 38l14-14 14 14"/></svg><b>Swipe up</b><span>to hide the browser bars</span></div><button type="button">Skip</button>';
   document.body.appendChild(ov);
+  const vvp = window.visualViewport, place = () => { if (!vvp || !(vvp.width > 0)) return; ov.style.left = vvp.offsetLeft + 'px'; ov.style.top = vvp.offsetTop + 'px'; ov.style.width = vvp.width + 'px'; };   // 1216: centred on what the screen shows
+  if (vvp) { place(); vvp.addEventListener('resize', place); vvp.addEventListener('scroll', place); }
   const NEED = 140; let lock = false, down = 0, w = innerWidth, top = innerHeight;
   const refit = () => dispatchEvent(new Event('resize'));
   const set = v => { lock = v; R.classList.toggle('xfs-on', v); ov.style.opacity = ''; if (v) { w = innerWidth; top = innerHeight; done(); } [60, 420, 900, 1600].forEach(t => setTimeout(refit, t)); };   // 1216: Safari is still folding its bars at first; measure again once they've settled
@@ -831,11 +833,15 @@
   const sa = document.getElementById('sa');
   function fit() {
     if (document.documentElement.classList.contains('mob')) {       // phone: no frame; the design's own status bar gives way to the real one
-      const vw = Math.min(innerWidth, document.documentElement.clientWidth || innerWidth), vh = innerHeight, under = parseFloat(getComputedStyle(sa).paddingTop) > 0;   // 1216: never wider than the page itself
+      // 1216: iOS Safari can leave the fixed layer out of step with what the screen shows (seen: 72px too high after the swipe up,
+      // 18px to the right before it). The visual viewport says where the visible area really is, so the phone follows that.
+      const v = window.visualViewport, ok = v && v.width > 0 && v.height > 0;
+      const vw = ok ? v.width : Math.min(innerWidth, document.documentElement.clientWidth || innerWidth), vh = ok ? v.height : innerHeight;
+      const ox = ok ? v.offsetLeft : 0, oy = ok ? v.offsetTop : 0, under = parseFloat(getComputedStyle(sa).paddingTop) > 0;
       const cut = under ? 0 : 50, hh = H - cut;                     // under the real status bar keep the band; below it, cut most of it
       S = Math.min(vw / W, vh / hh);
-      phone.style.transform = `translate(${((vw - W * S) / 2).toFixed(1)}px, ${(vh - H * S).toFixed(1)}px) scale(${S})`;   // bottom on the screen's bottom; the top band is what gets cut
-      box.style.width = vw + 'px'; box.style.height = vh + 'px';
+      phone.style.transform = `translate(${(ox + (vw - W * S) / 2).toFixed(1)}px, ${(oy + vh - H * S).toFixed(1)}px) scale(${S})`;   // bottom on the screen's bottom; the top band is what gets cut
+      box.style.width = (ox + vw) + 'px'; box.style.height = (oy + vh) + 'px';
       return;
     }
     S = Math.min((innerHeight - 90) / H, (innerWidth - 24) / W, 1);
@@ -844,7 +850,9 @@
   }
   addEventListener('resize', fit); fit();
   { let st = 0; const later = () => { clearTimeout(st); st = setTimeout(fit, 250); };   // 1216: and again when a scroll or the browser bars come to rest
-    addEventListener('scroll', later, { passive: true }); if (window.visualViewport) visualViewport.addEventListener('resize', later); }
+    addEventListener('scroll', later, { passive: true });
+    let raf = 0; const now = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; fit(); }); };   // the visible area moved or changed size: follow it at once
+    if (window.visualViewport) { visualViewport.addEventListener('resize', now); visualViewport.addEventListener('scroll', now); } }
 
   // ---------- soft feed: games come up flat, swell over a bulge in the middle, then carry on flat and straight up ----------
   // Drawn on a canvas so every cover can be a playing video.
