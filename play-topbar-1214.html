@@ -15,7 +15,7 @@
   .wrap { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
   .phone-box { position: relative; }
   .phone { position: absolute; left: 0; top: 0; width: 402px; height: 874px; transform-origin: 0 0;
-    border-radius: 56px; overflow: hidden; background: #000; isolation: isolate;
+    border-radius: 56px; overflow: hidden; overflow: clip; background: #000; isolation: isolate;
     box-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 30px 80px rgba(0,0,0,.6); touch-action: none; }
   .phone img { display: block; user-select: none; -webkit-user-drag: none; }
   .abs { position: absolute; }
@@ -268,6 +268,17 @@
      swipe down → it slides in above the card (the card's top edge moves down 40px); swipe up or play a game → gone (immersive) */
   .fcard { clip-path: inset(-220px 0 -220px 0 round 0); transition: clip-path .34s cubic-bezier(.2,.8,.25,1); }
   .feed.tb .fcard { clip-path: inset(40px 0 -220px 0 round 20px 20px 0 0); }
+  /* 1215: the creator's own web games in the feed: a clip at rest, tap → it plays in the card, Get full game → full screen under the capsule */
+  .fcard.web > img { animation: wkb 9s ease-in-out infinite alternate; }
+  @keyframes wkb { from { transform: none } to { transform: scale(1.12) translateY(-10px) } }
+  .fcard.web iframe { position: absolute; left: -1px; top: -1px; width: calc(100% + 2px); height: calc(100% + 2px); background: #0a0d0c; }
+  .fcard .wgate { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 28px;
+    text-align: center; color: #fff; background: rgba(10,13,12,.8); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); opacity: 0; pointer-events: none; transition: opacity .25s; }
+  .fcard.gate .wgate { opacity: 1; pointer-events: auto; }
+  .wgate h4 { margin: 0; font: 600 17px/24px "Poppins", sans-serif; text-wrap: balance; }
+  .wgate p { margin: 6px 0 20px; font: 400 13px/20px "Poppins", sans-serif; opacity: .6; text-wrap: balance; }
+  .wgate button { appearance: none; border: 0; cursor: pointer; height: 36px; padding: 0 22px; border-radius: 16px; background: #fff; color: #140d0f; font: 600 15px/36px "Poppins", sans-serif; }
+  .wgate button:active { transform: scale(.97); }
   .tbar { position: absolute; left: 0; top: 62px; width: 402px; height: 44px; z-index: 5; pointer-events: none;
     opacity: 0; transform: translateY(-10px); transition: opacity .22s ease, transform .34s cubic-bezier(.2,.8,.25,1); }
   .tbar.on { opacity: 1; transform: none; pointer-events: auto; }
@@ -628,6 +639,12 @@
         </div>
         <div class="fcard" id="feastCard" style="top:1684px;height:643px"><video id="vid3" src="r1127/vid/feast.mp4" poster="r1127/vid/feast.webp" muted loop playsinline preload="auto"></video></div>
         <div class="idrow" id="feastRow" data-g="feast" style="top:2340px"><div class="av"><img src="r1210/img/av-wanaka.webp" alt="Wanaka"></div><div class="who"><div class="tc"><div class="t">Deep Feast</div><div class="c">Wanaka</div></div><svg viewBox="0 0 13 13" fill="none"><path transform="translate(4 3)" d="M0.163835 6.66381C-0.00545198 6.83308 -0.0435476 7.02776 0.0495432 7.24778C0.142677 7.46781 0.307724 7.57782 0.544681 7.57782C0.697036 7.57782 0.823986 7.52706 0.925526 7.4255L4.17555 4.17556C4.27712 4.07399 4.32792 3.94703 4.32792 3.79466C4.32792 3.64234 4.27712 3.51537 4.17555 3.41381L0.925526 0.163837C0.756277 -0.00544977 0.561619 -0.0435506 0.341556 0.0495457C0.121499 0.142642 0.011464 0.307688 0.011464 0.544683C0.011464 0.697038 0.0622564 0.823983 0.163835 0.925529L3.03302 3.79466L0.163835 6.66381Z" fill="#A79DA0"/></svg></div><div class="rx"><div data-k="like"><svg viewBox="0 0 24 24" fill="none" aria-label="heart"><g transform="translate(.56 1.9)"><path d="M13.2187 3.2813C14.0938 2.40623 15.1485 1.9687 16.3828 1.9687C17.6172 1.9687 18.6797 2.41403 19.5703 3.3047C20.461 4.1953 20.9063 5.2578 20.9063 6.4922C20.9063 7.7265 20.4688 8.7812 19.5937 9.6563C18.875 10.375 16.1562 13.0938 11.4375 17.8125C11.0312 17.4062 9.8359 16.2109 7.8516 14.2266C5.8672 12.2422 4.35937 10.7188 3.3281 9.6563C2.42183 8.7812 1.9687 7.7265 1.9687 6.4922C1.9687 5.2578 2.41403 4.1953 3.3047 3.3047C4.1953 2.41403 5.2578 1.9687 6.4922 1.9687C7.72653 1.9687 8.78123 2.40623 9.6563 3.2813L10.7344 4.3594C10.9219 4.54687 11.1562 4.6406 11.4375 4.6406C11.7188 4.6406 11.9531 4.54687 12.1406 4.3594L13.2187 3.2813ZM21 11.0625C22.25 9.8125 22.875 8.2891 22.875 6.4922C22.875 4.69533 22.2422 3.16407 20.9766 1.8984C19.7109 0.6328 18.1797 0 16.3828 0C14.5859 0 13.0625 0.625 11.8125 1.875L11.4375 2.25L11.0625 1.875C9.8125 0.625 8.28907 0 6.4922 0C4.69533 0 3.16407 0.6328 1.8984 1.8984C0.6328 3.16407 0 4.69533 0 6.4922C0 8.2891 0.625 9.8125 1.875 11.0625C2.59373 11.7812 5.54687 14.7344 10.7344 19.9219C10.9219 20.1094 11.1562 20.2031 11.4375 20.2031C11.7188 20.2031 11.9531 20.1094 12.1406 19.9219C12.6093 19.4531 13.914 18.1484 16.0547 16.0078C18.1953 13.8672 19.8437 12.2188 21 11.0625Z" fill="#fff"/></g></svg><span>0</span></div><div><svg viewBox="0 0 24 24" fill="none" aria-label="comments"><g transform="translate(2.01 2.01)"><path d="M18.0108 9.5156C18.0108 11.5469 17.2842 13.2969 15.8311 14.7656C14.378 16.2343 12.5889 16.9687 10.464 16.9687C9.30768 16.9687 8.19828 16.7031 7.13579 16.1719C6.82333 16.0156 6.51083 16.0312 6.19829 16.2187C5.72956 16.375 4.52646 16.7656 2.58899 17.3906L3.85459 13.5937C3.94832 13.3437 3.93269 13.0937 3.80769 12.8437C3.27642 11.7812 3.01079 10.625 3.01079 9.375C3.01079 7.40627 3.72173 5.6797 5.14359 4.1953C6.56546 2.7109 8.38578 1.9687 10.6046 1.9687C12.6358 1.9687 14.3389 2.65623 15.714 4.0313C17.0889 5.40623 17.8545 7.04683 18.0108 8.9531L17.9171 9.375C17.9171 9.375 17.9327 9.3438 17.964 9.2813L18.0108 9.0937C18.0108 9.1562 18.0108 9.2188 18.0108 9.2813C18.0108 9.3438 18.0108 9.3984 18.0108 9.4453C18.0108 9.4922 18.0108 9.5156 18.0108 9.5156ZM10.464 18.9844C13.1202 18.9844 15.3702 18.0547 17.214 16.1953C19.0577 14.336 19.9796 12.0938 19.9796 9.4687C19.9796 9.125 19.9796 8.9375 19.9796 8.9063C19.8546 6.46877 18.8858 4.375 17.0733 2.625C15.2608 0.875 13.0733 0 10.5108 0C7.88579 0 5.64363 0.92187 3.78429 2.7656C1.92489 4.6094 0.995189 6.84377 0.995189 9.4687C0.995189 10.8438 1.27646 12.1407 1.83899 13.3594L0.0576886 18.6563C-0.0673114 19.0625 0.0108286 19.4062 0.292089 19.6875C0.573359 19.9688 0.917089 20.0469 1.32329 19.9219C3.85456 19.0782 5.62019 18.4844 6.62019 18.1406C7.83893 18.7031 9.12018 18.9844 10.464 18.9844Z" fill="#fff"/></g></svg><span>0</span></div><div data-k="save"><svg viewBox="0 0 24 24" fill="none" aria-label="star"><g transform="translate(1.34 1.73)"><path d="M10.6572 1.14286L13.5715 7.14286L20.1715 8.17139L15.3715 12.8L16.4857 19.4L10.6572 16.3142L4.82861 19.4L5.94289 12.8L1.14289 8.17139L7.74289 7.14286L10.6572 1.14286Z" stroke-width="2.28572" stroke-linecap="round" stroke-linejoin="round" stroke="#fff" fill="none"/></g></svg><span>0</span></div><div><svg viewBox="0 0 24 24" fill="none" aria-label="share"><g transform="translate(1.95 1.95)"><path d="M12.042 1.05H17.55C18.378 1.05 19.05 1.71 19.05 2.55V8.046M10.95 9.15L17.634 2.454M19.05 13.05V13.65C19.05 15.0822 18.4811 16.4557 17.4684 17.4684C16.4557 18.4811 15.0822 19.05 13.65 19.05H6.45C5.01783 19.05 3.64432 18.4811 2.63162 17.4684C1.61893 16.4557 1.05 15.0822 1.05 13.65V6.45C1.05 5.01783 1.61893 3.64432 2.63162 2.63162C3.64432 1.61893 5.01783 1.05 6.45 1.05H7.05" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" stroke="#fff" fill="none"/></g></svg><span>0</span></div></div></div>
+        <div class="fcard web" id="mintCard" data-i="3" data-w="mint" style="top:2492px;height:643px"><video id="vid4" src="r1215/games/mint.mp4" poster="r1215/games/mint-card.webp" muted loop playsinline preload="auto"></video></div>
+        <div class="idrow" id="mintRow" data-g="mint" style="top:3148px"><div class="av" style="background:#c9739a">B</div><div class="who"><div class="tc"><div class="t">Mint Dollhouse</div><div class="c">Belendali</div></div><svg viewBox="0 0 13 13" fill="none"><path transform="translate(4 3)" d="M0.163835 6.66381C-0.00545198 6.83308 -0.0435476 7.02776 0.0495432 7.24778C0.142677 7.46781 0.307724 7.57782 0.544681 7.57782C0.697036 7.57782 0.823986 7.52706 0.925526 7.4255L4.17555 4.17556C4.27712 4.07399 4.32792 3.94703 4.32792 3.79466C4.32792 3.64234 4.27712 3.51537 4.17555 3.41381L0.925526 0.163837C0.756277 -0.00544977 0.561619 -0.0435506 0.341556 0.0495457C0.121499 0.142642 0.011464 0.307688 0.011464 0.544683C0.011464 0.697038 0.0622564 0.823983 0.163835 0.925529L3.03302 3.79466L0.163835 6.66381Z" fill="#A79DA0"/></svg></div><div class="rx"><div data-k="like"><svg viewBox="0 0 24 24" fill="none" aria-label="heart"><g transform="translate(.56 1.9)"><path d="M13.2187 3.2813C14.0938 2.40623 15.1485 1.9687 16.3828 1.9687C17.6172 1.9687 18.6797 2.41403 19.5703 3.3047C20.461 4.1953 20.9063 5.2578 20.9063 6.4922C20.9063 7.7265 20.4688 8.7812 19.5937 9.6563C18.875 10.375 16.1562 13.0938 11.4375 17.8125C11.0312 17.4062 9.8359 16.2109 7.8516 14.2266C5.8672 12.2422 4.35937 10.7188 3.3281 9.6563C2.42183 8.7812 1.9687 7.7265 1.9687 6.4922C1.9687 5.2578 2.41403 4.1953 3.3047 3.3047C4.1953 2.41403 5.2578 1.9687 6.4922 1.9687C7.72653 1.9687 8.78123 2.40623 9.6563 3.2813L10.7344 4.3594C10.9219 4.54687 11.1562 4.6406 11.4375 4.6406C11.7188 4.6406 11.9531 4.54687 12.1406 4.3594L13.2187 3.2813ZM21 11.0625C22.25 9.8125 22.875 8.2891 22.875 6.4922C22.875 4.69533 22.2422 3.16407 20.9766 1.8984C19.7109 0.6328 18.1797 0 16.3828 0C14.5859 0 13.0625 0.625 11.8125 1.875L11.4375 2.25L11.0625 1.875C9.8125 0.625 8.28907 0 6.4922 0C4.69533 0 3.16407 0.6328 1.8984 1.8984C0.6328 3.16407 0 4.69533 0 6.4922C0 8.2891 0.625 9.8125 1.875 11.0625C2.59373 11.7812 5.54687 14.7344 10.7344 19.9219C10.9219 20.1094 11.1562 20.2031 11.4375 20.2031C11.7188 20.2031 11.9531 20.1094 12.1406 19.9219C12.6093 19.4531 13.914 18.1484 16.0547 16.0078C18.1953 13.8672 19.8437 12.2188 21 11.0625Z" fill="#fff"/></g></svg><span>0</span></div><div><svg viewBox="0 0 24 24" fill="none" aria-label="comments"><g transform="translate(2.01 2.01)"><path d="M18.0108 9.5156C18.0108 11.5469 17.2842 13.2969 15.8311 14.7656C14.378 16.2343 12.5889 16.9687 10.464 16.9687C9.30768 16.9687 8.19828 16.7031 7.13579 16.1719C6.82333 16.0156 6.51083 16.0312 6.19829 16.2187C5.72956 16.375 4.52646 16.7656 2.58899 17.3906L3.85459 13.5937C3.94832 13.3437 3.93269 13.0937 3.80769 12.8437C3.27642 11.7812 3.01079 10.625 3.01079 9.375C3.01079 7.40627 3.72173 5.6797 5.14359 4.1953C6.56546 2.7109 8.38578 1.9687 10.6046 1.9687C12.6358 1.9687 14.3389 2.65623 15.714 4.0313C17.0889 5.40623 17.8545 7.04683 18.0108 8.9531L17.9171 9.375C17.9171 9.375 17.9327 9.3438 17.964 9.2813L18.0108 9.0937C18.0108 9.1562 18.0108 9.2188 18.0108 9.2813C18.0108 9.3438 18.0108 9.3984 18.0108 9.4453C18.0108 9.4922 18.0108 9.5156 18.0108 9.5156ZM10.464 18.9844C13.1202 18.9844 15.3702 18.0547 17.214 16.1953C19.0577 14.336 19.9796 12.0938 19.9796 9.4687C19.9796 9.125 19.9796 8.9375 19.9796 8.9063C19.8546 6.46877 18.8858 4.375 17.0733 2.625C15.2608 0.875 13.0733 0 10.5108 0C7.88579 0 5.64363 0.92187 3.78429 2.7656C1.92489 4.6094 0.995189 6.84377 0.995189 9.4687C0.995189 10.8438 1.27646 12.1407 1.83899 13.3594L0.0576886 18.6563C-0.0673114 19.0625 0.0108286 19.4062 0.292089 19.6875C0.573359 19.9688 0.917089 20.0469 1.32329 19.9219C3.85456 19.0782 5.62019 18.4844 6.62019 18.1406C7.83893 18.7031 9.12018 18.9844 10.464 18.9844Z" fill="#fff"/></g></svg><span>0</span></div><div data-k="save"><svg viewBox="0 0 24 24" fill="none" aria-label="star"><g transform="translate(1.34 1.73)"><path d="M10.6572 1.14286L13.5715 7.14286L20.1715 8.17139L15.3715 12.8L16.4857 19.4L10.6572 16.3142L4.82861 19.4L5.94289 12.8L1.14289 8.17139L7.74289 7.14286L10.6572 1.14286Z" stroke-width="2.28572" stroke-linecap="round" stroke-linejoin="round" stroke="#fff" fill="none"/></g></svg><span>0</span></div><div><svg viewBox="0 0 24 24" fill="none" aria-label="share"><g transform="translate(1.95 1.95)"><path d="M12.042 1.05H17.55C18.378 1.05 19.05 1.71 19.05 2.55V8.046M10.95 9.15L17.634 2.454M19.05 13.05V13.65C19.05 15.0822 18.4811 16.4557 17.4684 17.4684C16.4557 18.4811 15.0822 19.05 13.65 19.05H6.45C5.01783 19.05 3.64432 18.4811 2.63162 17.4684C1.61893 16.4557 1.05 15.0822 1.05 13.65V6.45C1.05 5.01783 1.61893 3.64432 2.63162 2.63162C3.64432 1.61893 5.01783 1.05 6.45 1.05H7.05" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" stroke="#fff" fill="none"/></g></svg><span>0</span></div></div></div>
+        <div class="prow sw wrow" data-w="mint" style="top:3144px"></div>
+        <div class="fcard web" id="dumpCard" data-i="4" data-w="dumpling" style="top:3300px;height:643px"><img src="r1215/games/dumpling-card.webp" alt=""></div>
+        <div class="idrow" id="dumpRow" data-g="dumpling" style="top:3956px"><div class="av" style="background:#c9739a">B</div><div class="who"><div class="tc"><div class="t">Dumpling Workshop</div><div class="c">Belendali</div></div><svg viewBox="0 0 13 13" fill="none"><path transform="translate(4 3)" d="M0.163835 6.66381C-0.00545198 6.83308 -0.0435476 7.02776 0.0495432 7.24778C0.142677 7.46781 0.307724 7.57782 0.544681 7.57782C0.697036 7.57782 0.823986 7.52706 0.925526 7.4255L4.17555 4.17556C4.27712 4.07399 4.32792 3.94703 4.32792 3.79466C4.32792 3.64234 4.27712 3.51537 4.17555 3.41381L0.925526 0.163837C0.756277 -0.00544977 0.561619 -0.0435506 0.341556 0.0495457C0.121499 0.142642 0.011464 0.307688 0.011464 0.544683C0.011464 0.697038 0.0622564 0.823983 0.163835 0.925529L3.03302 3.79466L0.163835 6.66381Z" fill="#A79DA0"/></svg></div><div class="rx"><div data-k="like"><svg viewBox="0 0 24 24" fill="none" aria-label="heart"><g transform="translate(.56 1.9)"><path d="M13.2187 3.2813C14.0938 2.40623 15.1485 1.9687 16.3828 1.9687C17.6172 1.9687 18.6797 2.41403 19.5703 3.3047C20.461 4.1953 20.9063 5.2578 20.9063 6.4922C20.9063 7.7265 20.4688 8.7812 19.5937 9.6563C18.875 10.375 16.1562 13.0938 11.4375 17.8125C11.0312 17.4062 9.8359 16.2109 7.8516 14.2266C5.8672 12.2422 4.35937 10.7188 3.3281 9.6563C2.42183 8.7812 1.9687 7.7265 1.9687 6.4922C1.9687 5.2578 2.41403 4.1953 3.3047 3.3047C4.1953 2.41403 5.2578 1.9687 6.4922 1.9687C7.72653 1.9687 8.78123 2.40623 9.6563 3.2813L10.7344 4.3594C10.9219 4.54687 11.1562 4.6406 11.4375 4.6406C11.7188 4.6406 11.9531 4.54687 12.1406 4.3594L13.2187 3.2813ZM21 11.0625C22.25 9.8125 22.875 8.2891 22.875 6.4922C22.875 4.69533 22.2422 3.16407 20.9766 1.8984C19.7109 0.6328 18.1797 0 16.3828 0C14.5859 0 13.0625 0.625 11.8125 1.875L11.4375 2.25L11.0625 1.875C9.8125 0.625 8.28907 0 6.4922 0C4.69533 0 3.16407 0.6328 1.8984 1.8984C0.6328 3.16407 0 4.69533 0 6.4922C0 8.2891 0.625 9.8125 1.875 11.0625C2.59373 11.7812 5.54687 14.7344 10.7344 19.9219C10.9219 20.1094 11.1562 20.2031 11.4375 20.2031C11.7188 20.2031 11.9531 20.1094 12.1406 19.9219C12.6093 19.4531 13.914 18.1484 16.0547 16.0078C18.1953 13.8672 19.8437 12.2188 21 11.0625Z" fill="#fff"/></g></svg><span>0</span></div><div><svg viewBox="0 0 24 24" fill="none" aria-label="comments"><g transform="translate(2.01 2.01)"><path d="M18.0108 9.5156C18.0108 11.5469 17.2842 13.2969 15.8311 14.7656C14.378 16.2343 12.5889 16.9687 10.464 16.9687C9.30768 16.9687 8.19828 16.7031 7.13579 16.1719C6.82333 16.0156 6.51083 16.0312 6.19829 16.2187C5.72956 16.375 4.52646 16.7656 2.58899 17.3906L3.85459 13.5937C3.94832 13.3437 3.93269 13.0937 3.80769 12.8437C3.27642 11.7812 3.01079 10.625 3.01079 9.375C3.01079 7.40627 3.72173 5.6797 5.14359 4.1953C6.56546 2.7109 8.38578 1.9687 10.6046 1.9687C12.6358 1.9687 14.3389 2.65623 15.714 4.0313C17.0889 5.40623 17.8545 7.04683 18.0108 8.9531L17.9171 9.375C17.9171 9.375 17.9327 9.3438 17.964 9.2813L18.0108 9.0937C18.0108 9.1562 18.0108 9.2188 18.0108 9.2813C18.0108 9.3438 18.0108 9.3984 18.0108 9.4453C18.0108 9.4922 18.0108 9.5156 18.0108 9.5156ZM10.464 18.9844C13.1202 18.9844 15.3702 18.0547 17.214 16.1953C19.0577 14.336 19.9796 12.0938 19.9796 9.4687C19.9796 9.125 19.9796 8.9375 19.9796 8.9063C19.8546 6.46877 18.8858 4.375 17.0733 2.625C15.2608 0.875 13.0733 0 10.5108 0C7.88579 0 5.64363 0.92187 3.78429 2.7656C1.92489 4.6094 0.995189 6.84377 0.995189 9.4687C0.995189 10.8438 1.27646 12.1407 1.83899 13.3594L0.0576886 18.6563C-0.0673114 19.0625 0.0108286 19.4062 0.292089 19.6875C0.573359 19.9688 0.917089 20.0469 1.32329 19.9219C3.85456 19.0782 5.62019 18.4844 6.62019 18.1406C7.83893 18.7031 9.12018 18.9844 10.464 18.9844Z" fill="#fff"/></g></svg><span>0</span></div><div data-k="save"><svg viewBox="0 0 24 24" fill="none" aria-label="star"><g transform="translate(1.34 1.73)"><path d="M10.6572 1.14286L13.5715 7.14286L20.1715 8.17139L15.3715 12.8L16.4857 19.4L10.6572 16.3142L4.82861 19.4L5.94289 12.8L1.14289 8.17139L7.74289 7.14286L10.6572 1.14286Z" stroke-width="2.28572" stroke-linecap="round" stroke-linejoin="round" stroke="#fff" fill="none"/></g></svg><span>0</span></div><div><svg viewBox="0 0 24 24" fill="none" aria-label="share"><g transform="translate(1.95 1.95)"><path d="M12.042 1.05H17.55C18.378 1.05 19.05 1.71 19.05 2.55V8.046M10.95 9.15L17.634 2.454M19.05 13.05V13.65C19.05 15.0822 18.4811 16.4557 17.4684 17.4684C16.4557 18.4811 15.0822 19.05 13.65 19.05H6.45C5.01783 19.05 3.64432 18.4811 2.63162 17.4684C1.61893 16.4557 1.05 15.0822 1.05 13.65V6.45C1.05 5.01783 1.61893 3.64432 2.63162 2.63162C3.64432 1.61893 5.01783 1.05 6.45 1.05H7.05" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" stroke="#fff" fill="none"/></g></svg><span>0</span></div></div></div>
+        <div class="prow sw wrow" data-w="dumpling" style="top:3952px"></div>
       </div>
 
       <!-- 1214: Play top bar · reward (gift + ring) · wanaka · Post (+); only while you swipe down, never while playing -->
@@ -968,7 +985,7 @@
   document.querySelectorAll('#pacts [data-k]').forEach(b => b.addEventListener('click', () => toggleFav(b)));   // the pills (rows in the feed: see release)
 
   // ---------- feed: swipe up goes to the next game, swipe down comes back; past the ends it rubber-bands ----------
-  const FEED_PITCH = 808, LAST = 2;                                 // card + row + gap; three games in this demo
+  const FEED_PITCH = 808, LAST = 4;                                 // card + row + gap; five games in this demo (1215: + Mint Dollhouse, Dumpling Workshop)
   const vid3 = document.getElementById('vid3');
   let idx = 0, y0 = 0, tDown = 0, cur = 0, dragging = false, live = false, onCard = false, downEl = null, pend = null, fromPlay = false;
   const band = d => Math.sign(d) * (Math.abs(d) * .55) / (1 + Math.abs(d) / 700);
@@ -977,6 +994,7 @@
     feed.style.transform = y ? `translateY(${y.toFixed(1)}px)` : '';
   };
   feed.addEventListener('pointerdown', e => {
+    if (web) return;                                                // 1215: a web game is playing in its card (leave with ⤡)
     if (pstate === 'card') {                                        // playing: the finger belongs to the game until it heads up
       if (e.target.closest('#pg')) pend = { y: e.clientY, t: performance.now(), id: e.pointerId };
       return;
@@ -1045,6 +1063,8 @@
     const fk = tap && downEl && downEl.closest('[data-k]');
     if (fk) { goTo(idx); toggleFav(fk); return; }                    // a heart or star in a row
     if (onCard && idx === 1 && tap) { goTo(1); startPlay(); return; }   // a tap plays it
+    const wc = tap && downEl && downEl.closest('.fcard.web');
+    if (wc && +wc.dataset.i === idx) { goTo(idx); webPlay(wc); return; }   // 1215: the creator's web game plays in its card
     let to = idx;
     if ((cur < -70 || (cur < -20 && v < -.4)) && idx < LAST) to = idx + 1;
     else if ((cur > 70 || (cur > 20 && v > .4)) && idx > 0) to = idx - 1;
@@ -1060,6 +1080,7 @@
     const g = G(); if (g && g.state !== 'load') g.pause(i !== 0);   // the welcome game rests while it is off screen
     if (i === 1) { if (pstate === 'feed') nextVid.play().catch(() => {}); warm(); } else nextVid.pause();
     if (i === 2) vid3.play().catch(() => {}); else vid3.pause();
+    const v4 = document.getElementById('vid4'); if (i === 3 && !web) v4.play().catch(() => {}); else v4.pause();
   }
 
   // ---------- the welcome game: hold to open the box; Wana leaps out and pushes the card, then the app UI comes in ----------
@@ -1078,7 +1099,7 @@
   }
   // ---------- a little thickness: each card is a slab; the face toward the screen's middle shows as it moves away ----------
   // (the bottom edge of a card going up, the top edge of the one coming in), drawn as stacked hard shadows
-  const slingCard = document.getElementById('slingCard'), cards = [[welcome, 68], [slingCard, 876], [document.getElementById('feastCard'), 1684]];
+  const slingCard = document.getElementById('slingCard'), cards = [[welcome, 68], [slingCard, 876], [document.getElementById('feastCard'), 1684], [document.getElementById('mintCard'), 2492], [document.getElementById('dumpCard'), 3300]];
   let lastTy = 0, movedAt = 0;
   function edge(t, below) {                                         // the same plies as stacked hard shadows (first = on top)
     if (t < .6) return '';
@@ -1194,10 +1215,65 @@
     prow.classList.remove('on'); pacts.classList.remove('on'); cap.classList.remove('on');
     slingRow.classList.remove('off'); dock.classList.remove('off'); catbtn.classList.remove('off');
     if (inst) { inst.setMode('attract'); inst.stop(); }
-    pend = null; fromPlay = false; vid3.pause();
+    pend = null; fromPlay = false; vid3.pause(); webStop(); wUnfull(); document.getElementById('vid4').pause();
     Object.keys(fav).forEach(g => ['like', 'save'].forEach(k => { if (fav[g][k]) setFav(g, k, false); }));
   }
   setBtn('get');
+
+  // ---------- 1215: the creator's own web games (Mint Dollhouse, Dumpling Workshop) ----------
+  // tap → the game plays right in the card; ⤡ back to the clip; Get full game → full screen under the kit capsule (⏻ closes)
+  // Dumpling's card runs the demo build (one dumpling); picking another asks for the full game
+  const WEB = {
+    mint: { name: 'Mint Dollhouse', url: 'https://mint-dollhouse.belendali.chatgpt.site/', full: 'https://mint-dollhouse.belendali.chatgpt.site/' },
+    dumpling: { name: 'Dumpling Workshop', url: 'r1215/games/dumpling-demo.html?demo=1', full: 'https://belendali.github.io/dumpling-workshop/',
+      gate: ['Want to make more dumplings?', 'This demo has one. The full game has all six.'] } };
+  let web = null;
+  const wrow = k => document.querySelector(`.wrow[data-w="${k}"]`), wid = k => document.querySelector(`.idrow[data-g="${k}"]`);
+  document.querySelectorAll('.wrow').forEach(r => {
+    const k = r.dataset.w;
+    r.innerHTML = prow.innerHTML; r.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
+    r.querySelector('.t').textContent = WEB[k].name; r.querySelector('.c').textContent = 'Belendali';
+    r.querySelector('.get').innerHTML = `${PLAY}<span>Get full game</span>`;
+    r.querySelector('.back').addEventListener('click', webStop);
+    r.querySelector('.get').addEventListener('click', () => wFull(k));
+  });
+  function webPlay(card) {
+    if (web || pstate !== 'feed') return;
+    const k = card.dataset.w; web = card; tb(false);
+    const fr = document.createElement('iframe'); fr.allow = 'autoplay; fullscreen'; fr.title = WEB[k].name; fr.src = WEB[k].url;
+    card.appendChild(fr);
+    if (WEB[k].gate && !card.querySelector('.wgate')) {
+      const gt = document.createElement('div'); gt.className = 'wgate';
+      gt.innerHTML = `<h4>${WEB[k].gate[0]}</h4><p>${WEB[k].gate[1]}</p><button type="button">Play full game</button>`;
+      gt.querySelector('button').addEventListener('click', () => wFull(k)); card.appendChild(gt);
+    }
+    const v = card.querySelector('video'); if (v) v.pause();
+    wid(k).classList.add('off'); wrow(k).classList.add('on'); dock.classList.add('off');
+  }
+  function webStop() {
+    if (!web) return;
+    const card = web, k = card.dataset.w; web = null;
+    const fr = card.querySelector('iframe'); if (fr) fr.remove(); card.classList.remove('gate');
+    wid(k).classList.remove('off'); wrow(k).classList.remove('on'); dock.classList.remove('off');
+    const v = card.querySelector('video'); if (v && idx === 3) v.play().catch(() => {});
+  }
+  addEventListener('message', e => {                                // the demo build: the player picked a dumpling past the demo
+    if (!e.data || e.data.wanaka !== 'full-game' || !web) return;
+    const fr = web.querySelector('iframe'); if (fr && e.source === fr.contentWindow && WEB[web.dataset.w].gate) web.classList.add('gate');
+  });
+  const wfull = document.createElement('div'); wfull.className = 'pgfull'; phone.appendChild(wfull);
+  phone.addEventListener('scroll', () => { if (phone.scrollTop || phone.scrollLeft) { phone.scrollTop = 0; phone.scrollLeft = 0; } });   // a game taking focus must not scroll the phone frame
+  { const c = cap.cloneNode(true); c.removeAttribute('id'); c.className = 'cap'; c.querySelector('.exit').addEventListener('click', wUnfull); wfull.appendChild(c); }
+  function wFull(k) {
+    webStop();                                                      // the card goes back to its clip; the full game takes the screen
+    let fr = wfull.querySelector('iframe');
+    if (!fr) { fr = document.createElement('iframe'); fr.allow = 'autoplay; fullscreen'; wfull.prepend(fr); }
+    fr.title = WEB[k].name; fr.src = WEB[k].full; wfull.classList.add('on'); catbtn.classList.add('off'); dock.classList.add('off');
+  }
+  function wUnfull() {
+    const fr = wfull.querySelector('iframe'); wfull.classList.remove('on'); catbtn.classList.remove('off'); dock.classList.remove('off');
+    if (fr) setTimeout(() => fr.remove(), 420);
+  }
   document.getElementById('pBack').addEventListener('click', backToPreview);
   getBtn.addEventListener('click', () => { if (dl === 'get') download(); else if (dl === 'ready') goFull(); });
   document.getElementById('capExit').addEventListener('click', exitFull);
