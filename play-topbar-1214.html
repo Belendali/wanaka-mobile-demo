@@ -803,7 +803,7 @@
   document.body.appendChild(ov);
   const NEED = 140; let lock = false, down = 0, w = innerWidth, top = innerHeight;
   const refit = () => dispatchEvent(new Event('resize'));
-  const set = v => { lock = v; R.classList.toggle('xfs-on', v); ov.style.opacity = ''; if (v) { w = innerWidth; top = innerHeight; done(); } setTimeout(refit, 60); setTimeout(refit, 420); };
+  const set = v => { lock = v; R.classList.toggle('xfs-on', v); ov.style.opacity = ''; if (v) { w = innerWidth; top = innerHeight; done(); } [60, 420, 900, 1600].forEach(t => setTimeout(refit, t)); };   // 1216: Safari is still folding its bars at first; measure again once they've settled
   const look = () => { if (lock) return; ov.style.opacity = String(Math.max(0, 1 - scrollY / (NEED * 1.6))); if (!down && scrollY >= NEED) set(true); };
   addEventListener('scroll', look, { passive: true });
   ov.lastChild.addEventListener('click', () => set(true));
@@ -831,7 +831,7 @@
   const sa = document.getElementById('sa');
   function fit() {
     if (document.documentElement.classList.contains('mob')) {       // phone: no frame; the design's own status bar gives way to the real one
-      const vw = innerWidth, vh = innerHeight, under = parseFloat(getComputedStyle(sa).paddingTop) > 0;
+      const vw = Math.min(innerWidth, document.documentElement.clientWidth || innerWidth), vh = innerHeight, under = parseFloat(getComputedStyle(sa).paddingTop) > 0;   // 1216: never wider than the page itself
       const cut = under ? 0 : 50, hh = H - cut;                     // under the real status bar keep the band; below it, cut most of it
       S = Math.min(vw / W, vh / hh);
       phone.style.transform = `translate(${((vw - W * S) / 2).toFixed(1)}px, ${(vh - H * S).toFixed(1)}px) scale(${S})`;   // bottom on the screen's bottom; the top band is what gets cut
@@ -843,6 +843,8 @@
     box.style.width = W * S + 'px'; box.style.height = H * S + 'px';
   }
   addEventListener('resize', fit); fit();
+  { let st = 0; const later = () => { clearTimeout(st); st = setTimeout(fit, 250); };   // 1216: and again when a scroll or the browser bars come to rest
+    addEventListener('scroll', later, { passive: true }); if (window.visualViewport) visualViewport.addEventListener('resize', later); }
 
   // ---------- soft feed: games come up flat, swell over a bulge in the middle, then carry on flat and straight up ----------
   // Drawn on a canvas so every cover can be a playing video.
