@@ -794,9 +794,9 @@
   /* never zoomed: block pinch, and if the page got zoomed anyway (iOS lets some gestures through), snap it back to 1 */
   addEventListener('gesturestart', e => e.preventDefault(), { passive: false });
   const vpm = document.querySelector('meta[name=viewport]');
-  if (window.visualViewport && vpm) visualViewport.addEventListener('resize', () => {
-    if (visualViewport.scale > 1.01) { const c = vpm.content; vpm.content = c.replace('maximum-scale=1', 'minimum-scale=1, maximum-scale=1'); setTimeout(() => { vpm.content = c; }, 300); }
-  });
+  const unzoom = () => { if (window.visualViewport && vpm && Math.abs(visualViewport.scale - 1) > .01) { const c = vpm.content; vpm.content = c.replace('maximum-scale=1', 'minimum-scale=1, maximum-scale=1'); setTimeout(() => { vpm.content = c; }, 300); } };
+  if (window.visualViewport) visualViewport.addEventListener('resize', unzoom);
+  addEventListener('load', unzoom); addEventListener('pageshow', unzoom);   // Safari can bring the old zoom back on reload
   const bg = document.querySelector('.phone .bg'); if (bg) bg.src = 'r1210/img/bg-mob.webp';   // same background without the drawn status bar and frame corners
   if (navigator.standalone === true || matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches) { done(); return; }
   try { history.scrollRestoration = 'manual'; } catch (e) {}
@@ -834,19 +834,20 @@
   const sa = document.getElementById('sa');
   function fit() {
     if (document.documentElement.classList.contains('mob')) {       // phone: no frame; the design's own status bar gives way to the real one
-      const cw = document.documentElement.clientWidth, z = innerWidth < cw - 1 ? cw / innerWidth : 1;   // size at zoom 1, even while the page is zoomed for a moment
-      const vw = innerWidth * z, vh = innerHeight * z, under = parseFloat(getComputedStyle(sa).paddingTop) > 0;
+      // fit to what the screen actually shows (the visual viewport), so a zoomed page still shows the whole phone, centred
+      const v = window.visualViewport, vw = v ? v.width : innerWidth, vh = v ? v.height : innerHeight, ox = v ? v.offsetLeft : 0, oy = v ? v.offsetTop : 0;
+      const under = parseFloat(getComputedStyle(sa).paddingTop) > 0;
       const cut = under ? 0 : 50, hh = H - cut;                     // under the real status bar keep the band; below it, cut most of it
       S = Math.min(vw / W, vh / hh);
-      phone.style.transform = `translate(${((vw - W * S) / 2).toFixed(1)}px, ${(vh - H * S).toFixed(1)}px) scale(${S})`;   // bottom on the screen's bottom; the top band is what gets cut
-      box.style.width = vw + 'px'; box.style.height = vh + 'px';
+      phone.style.transform = `translate(${(ox + (vw - W * S) / 2).toFixed(1)}px, ${(oy + vh - H * S).toFixed(1)}px) scale(${S})`;   // bottom on the screen's bottom; the top band is what gets cut
+      box.style.width = (ox + vw) + 'px'; box.style.height = (oy + vh) + 'px';
       return;
     }
     S = Math.min((innerHeight - 90) / H, (innerWidth - 24) / W, 1);
     phone.style.transform = `scale(${S})`;
     box.style.width = W * S + 'px'; box.style.height = H * S + 'px';
   }
-  addEventListener('resize', fit); if (window.visualViewport) visualViewport.addEventListener('resize', fit); fit();
+  addEventListener('resize', fit); if (window.visualViewport) { visualViewport.addEventListener('resize', fit); visualViewport.addEventListener('scroll', fit); } fit();
 
   // ---------- soft feed: games come up flat, swell over a bulge in the middle, then carry on flat and straight up ----------
   // Drawn on a canvas so every cover can be a playing video.
