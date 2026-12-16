@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Wanaka · Play top bar 1214</title>
 <meta name="apple-mobile-web-app-title" content="Wanaka">
 <meta name="mobile-web-app-capable" content="yes">
@@ -609,6 +609,7 @@
 
   /* ---------- on a phone: the demo is the screen (no frame, no Replay); reload to watch it again ---------- */
   html.mob, html.mob body { background: #000; }
+  html.mob, html.mob body, html.mob .wrap { touch-action: pan-y; }   /* no double-tap or pinch zoom on the black side bars: a zoomed page pushes the dock and cat off the bottom */
   html.mob .wrap { display: block; }
   html.mob .phone-box { position: absolute; left: 0; top: 0; }
   html.mob .phone { border-radius: 0; box-shadow: none; }
@@ -790,6 +791,12 @@
   let done; window.WK_FS = { ready: new Promise(r => { done = r; }) };
   if (!phoneish) { done(); return; }
   R.classList.add('mob');                                           // the demo fills the screen
+  /* never zoomed: block pinch, and if the page got zoomed anyway (iOS lets some gestures through), snap it back to 1 */
+  addEventListener('gesturestart', e => e.preventDefault(), { passive: false });
+  const vpm = document.querySelector('meta[name=viewport]');
+  if (window.visualViewport && vpm) visualViewport.addEventListener('resize', () => {
+    if (visualViewport.scale > 1.01) { const c = vpm.content; vpm.content = c.replace('maximum-scale=1', 'minimum-scale=1, maximum-scale=1'); setTimeout(() => { vpm.content = c; }, 300); }
+  });
   const bg = document.querySelector('.phone .bg'); if (bg) bg.src = 'r1210/img/bg-mob.webp';   // same background without the drawn status bar and frame corners
   if (navigator.standalone === true || matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches) { done(); return; }
   try { history.scrollRestoration = 'manual'; } catch (e) {}
@@ -827,7 +834,8 @@
   const sa = document.getElementById('sa');
   function fit() {
     if (document.documentElement.classList.contains('mob')) {       // phone: no frame; the design's own status bar gives way to the real one
-      const vw = innerWidth, vh = innerHeight, under = parseFloat(getComputedStyle(sa).paddingTop) > 0;
+      const cw = document.documentElement.clientWidth, z = innerWidth < cw - 1 ? cw / innerWidth : 1;   // size at zoom 1, even while the page is zoomed for a moment
+      const vw = innerWidth * z, vh = innerHeight * z, under = parseFloat(getComputedStyle(sa).paddingTop) > 0;
       const cut = under ? 0 : 50, hh = H - cut;                     // under the real status bar keep the band; below it, cut most of it
       S = Math.min(vw / W, vh / hh);
       phone.style.transform = `translate(${((vw - W * S) / 2).toFixed(1)}px, ${(vh - H * S).toFixed(1)}px) scale(${S})`;   // bottom on the screen's bottom; the top band is what gets cut
@@ -838,7 +846,7 @@
     phone.style.transform = `scale(${S})`;
     box.style.width = W * S + 'px'; box.style.height = H * S + 'px';
   }
-  addEventListener('resize', fit); fit();
+  addEventListener('resize', fit); if (window.visualViewport) visualViewport.addEventListener('resize', fit); fit();
 
   // ---------- soft feed: games come up flat, swell over a bulge in the middle, then carry on flat and straight up ----------
   // Drawn on a canvas so every cover can be a playing video.
