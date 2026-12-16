@@ -1153,8 +1153,16 @@
     };
     dlT = setTimeout(step, 300);
   }
+  function pillsFor(g) {                                            // 1215: the Like / Comment / Save / Share pills belong to the game being played
+    pacts.dataset.g = g;
+    pacts.querySelectorAll('[data-k]').forEach(el => {
+      const on = !!(fav[g] && fav[g][el.dataset.k]);
+      el.querySelector('svg').outerHTML = on ? ICON[el.dataset.k][1] : el.dataset.off; el.querySelector('span').textContent = on ? '1' : '0';
+    });
+  }
   async function startPlay() {
     if (pstate !== 'feed') return;
+    pillsFor('sling');
     pstate = 'card'; live = false; clearTimeout(fadeT); tb(false);
     slingRow.classList.add('off'); dock.classList.add('off'); prow.classList.add('on'); pacts.classList.add('on');
     const i = await warm();
@@ -1248,13 +1256,13 @@
       gt.querySelector('button').addEventListener('click', () => wFull(k)); card.appendChild(gt);
     }
     const v = card.querySelector('video'); if (v) v.pause();
-    wid(k).classList.add('off'); wrow(k).classList.add('on'); dock.classList.add('off');
+    pillsFor(k); wid(k).classList.add('off'); wrow(k).classList.add('on'); pacts.classList.add('on'); dock.classList.add('off');
   }
   function webStop() {
     if (!web) return;
     const card = web, k = card.dataset.w; web = null;
     const fr = card.querySelector('iframe'); if (fr) fr.remove(); card.classList.remove('gate');
-    wid(k).classList.remove('off'); wrow(k).classList.remove('on'); dock.classList.remove('off');
+    wid(k).classList.remove('off'); wrow(k).classList.remove('on'); pacts.classList.remove('on'); dock.classList.remove('off');
     const v = card.querySelector('video'); if (v && idx === 3) v.play().catch(() => {});
   }
   addEventListener('message', e => {                                // the demo build: the player picked a dumpling past the demo
