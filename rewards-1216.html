@@ -71,32 +71,18 @@ svg.jar{position:absolute;left:0;top:0;width:402px;height:874px;pointer-events:n
 #label.bump{transform:scale(1.06)}
 #label.can .k{color:#111;font-weight:600}
 #jarhit{position:absolute;left:58px;top:530px;width:286px;height:328px;cursor:pointer}
-/* Next up card */
-#next{position:absolute;left:16px;right:16px;top:102px;height:92px;z-index:7;border-radius:24px;background:#242021;box-shadow:0 12px 28px rgba(0,0,0,.5);padding:0 14px 0 18px;cursor:pointer;overflow:hidden;transition:box-shadow .3s,transform .15s}
-#next::before{content:"";position:absolute;inset:0;background:radial-gradient(90% 120% at 0% 0%,rgba(255,138,61,.12),rgba(255,138,61,0) 60%);pointer-events:none}
-#next.ready{box-shadow:0 0 28px rgba(215,247,91,.22),0 12px 28px rgba(0,0,0,.5)}
-#next.ready::before{background:radial-gradient(90% 120% at 0% 0%,rgba(215,247,91,.14),rgba(215,247,91,0) 60%)}
-#next.claim{transform:scale(.97)}
-#nextIn{position:relative;display:flex;align-items:center;gap:14px;height:100%}
-#nextIn.in{animation:nin .4s cubic-bezier(.2,.9,.3,1)}
-@keyframes nin{from{transform:translateX(30px);opacity:0}}
-.nx-l{flex:1;min-width:0}
-.nx-k{white-space:nowrap;min-width:0;display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;color:#D7F75B}
-.nx-k span{color:rgba(255,255,255,.45);font-weight:500;letter-spacing:0;text-transform:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.nx-d{flex:none;width:6px;height:6px;border-radius:50%;background:#D7F75B;box-shadow:0 0 6px rgba(215,247,91,.8)}
-.nx-r{display:flex;align-items:center;gap:4px;margin-left:auto;font-style:normal;font-size:12px;font-weight:500;letter-spacing:0;text-transform:none;color:rgba(255,255,255,.75);flex:none;white-space:nowrap}
-.nx-t{margin-top:3px;min-width:0}
-.nx-t b{display:block;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.nx-b{display:flex;align-items:center;gap:10px;margin-top:9px}
-.nx-tr{flex:1;height:12px;border-radius:6px;background:rgba(255,255,255,.09);overflow:hidden}
-.nx-tr i{display:block;height:100%;min-width:12px;border-radius:6px;background:linear-gradient(90deg,#FF8A3D,#9BE15D)}
-#next.ready .nx-tr i{background:linear-gradient(90deg,#B8E94A,#D7F75B);box-shadow:0 0 12px rgba(215,247,91,.7)}
-.nx-b span{font-size:12px;color:rgba(255,255,255,.6);font-variant-numeric:tabular-nums;flex:none}
-.nx-go{flex:none;height:44px;min-width:80px;padding:0 18px;border-radius:22px;background:#fff;color:#000;font-size:15px;font-weight:600}
+/* hero bubble = recommended next task */
+.bub.hero{z-index:2}
+.bub.hero::before{content:"";position:absolute;inset:-22px;border-radius:50%;background:radial-gradient(closest-side,rgba(215,247,91,.2),rgba(215,247,91,0));animation:halo 1.8s ease-in-out infinite;pointer-events:none}
+@keyframes halo{0%,100%{opacity:.3;transform:scale(.9)}50%{opacity:1;transform:scale(1.06)}}
+.bub.hero .ring .rb,.bub.hero .ring .rf{stroke-width:5}
+.bub.hero .lbl b{font-size:15px;font-weight:600}
+.hgo{position:absolute;left:50%;transform:translateX(-50%);z-index:3;height:36px;min-width:76px;padding:0 20px;border-radius:18px;background:#fff;color:#000;font-size:15px;font-weight:600;box-shadow:0 6px 16px rgba(0,0,0,.5);animation:goPulse 1.8s ease-in-out infinite}
+@keyframes goPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,0),0 6px 16px rgba(0,0,0,.5)}50%{box-shadow:0 0 0 6px rgba(255,255,255,.16),0 6px 16px rgba(0,0,0,.5)}}
 .home{position:absolute;left:134px;bottom:8px;width:134px;height:5px;border-radius:3px;background:rgba(255,255,255,.9);z-index:9}
 
 /* toast */
-#toast{position:absolute;left:50%;top:206px;transform:translate(-50%,-14px);opacity:0;z-index:20;background:rgba(43,39,40,.96);border-radius:22px;padding:9px 16px;font-size:13px;display:flex;align-items:center;gap:8px;white-space:nowrap;box-shadow:0 10px 24px rgba(0,0,0,.45);transition:opacity .25s,transform .25s;pointer-events:none}
+#toast{position:absolute;left:50%;top:106px;transform:translate(-50%,-14px);opacity:0;z-index:20;background:rgba(43,39,40,.96);border-radius:22px;padding:9px 16px;font-size:13px;display:flex;align-items:center;gap:8px;white-space:nowrap;box-shadow:0 10px 24px rgba(0,0,0,.45);transition:opacity .25s,transform .25s;pointer-events:none}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 #toast img{width:26px;height:26px}
 
@@ -164,7 +150,6 @@ svg.jar{position:absolute;left:0;top:0;width:402px;height:874px;pointer-events:n
   <div id="label"><div class="n" id="lcred">120</div><div class="u">credits</div><div class="k"><i class="mc"></i><span id="lcoins">520</span> coins</div></div>
   <div id="jarhit" aria-label="Coin jar"></div>
   <div id="bubs"></div>
-  <div id="next"><div id="nextIn"></div></div>
   <canvas id="fx"></canvas>
   <div class="home"></div>
   <div id="toast"></div>
@@ -330,10 +315,12 @@ function shards(x, y, d) {
 
 /* ---------- reward bubbles ---------- */
 const SLOTS = [
-  { x: 104, y: 256, d: 100 }, { x: 296, y: 246, d: 88 }, { x: 210, y: 358, d: 66 },
-  { x: 322, y: 390, d: 76 }, { x: 104, y: 440, d: 78 },
+  { x: 201, y: 206, d: 128 },
+  { x: 66, y: 172, d: 84 }, { x: 336, y: 168, d: 80 }, { x: 70, y: 340, d: 64 },
+  { x: 334, y: 330, d: 72 }, { x: 201, y: 420, d: 72 },
 ];
 const tasks = [
+  { title: 'Play 5 min today', reward: { coins: 80 }, state: 'progress', prog: .24, tot: 300 },
   { kind: 'daily', title: 'Daily · Day 3', reward: { coins: 50 }, state: 'ready', day: 3 },
   { title: 'Play 50 games', reward: { coins: 100, badge: 'starb' }, state: 'ready' },
   { title: 'Lucky drop', mystery: true, state: 'ready' },
@@ -386,7 +373,7 @@ function render(i, enter) {
   const t = tasks[i], s = SLOTS[i], d = s.d;
   if (els[i]) els[i].remove();
   const el = document.createElement('div');
-  el.className = `bub ${t.state}${enter ? ' enter' : ''}`;
+  el.className = `bub ${t.state}${i === 0 ? ' hero' : ''}${enter ? ' enter' : ''}`;
   el.style.cssText = `left:${s.x - d / 2}px;top:${s.y - d / 2}px;width:${d}px;height:${d}px;animation-delay:${enter ? '0s' : -i * .7 + 's'}`;
   const rr = d / 2 + 5, C = 2 * Math.PI * rr, z = d + 14;
   const ring = (t.state === 'progress' || t.state === 'auto')
@@ -394,7 +381,7 @@ function render(i, enter) {
   const seal = t.state === 'ready' ? ICON.ready : t.state === 'locked' ? ICON.clock : ICON.lock;
   const dots = t.kind === 'daily' ? `<span class="dots">${[1, 2, 3, 4, 5, 6, 7].map(n => `<i class="${n < t.day ? 'on' : n === t.day && t.state !== 'locked' ? 'now' : ''}"></i>`).join('')}</span>` : '';
   el.innerHTML = `${ring}<div class="orb">${preview(t, d)}<i class="frost"></i><i class="shine"></i></div><i class="seal">${seal}</i>
-    <div class="lbl" style="top:${d + 10}px"><b>${t.title}</b><span class="sub">${subText(t)}</span><span class="ask"><i>${t.hint || ''}</i><button class="go">Go</button></span>${dots}</div>`;
+    ${i === 0 && t.state === 'progress' ? `<button class="hgo" style="top:${d - 18}px">${t.busy ? 'Playing' : 'Go'}</button>` : ''}<div class="lbl" style="top:${d + (i === 0 && t.state === 'progress' ? 26 : 10)}px"><b>${t.title}</b><span class="sub">${subText(t)}</span><span class="ask"><i>${t.hint || ''}</i><button class="go">Go</button></span>${dots}</div>`;
   el.addEventListener('click', e => tap(i, e));
   bubs.appendChild(el); els[i] = el;
   t.ringEl = el.querySelector('.rf'); t.C = C;
@@ -411,10 +398,10 @@ function tap(i, e) {
   if (t.state === 'locked') return toast('Come back tomorrow for +55');
   if (t.state === 'auto') return toast('Keep playing · +10 every 30 seconds');
   if (t.state === 'progress') {
-    if (next && next.busy) return;
-    if (!next) { next = t; refill(i); renderNext(true); return toast(`Next up · ${t.title}`); }
-    const old = next; next = t; tasks[i] = old; render(i, true); renderNext(true);
-    return toast(`Next up · ${t.title}`);
+    if (i === 0) return playHero();
+    if (tasks[0].busy) return;
+    tasks[i] = tasks[0]; tasks[0] = t; render(0, true); render(i, true);
+    return;
   }
   if (false) {
     if (e.target.closest('.go')) {
@@ -471,91 +458,43 @@ function pour(x, y, d, rw) {
 }
 
 function refill(i) {
+  if (i === 0) {
+    let bi = -1;
+    tasks.forEach((x, j) => { if (j && x.state === 'progress' && !x.busy && (bi < 0 || x.prog > tasks[bi].prog)) bi = j; });
+    if (bi > 0) { tasks[0] = tasks[bi]; render(0, true); return refill(bi); }
+  }
   const old = tasks[i]; let nt;
   if (old.kind === 'daily') nt = { kind: 'daily', title: 'Daily · Day 4', reward: { coins: 55 }, state: 'locked', day: 4 };
   else if (old.kind === 'auto') nt = { kind: 'auto', title: 'Playtime', reward: { coins: 10 }, state: 'auto', prog: 0 };
   else {
     let p, guard = 0;
-    do { p = POOL[poolI++ % POOL.length]; guard++; } while (guard < 20 && (tasks.some(x => x.title === p.title) || (next && next.title === p.title) || (p.reward && p.reward.badge && owned.has(p.reward.badge))));
+    do { p = POOL[poolI++ % POOL.length]; guard++; } while (guard < 20 && (tasks.some(x => x.title === p.title) || (p.reward && p.reward.badge && owned.has(p.reward.badge))));
     nt = JSON.parse(JSON.stringify(p)); if (!nt.state) nt.state = 'progress';
   }
   tasks[i] = nt; render(i, true);
 }
 
-/* ---------- Next up: one recommended task with a big progress bar ---------- */
-const nextEl = $('#next'), nextIn = $('#nextIn');
-let next = { title: 'Play 5 min today', reward: { coins: 80 }, state: 'progress', prog: .24, tot: 300 };
-let nxFill = null, nxStep = null;
-const fmt = v => `${Math.floor(v / 60)}:${String(Math.floor(v % 60)).padStart(2, '0')}`;
+/* ---------- hero bubble: Go = play ---------- */
+function fmt(v) { return `${Math.floor(v / 60)}:${String(Math.floor(v % 60)).padStart(2, '0')}`; }
 function stepOf(t) {
   if (t.tot) return `${fmt(t.prog * t.tot)}/${fmt(t.tot)}`;
   const m = /^\d+\/(\d+)$/.exec(t.step || '');
   return m ? `${Math.floor(t.prog * m[1] + 1e-6)}/${m[1]}` : (t.step || '');
 }
-function leftOf(t) {
-  if (t.tot) return `${Math.ceil(t.tot * (1 - t.prog) / 60)} min left`;
-  return t.hint || '';
-}
-function rewardOf(r) { return `<i class="mc"></i>+${r.coins}` + (r.badge ? ' <i class="mb"></i>Badge' : ''); }
-function renderNext(anim) {
-  const ready = !!next && next.state === 'ready';
-  nextEl.classList.toggle('ready', ready);
-  nextIn.innerHTML = next
-    ? `<div class="nx-l"><div class="nx-k"><i class="nx-d"></i>${ready ? 'Ready' : 'Next up'}<span>· ${ready ? 'Claim it' : leftOf(next)}</span><em class="nx-r">${rewardOf(next.reward)}</em></div>
-        <div class="nx-t"><b>${next.title}</b></div>
-        <div class="nx-b"><div class="nx-tr"><i id="nxFill"></i></div><span id="nxStep"></span></div></div>
-       <button class="nx-go">${ready ? 'Claim' : next.busy ? 'Playing' : 'Go'}</button>`
-    : `<div class="nx-l"><div class="nx-k"><i class="nx-d"></i>All done</div><div class="nx-t"><b>Nice run today</b></div>
-        <div class="nx-b"><span>New tasks in 8h 12m</span></div></div>`;
-  nxFill = $('#nxFill'); nxStep = $('#nxStep');
-  if (anim) { nextIn.classList.remove('in'); void nextIn.offsetWidth; nextIn.classList.add('in'); }
-  syncNext();
-}
-function syncNext() {
-  if (!next || !nxFill) return;
-  nxFill.style.width = (next.prog * 100).toFixed(1) + '%';
-  nxStep.textContent = stepOf(next);
-}
-nextEl.addEventListener('click', e => {
-  audio();
-  if (!next || next.busy) return;
-  if (!e.target.closest('.nx-go')) return next.state === 'progress' && toast('Tap Go to play · or pick any bubble');
-  if (next.state === 'ready') return claimNext();
-  const t = next; t.busy = true; nextIn.querySelector('.nx-go').textContent = 'Playing';
+function playHero() {
+  const t = tasks[0], el = els[0]; t.busy = true;
+  const b = el.querySelector('.hgo'); if (b) b.textContent = 'Playing';
+  const sub = el.querySelector('.sub');
   const p0 = t.prog, t0 = performance.now();
   const step = now => {
-    const k = Math.min(1, (now - t0) / 1400); t.prog = p0 + (1 - p0) * (1 - Math.pow(1 - k, 2));
-    syncNext();
+    const k = Math.min(1, (now - t0) / 1400);
+    setProg(t, p0 + (1 - p0) * (1 - Math.pow(1 - k, 2)));
+    if (sub) sub.innerHTML = subText(t);
     if (k < 1) return requestAnimationFrame(step);
-    t.prog = 1; t.state = 'ready'; t.busy = false; renderNext(false); tone(1046, .2, .05, 'triangle'); vib(8);
+    t.prog = 1; t.state = 'ready'; t.busy = false; render(0); tone(1046, .2, .05, 'triangle'); vib(8);
   };
   requestAnimationFrame(step);
-});
-function claimNext() {
-  const t = next; t.busy = true;
-  const c = center(nextIn.querySelector('.nx-go'));
-  popSnd(); vib(12); shards(c.x, c.y, 44);
-  nextEl.classList.add('claim');
-  pour(c.x, c.y, 40, t.reward);
-  setTimeout(() => {
-    nextEl.classList.remove('claim');
-    /* recommend the bubble closest to done; its slot gets a new task */
-    let bi = -1;
-    tasks.forEach((x, j) => { if (x.state === 'progress' && !x.busy && (bi < 0 || x.prog > tasks[bi].prog)) bi = j; });
-    if (bi >= 0) { next = tasks[bi]; refill(bi); }
-    else {
-      let p2, g = 0;
-      do { p2 = POOL[poolI++ % POOL.length]; g++; } while (g < 20 && (p2.state || tasks.some(x => x.title === p2.title) || p2.title === t.title || (p2.reward && p2.reward.badge && owned.has(p2.reward.badge))));
-      next = g < 20 ? Object.assign(JSON.parse(JSON.stringify(p2)), { state: 'progress' }) : null;
-    }
-    renderNext(true);
-  }, 520);
 }
-function center(el) {
-  const r = el.getBoundingClientRect(), pr = phone.getBoundingClientRect();
-  return { x: (r.left + r.width / 2 - pr.left) / S, y: (r.top + r.height / 2 - pr.top) / S };
-}
-renderNext();
 
 /* ---------- jar: tap badge or open sheet ---------- */
 const dim = $('#dim'), sheet = $('#sheet'), card = $('#card');

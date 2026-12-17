@@ -22,6 +22,8 @@ html.mob #phone{border-radius:0;box-shadow:none}
 #glow{position:absolute;left:-40px;right:-40px;top:60px;height:380px;background:radial-gradient(45% 50% at 50% 55%,rgba(255,206,110,.12),rgba(255,206,110,0) 72%);pointer-events:none}
 canvas{position:absolute;left:0;top:0;width:402px;height:874px;pointer-events:none}
 svg.jar{position:absolute;left:0;top:0;width:402px;height:874px;pointer-events:none}
+#jarWrap{position:absolute;inset:0;transform:translateY(48px);z-index:1;pointer-events:none}
+#jarhit{pointer-events:auto}
 #jarB{z-index:1}#phys{z-index:2}#jarF{z-index:3}#label{z-index:4}#jarhit{z-index:5}#lower{z-index:7}#fx{z-index:8}
 
 /* glass orbs (shared) */
@@ -56,19 +58,19 @@ svg.jar{position:absolute;left:0;top:0;width:402px;height:874px;pointer-events:n
 .mb{display:inline-block;width:11px;height:11px;border-radius:3px;background:#B9A6FF;flex:none}
 
 /* lower: streak + tasks */
-#lower{position:absolute;left:0;right:0;top:392px;bottom:0;overflow-x:hidden;overflow-y:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#lower{position:absolute;left:0;right:0;top:440px;bottom:0;overflow-x:hidden;overflow-y:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 #lower::-webkit-scrollbar{display:none}
-#lpad{position:absolute;left:0;top:0;width:1px;height:600px}
+#lpad{position:absolute;left:0;top:0;width:1px;height:480px}
 .sec{position:absolute;left:20px;right:20px;display:flex;justify-content:space-between;align-items:baseline}
 .sec b{font-size:16px;font-weight:600}
 .sec span{font-size:12px;color:rgba(255,255,255,.5)}
-#streak{position:absolute;left:16px;right:16px;top:142px;height:86px;border-radius:22px;background:#151314;display:flex;justify-content:space-between;padding:12px 12px 0}
+#streak{position:absolute;left:16px;right:16px;top:28px;height:86px;border-radius:22px;background:#151314;display:flex;justify-content:space-between;padding:12px 12px 0}
 .day{width:42px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer}
 .day .og{width:40px;height:40px}
 .day i{font-style:normal;font-size:11px;color:rgba(255,255,255,.5);white-space:nowrap}
 .day.today i{color:#fff;font-weight:600}
-#rows{position:absolute;left:0;right:0;top:294px}
-.seg{position:absolute;left:16px;right:16px;top:242px;height:40px;border-radius:14px;background:#151314;display:flex;padding:4px}
+#rows{position:absolute;left:0;right:0;top:180px}
+.seg{position:absolute;left:16px;right:16px;top:128px;height:40px;border-radius:14px;background:#151314;display:flex;padding:4px}
 .seg button{flex:1;border-radius:10px;font-size:14px;font-weight:500;color:rgba(255,255,255,.55);transition:background .2s,color .2s}
 .seg button.on{background:#302b2c;color:#fff}
 .seg button span{position:relative}
@@ -87,32 +89,28 @@ svg.jar{position:absolute;left:0;top:0;width:402px;height:874px;pointer-events:n
 .bar i{display:block;height:100%;border-radius:2px;background:linear-gradient(90deg,#FF8A3D,#9BE15D)}
 .row .go{background:#fff;color:#000;font-size:12px;font-weight:600;padding:5px 16px;border-radius:15px;flex:none}
 .row .og{width:44px;height:44px;cursor:pointer}
-/* Next up card */
-#next{position:absolute;left:16px;right:16px;top:8px;height:96px;border-radius:24px;background:#242021;box-shadow:0 12px 28px rgba(0,0,0,.5);padding:0 14px 0 18px;cursor:pointer;overflow:hidden;transition:box-shadow .3s,transform .15s}
-#next::before{content:"";position:absolute;inset:0;background:radial-gradient(90% 120% at 0% 0%,rgba(255,138,61,.12),rgba(255,138,61,0) 60%);pointer-events:none}
-#next.ready{box-shadow:0 0 28px rgba(215,247,91,.22),0 12px 28px rgba(0,0,0,.5)}
-#next.ready::before{background:radial-gradient(90% 120% at 0% 0%,rgba(215,247,91,.14),rgba(215,247,91,0) 60%)}
-#next.claim{transform:scale(.97)}
-#nextIn{position:relative;display:flex;align-items:center;gap:14px;height:100%}
-#nextIn.in{animation:nin .4s cubic-bezier(.2,.9,.3,1)}
-@keyframes nin{from{transform:translateX(30px);opacity:0}}
-.nx-l{flex:1;min-width:0}
-.nx-k{white-space:nowrap;min-width:0;display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;color:#D7F75B}
-.nx-k span{color:rgba(255,255,255,.45);font-weight:500;letter-spacing:0;text-transform:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.nx-d{flex:none;width:6px;height:6px;border-radius:50%;background:#D7F75B;box-shadow:0 0 6px rgba(215,247,91,.8)}
-.nx-t{display:flex;align-items:center;gap:8px;margin-top:3px;min-width:0}
-.nx-t b{font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.nx-r{display:flex;align-items:center;gap:4px;margin-left:auto;font-style:normal;font-size:12px;font-weight:500;letter-spacing:0;text-transform:none;color:rgba(255,255,255,.75);flex:none;white-space:nowrap}
-.nx-b{display:flex;align-items:center;gap:10px;margin-top:9px}
-.nx-tr{flex:1;height:12px;border-radius:6px;background:rgba(255,255,255,.09);overflow:hidden}
-.nx-tr i{display:block;height:100%;min-width:12px;border-radius:6px;background:linear-gradient(90deg,#FF8A3D,#9BE15D)}
-#next.ready .nx-tr i{background:linear-gradient(90deg,#B8E94A,#D7F75B);box-shadow:0 0 12px rgba(215,247,91,.7)}
-.nx-b span{font-size:12px;color:rgba(255,255,255,.6);font-variant-numeric:tabular-nums;flex:none}
-.nx-go{flex:none;height:44px;min-width:80px;padding:0 18px;border-radius:22px;background:#fff;color:#000;font-size:15px;font-weight:600}
+/* Next up speech bubble above the jar */
+#tip{position:absolute;left:50%;top:96px;z-index:9;transform:translateX(-50%);display:flex;align-items:center;gap:8px;height:42px;padding:0 14px 0 9px;border-radius:21px;background:#fff;color:#000;font-size:14px;white-space:nowrap;cursor:pointer;animation:tipBlink 1.6s ease-in-out infinite}
+#tip::after{content:"";position:absolute;left:50%;bottom:-5px;width:13px;height:13px;margin-left:-6.5px;background:inherit;border-radius:3px;transform:rotate(45deg)}
+#tip b{font-weight:600;position:relative}
+#tip .rw{display:flex;align-items:center;gap:4px;font-size:13px;font-weight:500;color:rgba(0,0,0,.6)}
+#tip .ar{font-style:normal;font-size:20px;line-height:1;color:rgba(0,0,0,.35);margin:-2px 0 0 -2px}
+#tip .tr{flex:none}
+#tip .tr .b{fill:none;stroke:rgba(0,0,0,.1);stroke-width:3.5}
+#tip .tr .f{fill:none;stroke:#FF8A3D;stroke-width:3.5;stroke-linecap:round}
+#tip.ready{background:#D7F75B;padding:0 16px;animation:tipBlinkR 1s ease-in-out infinite}
+#tip.ready .rw{color:#000}
+#tip.off{display:none}
+#tip.pop{animation:tipPop .45s cubic-bezier(.2,1.5,.4,1),tipBlink 1.6s ease-in-out .45s infinite}
+#tip.ready.pop{animation:tipPop .45s cubic-bezier(.2,1.5,.4,1),tipBlinkR 1s ease-in-out .45s infinite}
+#tip.gone{transform:translateX(-50%) scale(.4);opacity:0;transition:transform .22s,opacity .22s;animation:none}
+@keyframes tipBlink{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,0),0 8px 20px rgba(0,0,0,.5)}50%{box-shadow:0 0 0 7px rgba(255,255,255,.18),0 8px 20px rgba(0,0,0,.5)}}
+@keyframes tipBlinkR{0%,100%{box-shadow:0 0 0 0 rgba(215,247,91,0),0 0 0 rgba(215,247,91,0)}50%{box-shadow:0 0 0 8px rgba(215,247,91,.25),0 0 26px rgba(215,247,91,.6)}}
+@keyframes tipPop{from{transform:translateX(-50%) scale(.5);opacity:0}}
 .home{position:absolute;left:134px;bottom:8px;width:134px;height:5px;border-radius:3px;background:rgba(255,255,255,.9);z-index:9}
 
 /* toast / sheet / card */
-#toast{position:absolute;left:50%;top:100px;transform:translate(-50%,-14px);opacity:0;z-index:20;background:rgba(43,39,40,.96);border-radius:22px;padding:9px 16px;font-size:13px;display:flex;align-items:center;gap:8px;white-space:nowrap;box-shadow:0 10px 24px rgba(0,0,0,.45);transition:opacity .25s,transform .25s;pointer-events:none}
+#toast{position:absolute;left:50%;top:auto;bottom:40px;transform:translate(-50%,-14px);opacity:0;z-index:20;background:rgba(43,39,40,.96);border-radius:22px;padding:9px 16px;font-size:13px;display:flex;align-items:center;gap:8px;white-space:nowrap;box-shadow:0 10px 24px rgba(0,0,0,.45);transition:opacity .25s,transform .25s;pointer-events:none}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 #toast img{width:26px;height:26px}
 #dim{position:absolute;inset:0;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .25s;z-index:30}
@@ -147,6 +145,7 @@ svg.jar{position:absolute;left:0;top:0;width:402px;height:874px;pointer-events:n
     <svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="rgba(255,255,255,.4)"/><rect x="2" y="2" width="20" height="9" rx="2" fill="#fff"/><rect x="24.5" y="4.5" width="2" height="4" rx="1" fill="rgba(255,255,255,.4)"/></svg>
   </span></div>
   <div class="hd"><button class="bk" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h1>Rewards</h1></div>
+  <div id="jarWrap">
   <div id="glow"></div>
   <svg class="jar" id="jarB" viewBox="0 0 402 874">
     <defs>
@@ -176,15 +175,16 @@ svg.jar{position:absolute;left:0;top:0;width:402px;height:874px;pointer-events:n
   </svg>
   <div id="label"><div class="n" id="lcred">120</div><div class="u">credits</div><div class="k"><i class="mc"></i><span id="lcoins">400</span> coins</div></div>
   <div id="jarhit" aria-label="Coin jar"></div>
+  </div>
   <div id="lower">
-    <div id="next"><div id="nextIn"></div></div>
     <div id="lpad"></div>
-    <div class="sec" style="top:114px"><b>Streak</b><span>Day 2 of 7</span></div>
+    <div class="sec" style="top:0"><b>Streak</b><span>Day 2 of 7</span></div>
     <div id="streak"></div>
     <div class="seg" id="seg"><button class="on" data-t="tasks"><span>Tasks<i class="rd"></i></span></button><button data-t="playtime"><span>Playtime<i class="rd"></i></span></button><button data-t="challenges"><span>Challenges<i class="rd"></i></span></button></div>
     <div id="rows"></div>
   </div>
   <canvas id="fx"></canvas>
+  <div id="tip" class="off"></div>
   <div class="home"></div>
   <div id="toast"></div>
   <div id="dim"></div>
@@ -200,7 +200,7 @@ svg.jar{position:absolute;left:0;top:0;width:402px;height:874px;pointer-events:n
 
 <script>
 (() => {
-const W = 402, H = 874;
+const W = 402, H = 874, DY = 48;
 const $ = s => document.querySelector(s);
 const phone = $('#phone');
 const DPR = Math.min(3, window.devicePixelRatio || 1);
@@ -368,20 +368,20 @@ function throwReward(x, y, rw) {
   const n = Math.round((rw.coins || 0) / 10);
   for (let k = 0; k < n; k++) {
     const tx = IN_L + 26 + Math.random() * (IN_R - IN_L - 52);
-    fly({ kind: 'coin', x0: x + (Math.random() - .5) * 14, y0: y + (Math.random() - .5) * 14, cx: (x + tx) / 2 + (Math.random() - .5) * 60, cy: -50 + Math.random() * 30, x1: tx, y1: TOP - 2,
+    fly({ kind: 'coin', x0: x + (Math.random() - .5) * 14, y0: y + (Math.random() - .5) * 14, cx: (x + tx) / 2 + (Math.random() - .5) * 60, cy: Math.min(y, TOP + DY) - 80 - Math.random() * 40, x1: tx, y1: TOP + DY - 2,
       dur: 760 + Math.random() * 160, delay: k * 70, ease: t => t, s0: 1, s1: 1, rot0: Math.random() * 6, vr: (Math.random() - .5) * 12,
       end: () => { addCoin(tx, TOP + 4, (Math.random() - .5) * 1.5, 5); coins += 10; paint(); } });
   }
   if (rw.badge) {
     const b = rw.badge, tx = 201 + (Math.random() - .5) * 60;
     owned.add(b);
-    fly({ kind: 'badge', img: b, x0: x, y0: y, cx: (x + tx) / 2, cy: -90, x1: tx, y1: TOP - 8,
+    fly({ kind: 'badge', img: b, x0: x, y0: y, cx: (x + tx) / 2, cy: Math.min(y, TOP + DY) - 130, x1: tx, y1: TOP + DY - 8,
       dur: 1100, delay: n * 70 + 180, ease: t => t, s0: 1.7, s1: .9, rot0: 0, vr: 3,
       end: () => { addBadge(b, tx, TOP + 6, 4); chime(); vib(20); toast(`<img src="${src(b)}" alt="">New badge · ${BADGE[b]}`); } });
   }
   for (let k = 0; k < (rw.cards || 0); k++) {
     const tx = 150 + Math.random() * 100;
-    fly({ kind: 'card', x0: x, y0: y, cx: (x + tx) / 2 + (Math.random() - .5) * 40, cy: -70 + Math.random() * 20, x1: tx, y1: TOP - 6,
+    fly({ kind: 'card', x0: x, y0: y, cx: (x + tx) / 2 + (Math.random() - .5) * 40, cy: Math.min(y, TOP + DY) - 100 - Math.random() * 20, x1: tx, y1: TOP + DY - 6,
       dur: 900, delay: n * 70 + k * 160 + 80, ease: t => t, s0: 1.5, s1: 1, rot0: 0, vr: 5 + Math.random() * 3,
       end: () => { addCard(tx, TOP + 6, 4); tone(1480, .18, .05, 'triangle'); vib(10); toast(`<img src="${CARD_URL}" style="width:30px;height:20px" alt="">+1 ad skip card`); } });
   }
@@ -532,9 +532,10 @@ function selectTab(k) {
 segBtns.forEach(b => b.addEventListener('click', () => { audio(); selectTab(b.dataset.t); }));
 renderRows(); updDots();
 
-/* ---------- Next up: one recommended task with a big progress bar ---------- */
-const nextEl = $('#next'), nextIn = $('#nextIn');
-let next = null, pinned = null, nxFill = null, nxStep = null;
+/* ---------- Next up: a blinking speech bubble above the jar ---------- */
+const tipEl = $('#tip');
+let next = null, pinned = null, tipRing = null;
+const RC = 2 * Math.PI * 9;
 function pick() {
   if (pinned && (pinned.st === 'progress' || pinned.st === 'ready')) return pinned;
   pinned = null;
@@ -545,42 +546,30 @@ function pick() {
 }
 function renderNext(anim) {
   next = pick();
-  const ready = !!next && next.st === 'ready';
-  nextEl.classList.toggle('ready', ready);
-  nextEl.classList.toggle('empty', !next);
-  nextIn.innerHTML = next
-    ? `<div class="nx-l"><div class="nx-k"><i class="nx-d"></i>${ready ? 'Ready' : 'Next up'}<span>· ${TAB_NAME[tabOf(next)]}</span><em class="nx-r">${rewardText(next.r)}</em></div>
-        <div class="nx-t"><b>${next.title}</b></div>
-        <div class="nx-b"><div class="nx-tr"><i id="nxFill"></i></div><span id="nxStep"></span></div></div>
-       <button class="nx-go">${ready ? 'Claim' : next.busy ? 'Playing' : 'Go'}</button>`
-    : `<div class="nx-l"><div class="nx-k"><i class="nx-d"></i>All done</div><div class="nx-t"><b>Nice run today</b></div>
-        <div class="nx-b"><span>New tasks in 8h 12m</span></div></div>`;
-  nxFill = $('#nxFill'); nxStep = $('#nxStep');
-  if (anim) { nextIn.classList.remove('in'); void nextIn.offsetWidth; nextIn.classList.add('in'); }
-  syncNext();
+  tipEl.className = !next ? 'off' : next.st === 'ready' ? 'ready' : '';
+  if (next) tipEl.innerHTML = next.st === 'ready'
+    ? `<b>Tap to claim</b><span class="rw">${rewardText(next.r)}</span>`
+    : `<svg class="tr" width="24" height="24" viewBox="0 0 24 24"><circle class="b" cx="12" cy="12" r="9"/><circle class="f" cx="12" cy="12" r="9" stroke-dasharray="${RC}" stroke-dashoffset="${RC * (1 - next.prog)}" transform="rotate(-90 12 12)"/></svg><b>${next.busy ? 'Playing…' : next.title}</b><span class="rw">${rewardText(next.r)}</span><i class="ar">›</i>`;
+  tipRing = tipEl.querySelector('.f');
+  if (anim && next) { void tipEl.offsetWidth; tipEl.classList.add('pop'); }
 }
-function syncNext() {
-  if (!next || !nxFill) return;
-  nxFill.style.width = (next.prog * 100).toFixed(1) + '%';
-  nxStep.textContent = stepOf(next);
-}
+function syncNext() { if (next && tipRing) tipRing.setAttribute('stroke-dashoffset', RC * (1 - next.prog)); }
 function syncTask(t) {
   if (t.barEl) t.barEl.style.width = (t.prog * 100).toFixed(1) + '%';
   if (t.stEl) t.stEl.textContent = stepOf(t);
   if (t === next) syncNext();
 }
-nextEl.addEventListener('click', e => {
+tipEl.addEventListener('click', () => {
   audio();
   if (!next || next.busy) return;
-  if (e.target.closest('.nx-go')) return next.st === 'ready' ? claimNext() : playTask(next);
-  selectTab(tabOf(next));
+  next.st === 'ready' ? claimNext() : playTask(next);
 });
-renderNext();
+renderNext(true);
 
 /* Go = play: the bar fills, then the reward is ready to claim */
 function playTask(t) {
   const list = tabOf(t); t.busy = true;
-  if (t === next) { const b = nextIn.querySelector('.nx-go'); if (b) b.textContent = 'Playing'; }
+  if (t === next) { const b = tipEl.querySelector('b'); if (b) b.textContent = 'Playing…'; }
   const p0 = t.prog, t0 = performance.now(), D = t === next ? 1400 : 900;
   const step = now => {
     const k = Math.min(1, (now - t0) / D); t.prog = p0 + (1 - p0) * (1 - Math.pow(1 - k, 2));
@@ -604,11 +593,11 @@ function finish(t) {
 }
 function claimNext() {
   const t = next; t.busy = true;
-  const c = center(nextIn.querySelector('.nx-go'));
-  popSnd(); vib(12); shards(c.x, c.y, 44);
-  nextEl.classList.add('claim');
-  throwReward(c.x, c.y - 10, lockedReward(t.r));
-  setTimeout(() => { nextEl.classList.remove('claim'); finish(t); }, 520);
+  const c = center(tipEl);
+  popSnd(); vib(12); shards(c.x, c.y, 50);
+  tipEl.classList.add('gone');
+  throwReward(c.x, c.y, lockedReward(t.r));
+  setTimeout(() => finish(t), 650);
 }
 
 function tapRow(i, e) {
@@ -622,8 +611,6 @@ function tapRow(i, e) {
     if (e.target.closest('.go')) return playTask(t);
     if (t === next) return toast('Already up next');
     pinned = t; renderNext(true);
-    lowerEl.scrollTo({ top: 0, behavior: 'smooth' });
-    toast(`Next up · ${t.title}`);
   }
 }
 function openRow(i) {
@@ -640,7 +627,7 @@ function openRow(i) {
 const dim = $('#dim'), sheet = $('#sheet'), card = $('#card');
 $('#jarhit').addEventListener('click', e => {
   audio();
-  const r = phone.getBoundingClientRect(), px = (e.clientX - r.left) / S, py = (e.clientY - r.top) / S;
+  const r = phone.getBoundingClientRect(), px = (e.clientX - r.left) / S, py = (e.clientY - r.top) / S - DY;
   let hit = null, best = 32;
   for (const b of items) if (b.label === 'badge' || b.label === 'card') { const dd = Math.hypot(b.position.x - px, b.position.y - py); if (dd < best) { best = dd; hit = b; } }
   if (hit) return showCard(hit);
@@ -688,7 +675,7 @@ function exchange(cr) {
   const done = () => { if (++arrived === cr) { chime(); toast(`+${cr} credits · Use in Studio`); } };
   pile.forEach((b, k) => setTimeout(() => {
     const p = { x: b.position.x, y: b.position.y }; removeItem(b); coins -= 10; paint();
-    fly({ kind: 'coin', x0: p.x, y0: p.y, cx: (p.x + 201) / 2 + (Math.random() - .5) * 40, cy: Math.min(p.y, 205) - 40 - Math.random() * 30, x1: 201, y1: 202,
+    fly({ kind: 'coin', x0: p.x, y0: p.y + DY, cx: (p.x + 201) / 2 + (Math.random() - .5) * 40, cy: Math.min(p.y, 205) + DY - 40 - Math.random() * 30, x1: 201, y1: 202 + DY,
       dur: 520, ease: t => 1 - Math.pow(1 - t, 2), s0: 1, s1: .35, rot0: Math.random() * 6, vr: 4,
       end: () => { credits++; paint(); bump(); clink(.3); done(); } });
   }, k * 24));
