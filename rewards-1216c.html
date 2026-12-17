@@ -23,6 +23,8 @@ html.mob #phone{border-radius:0;box-shadow:none}
 canvas{position:absolute;left:0;top:0;width:402px;height:874px;pointer-events:none}
 svg.m{position:absolute;left:0;top:0;width:402px;height:874px;pointer-events:none}
 #glow{position:absolute;left:-60px;right:-60px;top:120px;height:600px;background:radial-gradient(48% 46% at 50% 50%,rgba(255,206,110,.12),rgba(255,206,110,0) 72%);pointer-events:none}
+#mach{position:absolute;inset:0;z-index:4;pointer-events:none;transform:scale(.8);transform-origin:201px 420px}
+#knob,#cap{pointer-events:auto}
 #domeB{z-index:1}#phys{z-index:2}#domeF{z-index:3}#body{z-index:4}#knob,#spins{z-index:5}#cap{z-index:6}#next{z-index:6}#tdim{z-index:11}#tlist{z-index:12}#fx{z-index:25}
 
 /* HUD: credits first, coins and stickers after */
@@ -44,8 +46,8 @@ svg.m{position:absolute;left:0;top:0;width:402px;height:874px;pointer-events:non
 #knob.can{animation:knobGlow 1.8s ease-in-out infinite}
 @keyframes knobGlow{0%,100%{box-shadow:0 12px 22px rgba(0,0,0,.55),inset 0 -6px 12px rgba(0,0,0,.12),inset 0 3px 6px rgba(255,255,255,.8),0 0 0 rgba(255,214,140,0)}50%{box-shadow:0 12px 22px rgba(0,0,0,.55),inset 0 -6px 12px rgba(0,0,0,.12),inset 0 3px 6px rgba(255,255,255,.8),0 0 34px rgba(255,214,140,.55)}}
 #knob.off{filter:brightness(.6)}
-#spins{position:absolute;left:0;right:0;top:464px;text-align:center;font-size:12px;color:rgba(255,255,255,.7);pointer-events:none}
-#spins b{color:#fff;font-size:13px;font-weight:600}
+#spins{position:absolute;left:0;right:0;top:462px;text-align:center;font-size:15px;color:rgba(255,255,255,.7);pointer-events:none}
+#spins b{color:#fff;font-size:16px;font-weight:600}
 #spins.bump b{display:inline-block;animation:sb .4s}
 @keyframes sb{40%{transform:scale(1.5)}}
 
@@ -163,6 +165,7 @@ svg.m{position:absolute;left:0;top:0;width:402px;height:874px;pointer-events:non
   </div>
 
   <div id="glow"></div>
+  <div id="mach">
   <svg class="m" id="domeB" viewBox="0 0 402 874">
     <defs><radialGradient id="dg" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".02"/><stop offset=".85" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#fff" stop-opacity=".1"/></radialGradient></defs>
     <circle cx="201" cy="306" r="140" fill="url(#dg)"/>
@@ -198,6 +201,7 @@ svg.m{position:absolute;left:0;top:0;width:402px;height:874px;pointer-events:non
   <div id="spins"><b id="spinN">2</b> spins · tap the knob</div>
   <button id="knob" aria-label="Turn the knob"><i class="bar"></i><i class="cap"></i></button>
   <div id="cap" aria-label="Open capsule"><i class="halo"></i><div class="w"><i class="half t"></i><i class="half b"></i></div></div>
+  </div>
 
   <div id="next"><div class="tx"><span class="k">NEXT SPIN</span><b id="nt"></b><span class="s" id="ns"></span><em class="pb" id="npb"><i></i></em></div><button class="go" id="ngo">Go</button></div>
 
