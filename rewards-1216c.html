@@ -1,0 +1,657 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Wanaka · Rewards capsule machine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#0d0c0c;overflow:hidden;font-family:Poppins,"PingFang SC",system-ui,sans-serif;color:#fff;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+#wrap{position:fixed;inset:0;overflow:hidden;overflow:clip}
+#phone{position:absolute;left:0;top:0;width:402px;height:874px;background:#000;overflow:hidden;overflow:clip;transform-origin:0 0;border-radius:48px;box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 10px #1c1a1a}
+html.mob #phone{border-radius:0;box-shadow:none}
+.sb{position:absolute;left:0;right:0;top:0;height:50px;display:flex;align-items:center;justify-content:space-between;padding:8px 30px 0 44px;font-weight:600;font-size:16px;z-index:6}
+.sb .ic{display:flex;gap:6px;align-items:center}
+.hd{position:absolute;left:0;right:0;top:50px;height:48px;display:flex;align-items:center;justify-content:center;z-index:6}
+.hd .bk{position:absolute;left:10px;top:6px;width:36px;height:36px;display:flex;align-items:center;justify-content:center}
+.hd h1{font-size:17px;font-weight:600}
+.home{position:absolute;left:134px;bottom:8px;width:134px;height:5px;border-radius:3px;background:rgba(255,255,255,.9);z-index:9}
+canvas{position:absolute;left:0;top:0;width:402px;height:874px;pointer-events:none}
+svg.m{position:absolute;left:0;top:0;width:402px;height:874px;pointer-events:none}
+#glow{position:absolute;left:-60px;right:-60px;top:120px;height:600px;background:radial-gradient(48% 46% at 50% 50%,rgba(255,206,110,.12),rgba(255,206,110,0) 72%);pointer-events:none}
+#domeB{z-index:1}#phys{z-index:2}#domeF{z-index:3}#body{z-index:4}#knob,#spins{z-index:5}#cap{z-index:6}#next{z-index:6}#tdim{z-index:11}#tlist{z-index:12}#fx{z-index:25}
+
+/* HUD: credits first, coins and stickers after */
+#hud{position:absolute;left:20px;right:16px;top:102px;height:50px;display:flex;align-items:center;gap:8px;z-index:6}
+#hud .cr{margin-right:auto;display:flex;align-items:baseline;gap:6px;transition:transform .15s}
+#hud .cr b{font-size:32px;font-weight:700;letter-spacing:-.5px;line-height:1}
+#hud .cr span{font-size:13px;color:rgba(255,255,255,.6)}
+#hud .cr.bump{transform:scale(1.08)}
+.chip{height:34px;padding:0 12px 0 9px;border-radius:17px;background:#1f1c1d;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;box-shadow:inset 0 1px 0 rgba(255,255,255,.06);transition:transform .15s}
+.chip.bump{transform:scale(1.1)}
+.chip img{width:22px;height:22px}
+.mc{display:inline-block;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 36% 32%,#FFF0B0,#F4BD3E 50%,#C47F1B);flex:none}
+.cn{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(0,0,0,0) 0 54%,rgba(176,110,22,.42) 56% 62%,rgba(0,0,0,0) 64%),radial-gradient(circle at 36% 32%,#FFF0B0,#F4BD3E 48%,#D38D1C 78%,#B4721A);box-shadow:0 3px 6px rgba(0,0,0,.35)}
+
+/* knob + spins */
+#knob{position:absolute;left:155px;top:492px;width:92px;height:92px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#fffdf8,#F3EFE6 45%,#d9d2c4 100%);box-shadow:0 12px 22px rgba(0,0,0,.55),inset 0 -6px 12px rgba(0,0,0,.12),inset 0 3px 6px rgba(255,255,255,.8);cursor:pointer}
+#knob .bar{position:absolute;left:8px;right:8px;top:36px;height:20px;border-radius:10px;background:linear-gradient(#fbf8f2,#e3dccf);box-shadow:0 4px 8px rgba(0,0,0,.25),inset 0 1px 0 #fff}
+#knob .cap{position:absolute;left:35px;top:35px;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff,#e8e1d3);box-shadow:0 2px 5px rgba(0,0,0,.25)}
+#knob.can{animation:knobGlow 1.8s ease-in-out infinite}
+@keyframes knobGlow{0%,100%{box-shadow:0 12px 22px rgba(0,0,0,.55),inset 0 -6px 12px rgba(0,0,0,.12),inset 0 3px 6px rgba(255,255,255,.8),0 0 0 rgba(255,214,140,0)}50%{box-shadow:0 12px 22px rgba(0,0,0,.55),inset 0 -6px 12px rgba(0,0,0,.12),inset 0 3px 6px rgba(255,255,255,.8),0 0 34px rgba(255,214,140,.55)}}
+#knob.off{filter:brightness(.6)}
+#spins{position:absolute;left:0;right:0;top:464px;text-align:center;font-size:12px;color:rgba(255,255,255,.7);pointer-events:none}
+#spins b{color:#fff;font-size:13px;font-weight:600}
+#spins.bump b{display:inline-block;animation:sb .4s}
+@keyframes sb{40%{transform:scale(1.5)}}
+
+/* dispensed capsule */
+#cap{position:absolute;left:165px;top:606px;width:72px;height:72px;cursor:pointer;display:none}
+#cap.on{display:block;animation:capOut .9s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes capOut{0%{transform:translateY(-26px) scale(.5);opacity:0}25%{opacity:1}55%{transform:translateY(4px) scale(1.04)}75%{transform:translateY(-8px) scale(1)}100%{transform:none}}
+#cap .w{position:absolute;inset:0;animation:capJit 2s ease-in-out 1s infinite}
+@keyframes capJit{0%,60%,100%{transform:rotate(0)}66%{transform:rotate(-10deg)}72%{transform:rotate(9deg)}78%{transform:rotate(-6deg)}84%{transform:rotate(3deg)}}
+#cap .halo{position:absolute;inset:-22px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,214,140,.4),rgba(255,214,140,0));animation:halo 1.6s ease-in-out infinite}
+@keyframes halo{0%,100%{opacity:.5;transform:scale(.9)}50%{opacity:1;transform:scale(1.08)}}
+.half{position:absolute;left:0;width:72px;height:36px;transition:transform .45s cubic-bezier(.2,.8,.3,1),opacity .45s}
+.half.t{top:0;border-radius:36px 36px 0 0;background:radial-gradient(120% 120% at 32% 20%,#fff 0,var(--c) 38%,var(--d) 100%);box-shadow:inset 0 -4px 0 rgba(0,0,0,.12)}
+.half.b{top:36px;border-radius:0 0 36px 36px;background:linear-gradient(#f8f5ef,#d8d1c5);box-shadow:inset 0 -6px 10px rgba(0,0,0,.12)}
+.half.t::after{content:"";position:absolute;left:14px;top:8px;width:20px;height:10px;border-radius:50%;background:rgba(255,255,255,.6);transform:rotate(-20deg)}
+#cap.crack .w{animation:shake .35s linear}
+@keyframes shake{0%,100%{transform:scale(1.04)}20%{transform:translateX(-4px) rotate(-8deg) scale(1.08)}40%{transform:translateX(4px) rotate(8deg) scale(1.1)}60%{transform:translateX(-3px) rotate(-5deg) scale(1.12)}80%{transform:translateX(3px) rotate(4deg) scale(1.14)}}
+#cap.open .t{transform:translate(-30px,-70px) rotate(-50deg);opacity:0}
+#cap.open .b{transform:translate(24px,50px) rotate(30deg);opacity:0}
+#cap.open .halo{opacity:0}
+
+/* next up */
+#next{position:absolute;left:16px;right:16px;top:690px;height:62px;border-radius:20px;background:#1a1718;display:flex;align-items:center;gap:12px;padding:0 10px 0 16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.05);transition:transform .2s}
+#next.nudge{animation:nudge .5s}
+@keyframes nudge{30%{transform:translateY(-6px)}60%{transform:translateY(2px)}}
+#next .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+#next .k{font-size:11px;color:rgba(255,255,255,.45);letter-spacing:.3px}
+#next b{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#next .s{font-size:12px;color:rgba(255,255,255,.65);display:flex;align-items:center;gap:5px;white-space:nowrap}
+.pb{display:block;height:3px;border-radius:2px;background:rgba(255,255,255,.14);overflow:hidden;margin-top:2px}
+.pb i{display:block;height:100%;border-radius:2px;background:rgba(255,255,255,.9);transition:width .2s}
+.go{height:40px;min-width:74px;padding:0 20px;border-radius:20px;background:#fff;color:#000;font-size:15px;font-weight:600;flex:none}
+.go.busy{opacity:.55}
+.sp{display:inline-block;width:12px;height:12px;border-radius:50%;background:linear-gradient(#FF8F7A 0 50%,#efe9df 50%);flex:none}
+
+/* all tasks */
+#tdim{position:absolute;inset:0;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .25s}
+#tdim.on{opacity:1;pointer-events:auto}
+#tlist{position:absolute;left:16px;right:16px;bottom:52px;height:52px;border-radius:20px;background:#1f1c1d;box-shadow:0 -6px 24px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.06);overflow:hidden;transition:height .34s cubic-bezier(.2,.9,.3,1)}
+#tlist.on{height:440px}
+.th{display:flex;align-items:center;gap:10px;width:100%;height:52px;padding:0 16px;text-align:left}
+.th b{font-size:15px;font-weight:600}
+.th em{font-style:normal;font-size:12px;color:rgba(255,255,255,.55)}
+.th .chev{margin-left:auto;transition:transform .3s}
+#tlist.on .chev{transform:rotate(180deg)}
+.tb{height:calc(100% - 52px);overflow-y:auto;padding:0 10px 12px;scrollbar-width:none}
+.tb::-webkit-scrollbar{display:none}
+.tr{display:flex;align-items:center;gap:12px;min-height:64px;padding:8px 8px 8px 14px;border-radius:18px;background:#151314;margin-top:8px;transition:opacity .3s,transform .3s}
+.tr.gone{opacity:0;transform:scale(.94)}
+.tr .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.tr .tx b{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tr .tx span{font-size:12px;color:rgba(255,255,255,.6);display:flex;align-items:center;gap:5px;white-space:nowrap}
+.tr .go{height:34px;min-width:68px;font-size:14px;padding:0 16px}
+.empty{padding:28px 0;text-align:center;font-size:13px;color:rgba(255,255,255,.45)}
+
+/* reveal */
+#rv{position:absolute;inset:0;z-index:33;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,0,0,.74);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;visibility:hidden;transition:opacity .25s,visibility 0s .25s}
+#rv.on{opacity:1;visibility:visible;transition:opacity .25s}
+#rv .rays{position:absolute;left:50%;top:41%;width:560px;height:560px;margin:-280px 0 0 -280px;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(255,236,200,.13) 0 9deg,rgba(255,236,200,0) 9deg 20deg);-webkit-mask:radial-gradient(closest-side,#000 18%,transparent 100%);mask:radial-gradient(closest-side,#000 18%,transparent 100%);animation:spinR 14s linear infinite}
+#rv.rare .rays{background:repeating-conic-gradient(from 0deg,rgba(185,166,255,.22) 0 9deg,rgba(185,166,255,0) 9deg 20deg)}
+#rv.sr .rays{background:repeating-conic-gradient(from 0deg,rgba(255,206,110,.32) 0 9deg,rgba(255,206,110,0) 9deg 20deg);animation-duration:7s}
+@keyframes spinR{to{transform:rotate(360deg)}}
+#rv .rk{position:relative;font-size:11px;font-weight:600;letter-spacing:1.4px;padding:4px 10px;border-radius:9px;background:rgba(255,255,255,.14);margin-bottom:18px}
+#rv.unc .rk{background:#86CFFF;color:#000}
+#rv.rare .rk{background:#B9A6FF;color:#000}
+#rv.sr .rk{background:linear-gradient(90deg,#FFE7A8,#F4BD3E);color:#000}
+#rv .item{position:relative;width:190px;height:190px;display:flex;align-items:center;justify-content:center}
+#rv.on .item{animation:itemIn .7s cubic-bezier(.2,1.6,.4,1) both,float 3s ease-in-out .7s infinite}
+@keyframes itemIn{from{transform:scale(.2) rotate(-12deg);opacity:0}}
+@keyframes float{50%{transform:translateY(-8px)}}
+#rv .item img{width:170px;height:170px;filter:drop-shadow(0 14px 24px rgba(0,0,0,.5))}
+#rv h3{position:relative;font-size:26px;font-weight:600;margin-top:20px}
+#rv p{position:relative;font-size:13px;color:rgba(255,255,255,.6);margin-top:4px}
+#rv .btn{position:relative;margin-top:30px;height:50px;min-width:180px;border-radius:25px;background:#fff;color:#000;font-size:16px;font-weight:600}
+.ctok{width:150px;height:150px;border-radius:50%;background:radial-gradient(circle at 36% 30%,#FFF6D6,#F7CB5A 45%,#D9952A 80%,#B47420);box-shadow:0 16px 30px rgba(0,0,0,.45),inset 0 -8px 16px rgba(120,70,10,.3),inset 0 6px 10px rgba(255,255,255,.6);display:flex;align-items:center;justify-content:center}
+.skip{width:160px;height:106px;border-radius:18px;background:linear-gradient(160deg,#fbf8f2,#e6dfd2);box-shadow:0 16px 30px rgba(0,0,0,.45);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#1a1718;font-size:12px;font-weight:600;letter-spacing:1px}
+
+/* sheets */
+#dim{position:absolute;inset:0;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .25s;z-index:30}
+#dim.on{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:31;background:#1c1a1b;border-radius:28px 28px 0 0;padding:10px 20px 44px;transform:translateY(105%);visibility:hidden;transition:transform .32s cubic-bezier(.2,.9,.3,1),visibility 0s .32s}
+.sheet.on{transform:none;visibility:visible;transition:transform .32s cubic-bezier(.2,.9,.3,1)}
+.sheet .grab{width:36px;height:5px;border-radius:3px;background:rgba(255,255,255,.2);margin:0 auto 16px}
+.sheet h3{font-size:20px;font-weight:600}
+.sheet p.d{font-size:13px;color:rgba(255,255,255,.55);margin-top:4px}
+.tier{display:flex;align-items:center;gap:12px;height:62px;border-radius:18px;background:#151314;margin-top:10px;padding:0 10px 0 16px;font-size:14px}
+.tier .a{flex:1;display:flex;align-items:center;gap:6px}
+.tier .a em{font-style:normal;color:rgba(255,255,255,.45)}
+.tier .go:disabled{background:rgba(255,255,255,.1);color:rgba(255,255,255,.4)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+.st{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0 8px;border-radius:16px;background:#151314;font-size:11px;color:rgba(255,255,255,.7)}
+.st img{width:52px;height:52px}
+.st.no img{filter:brightness(0);opacity:.28}
+.st.no{color:rgba(255,255,255,.3)}
+
+#toast{position:absolute;left:50%;top:160px;transform:translate(-50%,-14px);opacity:0;z-index:40;background:rgba(43,39,40,.96);border-radius:22px;padding:9px 16px;font-size:13px;display:flex;align-items:center;gap:8px;white-space:nowrap;box-shadow:0 10px 24px rgba(0,0,0,.45);transition:opacity .25s,transform .25s;pointer-events:none}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#toast img{width:26px;height:26px}
+</style>
+</head>
+<body>
+<div id="wrap">
+<div id="phone">
+  <div class="sb"><span>9:41</span><span class="ic">
+    <svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="#fff"/><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="#fff"/><rect x="10" y="3" width="3" height="9" rx="1" fill="#fff"/><rect x="15" y="0" width="3" height="12" rx="1" fill="#fff"/></svg>
+    <svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 11.5l2.4-2.9a3.6 3.6 0 0 0-4.8 0z M2.5 5.3l1.5 1.8a6.3 6.3 0 0 1 8 0l1.5-1.8a8.6 8.6 0 0 0-11 0z M0 2.3l1.5 1.8a10.4 10.4 0 0 1 13 0L16 2.3a12.7 12.7 0 0 0-16 0z" fill="#fff"/></svg>
+    <svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="rgba(255,255,255,.4)"/><rect x="2" y="2" width="20" height="9" rx="2" fill="#fff"/><rect x="24.5" y="4.5" width="2" height="4" rx="1" fill="rgba(255,255,255,.4)"/></svg>
+  </span></div>
+  <div class="hd"><button class="bk" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h1>Rewards</h1></div>
+
+  <div id="hud">
+    <div class="cr" id="crBox"><b id="cred">120</b><span>credits</span></div>
+    <button class="chip" id="coinChip" aria-label="Coins"><i class="mc"></i><b id="coins">520</b></button>
+    <button class="chip" id="stkChip" aria-label="Stickers"><img src="r1216/b/heart.webp" alt=""><b id="stk">5/11</b></button>
+  </div>
+
+  <div id="glow"></div>
+  <svg class="m" id="domeB" viewBox="0 0 402 874">
+    <defs><radialGradient id="dg" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".02"/><stop offset=".85" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#fff" stop-opacity=".1"/></radialGradient></defs>
+    <circle cx="201" cy="306" r="140" fill="url(#dg)"/>
+  </svg>
+  <canvas id="phys"></canvas>
+  <svg class="m" id="domeF" viewBox="0 0 402 874">
+    <defs>
+      <radialGradient id="rim" cx=".5" cy=".5" r=".5"><stop offset=".86" stop-color="#fff" stop-opacity="0"/><stop offset=".96" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity=".05"/></radialGradient>
+      <linearGradient id="hl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+      <linearGradient id="lid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3435"/><stop offset="1" stop-color="#211d1e"/></linearGradient>
+      <linearGradient id="col" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b3536"/><stop offset=".5" stop-color="#2a2526"/><stop offset="1" stop-color="#1c1819"/></linearGradient>
+    </defs>
+    <circle cx="201" cy="306" r="140" fill="url(#rim)"/>
+    <ellipse cx="136" cy="246" rx="20" ry="62" transform="rotate(32 136 246)" fill="url(#hl)"/>
+    <ellipse cx="160" cy="196" rx="11" ry="6" transform="rotate(-28 160 196)" fill="#fff" fill-opacity=".45"/>
+    <ellipse cx="306" cy="344" rx="5" ry="40" transform="rotate(-24 306 344)" fill="#fff" fill-opacity=".08"/>
+    <rect x="166" y="156" width="70" height="20" rx="10" fill="url(#lid)"/>
+    <rect x="174" y="158" width="54" height="3" rx="1.5" fill="#fff" fill-opacity=".16"/>
+    <rect x="98" y="428" width="206" height="30" rx="13" fill="url(#col)"/>
+    <rect x="110" y="431" width="182" height="3" rx="1.5" fill="#fff" fill-opacity=".14"/>
+  </svg>
+  <svg class="m" id="body" viewBox="0 0 402 874">
+    <defs>
+      <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e2829"/><stop offset="1" stop-color="#191617"/></linearGradient>
+      <linearGradient id="ch" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050404"/><stop offset="1" stop-color="#151213"/></linearGradient>
+    </defs>
+    <path d="M86 474 Q86 454 106 454 L296 454 Q316 454 316 474 L328 630 Q330 658 302 658 L100 658 Q72 658 74 630 Z" fill="url(#bg)"/>
+    <rect x="104" y="458" width="194" height="3" rx="1.5" fill="#fff" fill-opacity=".1"/>
+    <rect x="92" y="480" width="5" height="140" rx="2.5" fill="#fff" fill-opacity=".05"/>
+    <rect x="151" y="598" width="100" height="44" rx="15" fill="url(#ch)"/>
+    <rect x="157" y="600" width="88" height="14" rx="7" fill="#fff" fill-opacity=".05"/>
+  </svg>
+  <div id="spins"><b id="spinN">2</b> spins · tap the knob</div>
+  <button id="knob" aria-label="Turn the knob"><i class="bar"></i><i class="cap"></i></button>
+  <div id="cap" aria-label="Open capsule"><i class="halo"></i><div class="w"><i class="half t"></i><i class="half b"></i></div></div>
+
+  <div id="next"><div class="tx"><span class="k">NEXT SPIN</span><b id="nt"></b><span class="s" id="ns"></span><em class="pb" id="npb"><i></i></em></div><button class="go" id="ngo">Go</button></div>
+
+  <div id="tdim"></div>
+  <div id="tlist"><button class="th" id="thead"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="4.5" cy="6" r="1.5" fill="#fff"/><circle cx="4.5" cy="12" r="1.5" fill="#fff"/><circle cx="4.5" cy="18" r="1.5" fill="#fff"/></svg><b>Earn spins</b><em id="tcount"></em><svg class="chev" width="18" height="18" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="tb" id="tbody"></div></div>
+
+  <canvas id="fx"></canvas>
+
+  <div id="rv"><i class="rays"></i><span class="rk" id="rk">COMMON</span><div class="item" id="ritem"></div><h3 id="rt"></h3><p id="rs"></p><button class="btn" id="rcol">Collect</button></div>
+
+  <div id="dim"></div>
+  <div class="sheet" id="exS"><div class="grab"></div><h3>Coins to credits</h3><p class="d" id="exD">Weekly max 200 credits · 0 used</p><div id="tiers"></div></div>
+  <div class="sheet" id="stS"><div class="grab"></div><h3 id="stH">Stickers</h3><p class="d">Some only come out of capsules</p><div class="grid" id="grid"></div></div>
+
+  <div id="toast"></div>
+  <div class="home"></div>
+</div>
+</div>
+<script>
+(() => {
+const W = 402, H = 874;
+const $ = s => document.querySelector(s);
+const phone = $('#phone');
+const DPR = Math.min(3, window.devicePixelRatio || 1);
+const cv = $('#phys'), cx = cv.getContext('2d'), fv = $('#fx'), fx = fv.getContext('2d');
+let S = 1, R = 1;
+
+function fit() {
+  const v = window.visualViewport, vw = v ? v.width : innerWidth, vh = v ? v.height : innerHeight;
+  const mob = vw < 560;
+  document.documentElement.classList.toggle('mob', mob);
+  let s, x, y;
+  if (mob) { const hh = H - 50; s = Math.min(vw / W, vh / hh); x = (vw - W * s) / 2; y = vh - H * s; }
+  else { s = Math.min(vw / (W + 60), vh / (H + 60), 1.2); x = (vw - W * s) / 2; y = (vh - H * s) / 2; }
+  if (v) { x += v.offsetLeft; y += v.offsetTop; }
+  S = s; phone.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${s})`;
+  R = Math.min(3, DPR * s);
+  for (const c of [cv, fv]) { c.width = Math.round(W * R); c.height = Math.round(H * R); }
+}
+addEventListener('resize', fit);
+for (const el of [phone, $('#wrap')]) el.addEventListener('scroll', () => { el.scrollTop = 0; el.scrollLeft = 0; });
+document.addEventListener('click', e => { const b = e.target.closest('button'); if (b) b.blur(); }, true);
+if (window.visualViewport) visualViewport.addEventListener('resize', fit);
+fit();
+function center(el) { const r = el.getBoundingClientRect(), p = phone.getBoundingClientRect(); return { x: (r.left + r.width / 2 - p.left) / S, y: (r.top + r.height / 2 - p.top) / S }; }
+
+/* ---------- assets ---------- */
+const BADGE = { heart: 'First like', disc: 'Disc', starb: 'Star', zap: 'Zap', pc: 'Retro PC', ghost: 'Ghost', globe: 'Globe', smile: 'Say hi', spark: 'Splash', dollar: 'Coin', mystery: 'Mystery box' };
+const IMG = {};
+for (const n in BADGE) { const im = new Image(); im.src = `r1216/b/${n}.webp`; IMG[n] = im; }
+const src = n => `r1216/b/${n}.webp`;
+const owned = new Set(['heart', 'disc', 'starb', 'zap', 'pc']);
+
+const COIN = (() => {
+  const c = document.createElement('canvas'), z = 72; c.width = c.height = z;
+  const g = c.getContext('2d'), m = z / 2;
+  g.fillStyle = '#A9681A'; g.beginPath(); g.arc(m, m, m - 1, 0, 7); g.fill();
+  let gr = g.createRadialGradient(m * .7, m * .6, 2, m, m, m);
+  gr.addColorStop(0, '#FFF2B8'); gr.addColorStop(.5, '#F6C247'); gr.addColorStop(1, '#D08A1D');
+  g.fillStyle = gr; g.beginPath(); g.arc(m, m, m - 5, 0, 7); g.fill();
+  g.fillStyle = 'rgba(176,110,22,.45)'; g.beginPath(); g.arc(m, m, m * .62, 0, 7); g.fill();
+  gr = g.createRadialGradient(m * .8, m * .7, 1, m, m, m * .6);
+  gr.addColorStop(0, '#FFE58A'); gr.addColorStop(1, '#EDB43A');
+  g.fillStyle = gr; g.beginPath(); g.arc(m, m, m * .54, 0, 7); g.fill();
+  g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.ellipse(m * .72, m * .58, m * .22, m * .12, -.6, 0, 7); g.fill();
+  return c;
+})();
+/* capsule colours: [main, deep] */
+const COLS = [['#FF8F7A', '#E0614E'], ['#B9A6FF', '#8C74E6'], ['#86CFFF', '#4FA6E0'], ['#FFC27A', '#E8963C'], ['#FF9EC7', '#E06A9C'], ['#F3EFE6', '#CFC6B5']];
+const CAPS = COLS.map(([c, d]) => {
+  const cv2 = document.createElement('canvas'), z = 96; cv2.width = cv2.height = z;
+  const g = cv2.getContext('2d'), m = z / 2, r = 46;
+  g.save(); g.beginPath(); g.arc(m, m, r, 0, 7); g.clip();
+  let gr = g.createLinearGradient(0, m, 0, z); gr.addColorStop(0, '#f8f5ef'); gr.addColorStop(1, '#cfc7ba');
+  g.fillStyle = gr; g.fillRect(0, m, z, m);
+  gr = g.createRadialGradient(m * .65, m * .4, 2, m, m * .7, r * 1.1); gr.addColorStop(0, '#fff'); gr.addColorStop(.35, c); gr.addColorStop(1, d);
+  g.fillStyle = gr; g.fillRect(0, 0, z, m);
+  g.fillStyle = 'rgba(0,0,0,.14)'; g.fillRect(0, m - 3, z, 5);
+  gr = g.createRadialGradient(m * 1.3, m * 1.4, 4, m, m, r); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.18)');
+  g.fillStyle = gr; g.fillRect(0, 0, z, z);
+  g.restore();
+  g.fillStyle = 'rgba(255,255,255,.6)'; g.beginPath(); g.ellipse(m * .66, m * .5, 13, 7, -.5, 0, 7); g.fill();
+  return cv2;
+});
+const CRED = (() => {
+  const c = document.createElement('canvas'), z = 72; c.width = c.height = z;
+  const g = c.getContext('2d'), m = z / 2;
+  const gr = g.createRadialGradient(m * .7, m * .6, 2, m, m, m); gr.addColorStop(0, '#FFF6D6'); gr.addColorStop(.5, '#F7CB5A'); gr.addColorStop(1, '#C98422');
+  g.fillStyle = gr; g.beginPath(); g.arc(m, m, m - 2, 0, 7); g.fill();
+  g.fillStyle = '#fff'; g.beginPath(); g.moveTo(m, m - 18); g.quadraticCurveTo(m + 3, m - 3, m + 18, m); g.quadraticCurveTo(m + 3, m + 3, m, m + 18); g.quadraticCurveTo(m - 3, m + 3, m - 18, m); g.quadraticCurveTo(m - 3, m - 3, m, m - 18); g.fill();
+  return c;
+})();
+const SPARK_SVG = '<svg width="64" height="64" viewBox="0 0 24 24"><path d="M12 2C12.8 7.5 16.5 11.2 22 12 16.5 12.8 12.8 16.5 12 22 11.2 16.5 7.5 12.8 2 12 7.5 11.2 11.2 7.5 12 2Z" fill="#fff"/></svg>';
+
+/* ---------- sound ---------- */
+let AC = null, lastClink = 0;
+function audio() {
+  if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
+  if (AC && AC.state === 'suspended') AC.resume();
+}
+function tone(f, d, v, type, t0) {
+  if (!AC || AC.state === 'closed') return; try { const now = AC.currentTime + (t0 || 0);
+  const o = AC.createOscillator(), g = AC.createGain(); o.type = type || 'sine'; o.frequency.value = f;
+  g.gain.setValueAtTime(.0001, now); g.gain.exponentialRampToValueAtTime(v, now + .006); g.gain.exponentialRampToValueAtTime(.0001, now + d);
+  o.connect(g).connect(AC.destination); o.start(now); o.stop(now + d + .02);
+  } catch (e) {}
+}
+function clack(v) {
+  if (!AC) return; const now = AC.currentTime; if (now - lastClink < .05) return; lastClink = now;
+  tone(500 + Math.random() * 400, .06, .02 + .05 * v, 'triangle');
+}
+function popSnd() {
+  if (!AC || AC.state === 'closed') return; try { const now = AC.currentTime, len = AC.sampleRate * .14 | 0, buf = AC.createBuffer(1, len, AC.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+  const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
+  s.buffer = buf; f.type = 'highpass'; f.frequency.value = 2000; g.gain.value = .22; s.connect(f).connect(g).connect(AC.destination); s.start(now);
+  } catch (e) {}
+  tone(880, .25, .06, 'triangle'); tone(1320, .3, .05, 'triangle', .06);
+}
+function chime() { [784, 988, 1175, 1568].forEach((f, i) => tone(f, .35, .05, 'triangle', i * .07)); }
+function fanfare() { [523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, .5, .06, 'triangle', i * .09)); }
+const vib = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
+
+/* ---------- toast ---------- */
+const toastEl = $('#toast'); let toastT = 0;
+function toast(html) { toastEl.innerHTML = html; toastEl.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('on'), 2200); }
+
+/* ---------- HUD ---------- */
+let credits = 120, coins = 520, spins = 2, weekUsed = 0;
+const credEl = $('#cred'), coinEl = $('#coins'), stkEl = $('#stk'), spinEl = $('#spinN'), spinsBox = $('#spins');
+function bumpEl(el) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); setTimeout(() => el.classList.remove('bump'), 180); }
+function paint() {
+  credEl.textContent = credits.toLocaleString('en-US');
+  coinEl.textContent = coins.toLocaleString('en-US');
+  stkEl.textContent = `${owned.size}/${Object.keys(BADGE).length}`;
+  spinEl.textContent = spins;
+  spinsBox.innerHTML = spins ? `<b id="spinN">${spins}</b> spin${spins > 1 ? 's' : ''} · tap the knob` : 'No spins left · do a task';
+  knob.classList.toggle('can', spins > 0 && !busy && !capWaiting);
+  knob.classList.toggle('off', spins === 0);
+}
+function countTo(get, set, to, el) {
+  const from = get(), t0 = performance.now();
+  const step = now => { const k = Math.min(1, (now - t0) / 700); set(Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3)))); paint(); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step); bumpEl(el);
+}
+
+/* ---------- physics: capsules in the glass dome ---------- */
+const { Engine, Bodies, Composite, Body, Events } = Matter;
+const engine = Engine.create(); engine.gravity.y = 1.1; engine.positionIterations = 8; engine.velocityIterations = 6;
+const DC = { x: 201, y: 306 }, DR = 128, CR = 22;
+const GATE = 2;
+{
+  const n = 44, seg = 2 * Math.PI * (DR + 12) / n + 6;
+  for (let i = 0; i < n; i++) {
+    const a = i / n * Math.PI * 2;
+    const gate = Math.abs(Math.atan2(Math.sin(a - Math.PI / 2), Math.cos(a - Math.PI / 2))) < .26;
+    Composite.add(engine.world, Bodies.rectangle(DC.x + Math.cos(a) * (DR + 12), DC.y + Math.sin(a) * (DR + 12), seg, 24,
+      { isStatic: true, angle: a + Math.PI / 2, friction: .05, restitution: .3, collisionFilter: { category: gate ? GATE : 1 } }));
+  }
+}
+const caps = [];
+function addCap(x, y) {
+  const b = Bodies.circle(x, y, CR, { restitution: .38, friction: .04, frictionAir: .004, density: .002, label: 'cap' });
+  b.ci = Math.random() * COLS.length | 0; Body.setAngle(b, Math.random() * 6);
+  Composite.add(engine.world, b); caps.push(b); return b;
+}
+function removeCap(b) { Composite.remove(engine.world, b); const i = caps.indexOf(b); if (i >= 0) caps.splice(i, 1); }
+for (let i = 0; i < 17; i++) addCap(DC.x + (Math.random() - .5) * 160, DC.y - 60 + (Math.random() - .5) * 110);
+for (let i = 0; i < 300; i++) Engine.update(engine, 1000 / 60);
+Events.on(engine, 'collisionStart', e => {
+  for (const p of e.pairs) {
+    const v = Math.hypot(p.bodyA.velocity.x - p.bodyB.velocity.x, p.bodyA.velocity.y - p.bodyB.velocity.y);
+    if (v > 3) clack(Math.min(1, v / 12));
+  }
+});
+
+/* ---------- knob: turn → capsules tumble → one drops out ---------- */
+const knob = $('#knob'), capEl = $('#cap');
+let busy = false, capWaiting = false, knobA = 0, falling = null, fallT = 0, nextCol = 0;
+function stir(power) {
+  for (const b of caps) Body.setVelocity(b, { x: (Math.random() - .5) * 12 * power, y: -(4 + Math.random() * 9) * power });
+}
+knob.addEventListener('click', () => {
+  audio();
+  if (busy) return;
+  if (capWaiting) { toast('Open your capsule first'); bumpEl(capEl); return; }
+  if (!spins) { toast('Do a task to get a spin'); const n = $('#next'); n.classList.remove('nudge'); void n.offsetWidth; n.classList.add('nudge'); return; }
+  busy = true; spins--; paint(); vib(10);
+  const a0 = knobA, t0 = performance.now(), D = 1100; let lastTick = 0;
+  const turn = now => {
+    const k = Math.min(1, (now - t0) / D), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+    knobA = a0 + 360 * e; knob.style.transform = `rotate(${knobA}deg)`;
+    const tick = Math.floor((knobA - a0) / 30); if (tick > lastTick) { lastTick = tick; tone(1700, .03, .035, 'square'); }
+    if (k < 1) requestAnimationFrame(turn);
+  };
+  requestAnimationFrame(turn);
+  stir(1); setTimeout(() => stir(.8), 320); setTimeout(() => stir(.5), 640);
+  setTimeout(() => {
+    /* the lowest capsule slips through the gate */
+    let low = null; for (const b of caps) if (!low || b.position.y > low.position.y) low = b;
+    low.collisionFilter.mask = 0xFFFFFFFF ^ GATE;
+    Body.setVelocity(low, { x: (DC.x - low.position.x) * .08, y: 3 });
+    falling = low; fallT = performance.now();
+  }, 1150);
+});
+function dispense(ci) {
+  falling = null; nextCol = ci;
+  const [c, d] = COLS[ci];
+  capEl.style.setProperty('--c', c); capEl.style.setProperty('--d', d);
+  capEl.className = ''; void capEl.offsetWidth; capEl.classList.add('on');
+  tone(320, .12, .08, 'triangle'); setTimeout(() => tone(260, .1, .06, 'triangle'), 180); vib(14);
+  capWaiting = true; busy = false; paint();
+  if (caps.length < 12) setTimeout(() => { for (let i = 0; i < 4; i++) addCap(DC.x + (Math.random() - .5) * 120, DC.y - 110 - i * 10); }, 600);
+}
+
+/* ---------- open the capsule: surprise ---------- */
+const SEQ = ['coins', 'sticker', 'credits'];
+let opened = 0;
+function rollPrize() {
+  let kind = SEQ[opened] || (() => { const r = Math.random(); return r < .55 ? 'coins' : r < .76 ? 'skip' : r < .93 ? 'sticker' : 'credits'; })();
+  opened++;
+  const left = Object.keys(BADGE).filter(n => !owned.has(n));
+  if (kind === 'sticker' && !left.length) kind = 'coins';
+  if (kind === 'coins') return { kind, n: [40, 50, 60, 80][Math.random() * 4 | 0] };
+  if (kind === 'sticker') return { kind, b: left.includes('ghost') ? 'ghost' : left[Math.random() * left.length | 0] };
+  if (kind === 'credits') return { kind, n: 20 };
+  return { kind: 'skip' };
+}
+const rv = $('#rv'), ritem = $('#ritem');
+let prize = null;
+capEl.addEventListener('click', () => {
+  audio();
+  if (!capWaiting || capEl.classList.contains('crack')) return;
+  capEl.classList.add('crack'); vib(12);
+  setTimeout(() => {
+    capEl.classList.add('open'); popSnd();
+    const c = center(capEl); shards(c.x, c.y, 60);
+    prize = rollPrize();
+    setTimeout(() => showPrize(prize), 260);
+  }, 380);
+});
+function showPrize(p) {
+  rv.className = '';
+  let rk = 'COMMON', t = '', s = '', item = '';
+  if (p.kind === 'coins') {
+    t = `+${p.n} coins`; s = 'Into your coins';
+    const pos = [[-38, 18], [0, 28], [38, 16], [-20, -10], [22, -8], [0, -36], [-50, -16], [52, -14]];
+    item = pos.slice(0, Math.min(8, p.n / 10)).map(([x, y], i) => `<i class="cn" style="width:62px;height:62px;left:${64 + x}px;top:${64 + y}px;z-index:${10 - i}"></i>`).join('');
+  } else if (p.kind === 'skip') {
+    rk = 'UNCOMMON'; rv.classList.add('unc'); t = 'Ad skip card'; s = 'Skip one ad in any game';
+    item = `<div class="skip"><svg width="40" height="40" viewBox="0 0 24 24"><path d="M5 6l8 6-8 6zM14 6l8 6-8 6z" fill="#1a1718"/></svg>AD SKIP</div>`;
+  } else if (p.kind === 'sticker') {
+    rk = 'RARE'; rv.classList.add('rare'); t = BADGE[p.b]; s = 'New sticker for your collection';
+    item = `<img src="${src(p.b)}" alt="">`;
+  } else {
+    rk = 'SUPER RARE'; rv.classList.add('sr'); t = `+${p.n} credits`; s = 'Lucky you · straight into credits';
+    item = `<div class="ctok">${SPARK_SVG}</div>`;
+  }
+  $('#rk').textContent = rk; $('#rt').textContent = t; $('#rs').textContent = s; ritem.innerHTML = item;
+  void rv.offsetWidth; rv.classList.add('on');
+  if (p.kind === 'credits') fanfare(); else if (p.kind === 'sticker') chime(); else tone(1046, .25, .05, 'triangle');
+  vib(p.kind === 'credits' ? [20, 40, 20] : 16);
+}
+$('#rcol').addEventListener('click', () => {
+  audio();
+  const p = prize; if (!p) return; prize = null;
+  rv.classList.remove('on');
+  capEl.className = ''; capWaiting = false; paint();
+  const from = { x: 201, y: 380 };
+  if (p.kind === 'coins') {
+    const to = center($('#coinChip'));
+    for (let k = 0; k < p.n / 10; k++) fly({ kind: 'coin', x0: from.x + (Math.random() - .5) * 60, y0: from.y + (Math.random() - .5) * 40, cx: (from.x + to.x) / 2 + (Math.random() - .5) * 80, cy: Math.min(from.y, to.y) - 60, x1: to.x, y1: to.y, dur: 620, delay: k * 70, s0: 1.4, s1: .6, rot0: 0, vr: 4, end: () => { coins += 10; paint(); bumpEl($('#coinChip')); tone(2400 + Math.random() * 800, .08, .03); } });
+  } else if (p.kind === 'sticker') {
+    const to = center($('#stkChip'));
+    fly({ kind: 'img', img: p.b, x0: from.x, y0: from.y, cx: from.x + 60, cy: 160, x1: to.x, y1: to.y, dur: 760, s0: 2.4, s1: .4, rot0: 0, vr: 1, end: () => { owned.add(p.b); $('#stkChip img').src = src(p.b); paint(); bumpEl($('#stkChip')); chime(); toast(`<img src="${src(p.b)}" alt="">New sticker · ${BADGE[p.b]}`); } });
+  } else if (p.kind === 'credits') {
+    const to = center(credEl);
+    fly({ kind: 'cred', x0: from.x, y0: from.y, cx: 120, cy: 200, x1: to.x, y1: to.y, dur: 760, s0: 2, s1: .5, rot0: 0, vr: 2, end: () => { countTo(() => credits, v => { credits = v; }, credits + p.n, $('#crBox')); fanfare(); } });
+  } else toast('+1 ad skip card · use it in any game');
+});
+
+/* ---------- earn spins: tasks ---------- */
+const TASKS = [
+  { title: 'Daily check-in', note: 'Day 2 of 7', spins: 1, st: 'ready' },
+  { title: 'Play 5 min today', spins: 1, st: 'progress', prog: .24, tot: 300, rec: 1 },
+  { title: 'Try 2 different games', spins: 1, st: 'progress', prog: .5, n: 2, rec: 2 },
+  { title: 'Arcade relay', spins: 2, st: 'progress', prog: .34, n: 3, rec: 3 },
+  { title: 'Beat your best 10 times', spins: 2, st: 'progress', prog: .7, n: 10, rec: 4 },
+  { title: 'Reach Top 10 in a game', spins: 3, st: 'progress', prog: .1, step: 'Best #24', rec: 5 },
+];
+const fmt = v => `${Math.floor(v / 60)}:${String(Math.floor(v % 60)).padStart(2, '0')}`;
+function stepOf(t) {
+  if (t.st === 'ready') return 'Ready';
+  if (t.tot) return `${fmt(t.prog * t.tot)}/${fmt(t.tot)}`;
+  if (t.n) return `${Math.floor(t.prog * t.n + 1e-6)}/${t.n}`;
+  return t.note || t.step || '';
+}
+const spinTxt = t => `<i class="sp"></i>+${t.spins} spin${t.spins > 1 ? 's' : ''}`;
+let next = null;
+function pickNext() {
+  const r = TASKS.find(t => t.st === 'ready' && !t.busy); if (r) return r;
+  if (next && TASKS.includes(next) && next.st !== 'done') return next;
+  let best = null; for (const t of TASKS) if (t.st === 'progress' && (!best || t.rec < best.rec)) best = t;
+  return best;
+}
+const ngo = $('#ngo');
+function renderNext() {
+  next = pickNext();
+  const box = $('#next');
+  if (!next) { box.style.opacity = .5; $('#nt').textContent = 'All done for today'; $('#ns').textContent = 'New tasks tomorrow'; $('#npb').style.display = 'none'; ngo.style.display = 'none'; return; }
+  $('#nt').textContent = next.busy ? 'Playing…' : next.title;
+  $('#ns').innerHTML = `${spinTxt(next)} · ${stepOf(next)}`;
+  $('#npb').style.display = next.st === 'progress' ? '' : 'none';
+  $('#npb i').style.width = (next.prog * 100).toFixed(1) + '%';
+  ngo.textContent = next.st === 'ready' ? 'Claim' : next.busy ? 'Playing' : 'Go';
+  ngo.classList.toggle('busy', !!next.busy);
+}
+ngo.addEventListener('click', () => { audio(); if (next) act(next, ngo); });
+function act(t, btn) {
+  if (t.busy) return;
+  if (t.st === 'ready') return claim(t, btn);
+  if (t.st === 'progress') return play(t);
+}
+function play(t) {
+  t.busy = true; renderNext(); if (listOpen) renderList();
+  const p0 = t.prog, t0 = performance.now();
+  const step = now => {
+    const k = Math.min(1, (now - t0) / 1400); t.prog = p0 + (1 - p0) * (1 - Math.pow(1 - k, 2));
+    if (t === next) { $('#npb i').style.width = (t.prog * 100).toFixed(1) + '%'; $('#ns').innerHTML = `${spinTxt(t)} · ${stepOf(t)}`; }
+    if (k < 1) return requestAnimationFrame(step);
+    t.prog = 1; t.st = 'ready'; t.busy = false; renderNext(); updList(); tone(1046, .2, .05, 'triangle'); vib(8);
+  };
+  requestAnimationFrame(step);
+}
+function claim(t, btn) {
+  t.busy = true;
+  const from = center(btn), to = center(spinsBox);
+  for (let k = 0; k < t.spins; k++) fly({ kind: 'cap', ci: (k + TASKS.indexOf(t)) % COLS.length, x0: from.x, y0: from.y, cx: (from.x + to.x) / 2 + 60, cy: Math.min(from.y, to.y) - 40, x1: to.x, y1: to.y, dur: 640, delay: k * 120, s0: 1, s1: .7, rot0: 0, vr: 5,
+    end: () => { spins++; paint(); bumpEl(spinsBox); tone(1320, .12, .05, 'triangle'); } });
+  popSnd(); vib(10);
+  /* finished tasks leave the list */
+  setTimeout(() => {
+    t.st = 'done'; t.busy = false;
+    const i = TASKS.indexOf(t); if (i >= 0) TASKS.splice(i, 1);
+    renderNext(); updList();
+  }, 360);
+}
+
+/* list */
+const tlist = $('#tlist'), tbody = $('#tbody'), tdim = $('#tdim');
+let listOpen = false;
+function updList() {
+  const rn = TASKS.filter(t => t.st === 'ready').length;
+  $('#tcount').textContent = rn ? `${rn} ready to claim` : `${TASKS.length} tasks`;
+  if (listOpen) renderList();
+}
+function renderList() {
+  tbody.innerHTML = '';
+  if (!TASKS.length) { tbody.innerHTML = '<div class="empty">All done · new tasks tomorrow</div>'; return; }
+  const list = TASKS.slice().sort((a, b) => (a.st === 'ready' ? 0 : 1) - (b.st === 'ready' ? 0 : 1));
+  for (const t of list) {
+    const row = document.createElement('div'); row.className = 'tr';
+    row.innerHTML = `<div class="tx"><b>${t.busy && t.st === 'progress' ? 'Playing…' : t.title}</b><span>${spinTxt(t)} · ${stepOf(t)}</span>${t.st === 'progress' ? `<em class="pb"><i style="width:${(t.prog * 100).toFixed(1)}%"></i></em>` : ''}</div><button class="go${t.busy ? ' busy' : ''}">${t.st === 'ready' ? 'Claim' : 'Go'}</button>`;
+    const b = row.querySelector('.go');
+    b.addEventListener('click', () => {
+      audio(); if (t.busy) return;
+      if (t.st === 'ready') { row.classList.add('gone'); claim(t, b); }
+      else { closeList(); setTimeout(() => { next = t; renderNext(); play(t); }, 300); }
+    });
+    tbody.appendChild(row);
+  }
+}
+function openList() { listOpen = true; renderList(); tlist.classList.add('on'); tdim.classList.add('on'); }
+function closeList() { listOpen = false; tlist.classList.remove('on'); tdim.classList.remove('on'); }
+$('#thead').addEventListener('click', () => { audio(); listOpen ? closeList() : openList(); });
+tdim.addEventListener('click', closeList);
+
+/* ---------- sheets: coins → credits, sticker book ---------- */
+const dim = $('#dim'), exS = $('#exS'), stS = $('#stS');
+function closeSheets() { dim.classList.remove('on'); exS.classList.remove('on'); stS.classList.remove('on'); }
+dim.addEventListener('click', closeSheets);
+const TIERS = [[500, 50], [1000, 100], [2000, 200]];
+function renderTiers() {
+  $('#exD').textContent = `Weekly max 200 credits · ${weekUsed} used`;
+  const box = $('#tiers'); box.innerHTML = '';
+  TIERS.forEach(([c, cr]) => {
+    const row = document.createElement('div'); row.className = 'tier';
+    const ok = coins >= c && weekUsed + cr <= 200;
+    row.innerHTML = `<div class="a"><i class="mc"></i>${c.toLocaleString('en-US')} <em>→</em> <b>${cr} credits</b></div><button class="go"${ok ? '' : ' disabled'}>Get</button>`;
+    row.querySelector('.go').addEventListener('click', () => {
+      if (!ok) return; audio(); closeSheets(); weekUsed += cr;
+      countTo(() => coins, v => { coins = v; }, coins - c, $('#coinChip'));
+      setTimeout(() => { countTo(() => credits, v => { credits = v; }, credits + cr, $('#crBox')); chime(); }, 350);
+    });
+    box.appendChild(row);
+  });
+}
+$('#coinChip').addEventListener('click', () => { audio(); renderTiers(); dim.classList.add('on'); exS.classList.add('on'); });
+$('#stkChip').addEventListener('click', () => {
+  audio();
+  $('#stH').textContent = `Stickers ${owned.size}/${Object.keys(BADGE).length}`;
+  $('#grid').innerHTML = Object.keys(BADGE).map(n => `<div class="st${owned.has(n) ? '' : ' no'}"><img src="${src(n)}" alt="">${owned.has(n) ? BADGE[n] : '???'}</div>`).join('');
+  dim.classList.add('on'); stS.classList.add('on');
+});
+
+/* ---------- fx ---------- */
+const flyers = [], parts = [];
+function fly(o) { o.t0 = performance.now() + (o.delay || 0); flyers.push(o); }
+function shards(x, y, d) {
+  for (let i = 0; i < 20; i++) {
+    const a = Math.random() * Math.PI * 2, sp = 2 + Math.random() * 5;
+    parts.push({ x: x + Math.cos(a) * d * .3, y: y + Math.sin(a) * d * .3, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 2.5, life: 1, sz: 3 + Math.random() * 7, rot: Math.random() * 6, vr: (Math.random() - .5) * .5, c: i % 3 ? '255,255,255' : '255,206,110' });
+  }
+}
+
+/* ---------- loop ---------- */
+let last = performance.now();
+function frame(now) {
+  last = now;
+  Engine.update(engine, 1000 / 60);
+  if (falling) {
+    if (falling.position.y > DC.y + DR + 34 || now - fallT > 1500) { const ci = falling.ci; removeCap(falling); dispense(ci); }
+  }
+  cx.setTransform(R, 0, 0, R, 0, 0); cx.clearRect(0, 0, W, H);
+  for (const b of caps) {
+    cx.save(); cx.translate(b.position.x, b.position.y); cx.rotate(b.angle);
+    cx.drawImage(CAPS[b.ci], -CR - 1, -CR - 1, CR * 2 + 2, CR * 2 + 2); cx.restore();
+  }
+  fx.setTransform(R, 0, 0, R, 0, 0); fx.clearRect(0, 0, W, H);
+  for (let i = flyers.length - 1; i >= 0; i--) {
+    const f = flyers[i], t = (now - f.t0) / f.dur;
+    if (t < 0) continue;
+    if (t >= 1) { flyers.splice(i, 1); f.end && f.end(); continue; }
+    const e = 1 - Math.pow(1 - t, 2), u = 1 - e;
+    const x = u * u * f.x0 + 2 * u * e * f.cx + e * e * f.x1, y = u * u * f.y0 + 2 * u * e * f.cy + e * e * f.y1;
+    const sc = f.s0 + (f.s1 - f.s0) * e;
+    fx.save(); fx.translate(x, y); fx.rotate(f.rot0 + f.vr * t); fx.scale(sc, sc);
+    if (f.kind === 'coin') fx.drawImage(COIN, -11, -11, 22, 22);
+    else if (f.kind === 'cap') fx.drawImage(CAPS[f.ci], -12, -12, 24, 24);
+    else if (f.kind === 'cred') { fx.shadowColor = 'rgba(255,206,110,.8)'; fx.shadowBlur = 20; fx.drawImage(CRED, -18, -18, 36, 36); }
+    else { const im = IMG[f.img]; if (im.complete) { fx.shadowColor = 'rgba(255,214,140,.6)'; fx.shadowBlur = 18; fx.drawImage(im, -30, -30, 60, 60); } }
+    fx.restore();
+  }
+  for (let i = parts.length - 1; i >= 0; i--) {
+    const p = parts[i]; p.x += p.vx; p.y += p.vy; p.vy += .28; p.rot += p.vr; p.life -= .028;
+    if (p.life <= 0) { parts.splice(i, 1); continue; }
+    fx.save(); fx.translate(p.x, p.y); fx.rotate(p.rot); fx.fillStyle = `rgba(${p.c},${(p.life * .8).toFixed(3)})`;
+    fx.beginPath(); fx.moveTo(-p.sz / 2, p.sz / 3); fx.lineTo(p.sz / 2, p.sz / 2); fx.lineTo(0, -p.sz / 2); fx.closePath(); fx.fill(); fx.restore();
+  }
+  requestAnimationFrame(frame);
+}
+paint(); renderNext(); updList();
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

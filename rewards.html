@@ -22,12 +22,14 @@ iframe.on{display:block}
 <div id="sw" role="tablist">
   <button data-v="a" role="tab" aria-label="A, jar below">A</button>
   <button data-v="b" role="tab" aria-label="B, jar on top">B</button>
+  <button data-v="c" role="tab" aria-label="C, capsule machine">C</button>
 </div>
 <iframe id="fa" title="Rewards A" data-src="rewards-1216.html"></iframe>
 <iframe id="fb" title="Rewards B" data-src="rewards-1216b.html"></iframe>
+<iframe id="fc" title="Rewards C" data-src="rewards-1216c.html"></iframe>
 <script>
-const V = '8';
-const frames = { a: document.getElementById('fa'), b: document.getElementById('fb') };
+const V = '9';
+const frames = { a: document.getElementById('fa'), b: document.getElementById('fb'), c: document.getElementById('fc') };
 const btns = [...document.querySelectorAll('#sw button')];
 function show(v) {
   if (!frames[v]) v = 'a';
