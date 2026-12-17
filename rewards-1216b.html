@@ -65,8 +65,17 @@ svg.jar{position:absolute;left:0;top:0;width:402px;height:874px;pointer-events:n
 .day .og{width:40px;height:40px}
 .day i{font-style:normal;font-size:11px;color:rgba(255,255,255,.5);white-space:nowrap}
 .day.today i{color:#fff;font-weight:600}
-#rows{position:absolute;left:0;right:0;top:158px}
-.row{position:absolute;left:16px;right:16px;height:64px;border-radius:20px;background:#151314;display:flex;align-items:center;padding:0 12px 0 16px;gap:10px;transition:transform .35s cubic-bezier(.2,.9,.3,1),opacity .3s}
+#rows{position:absolute;left:0;right:0;top:180px}
+.seg{position:absolute;left:16px;right:16px;top:128px;height:40px;border-radius:14px;background:#151314;display:flex;padding:4px}
+.seg button{flex:1;border-radius:10px;font-size:14px;font-weight:500;color:rgba(255,255,255,.55);transition:background .2s,color .2s}
+.seg button.on{background:#302b2c;color:#fff}
+.seg button span{position:relative}
+.seg .rd{display:none;position:absolute;right:-9px;top:1px;width:6px;height:6px;border-radius:50%;background:#FF4D3D}
+.seg button.has .rd{display:block}
+.row.done{opacity:.45}
+.row .sub .st{color:rgba(255,255,255,.38)}
+.mk{display:inline-block;width:14px;height:10px;border-radius:2px;background:linear-gradient(90deg,#D7F75B 0 32%,#F3EFE6 32%);flex:none}
+.row{position:absolute;left:16px;right:16px;height:60px;border-radius:20px;background:#151314;display:flex;align-items:center;padding:0 12px 0 16px;gap:10px;transition:transform .35s cubic-bezier(.2,.9,.3,1),opacity .3s}
 .row.out{transform:translateX(-110%);opacity:0}
 .row.in{transform:translateX(110%);opacity:0}
 .row .tx{flex:1;min-width:0}
@@ -144,9 +153,9 @@ svg.jar{position:absolute;left:0;top:0;width:402px;height:874px;pointer-events:n
   <div id="label"><div class="n" id="lcred">120</div><div class="u">credits</div><div class="k"><i class="mc"></i><span id="lcoins">400</span> coins</div></div>
   <div id="jarhit" aria-label="Coin jar"></div>
   <div id="lower">
-    <div class="sec" style="top:0"><b>Streak</b><span>Day 3 of 7</span></div>
+    <div class="sec" style="top:0"><b>Streak</b><span>Day 2 of 7</span></div>
     <div id="streak"></div>
-    <div class="sec" style="top:128px"><b>Today</b><span id="tleft"></span></div>
+    <div class="seg" id="seg"><button class="on" data-t="tasks"><span>Tasks<i class="rd"></i></span></button><button data-t="playtime"><span>Playtime<i class="rd"></i></span></button><button data-t="challenges"><span>Challenges<i class="rd"></i></span></button></div>
     <div id="rows"></div>
   </div>
   <canvas id="fx"></canvas>
@@ -191,7 +200,7 @@ document.addEventListener('click', e => { const b = e.target.closest('button'); 
 fit();
 
 /* ---------- assets ---------- */
-const BADGE = { heart: 'First like', disc: 'Disc', starb: 'Explorer', mystery: 'Lucky box', zap: 'On a roll', pc: 'Studio Pro', smile: 'Say hi', globe: 'World wanderer', ghost: 'Night owl', dollar: 'Big saver', spark: 'Spark' };
+const BADGE = { heart: 'First like', disc: 'Disc', starb: 'Star', mystery: 'Mystery box', zap: 'Zap', pc: 'Retro PC', smile: 'Say hi', globe: 'Globe', ghost: 'Ghost', dollar: 'Coin', spark: 'Splash' };
 const IMG = {};
 for (const n in BADGE) { const im = new Image(); im.src = `r1216/b/${n}.webp`; IMG[n] = im; }
 const src = n => `r1216/b/${n}.webp`;
@@ -210,6 +219,19 @@ const COIN = (() => {
   g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.ellipse(m * .72, m * .58, m * .22, m * .12, -.6, 0, 7); g.fill();
   return c;
 })();
+
+const CARD = (() => {
+  const c = document.createElement('canvas'); c.width = 108; c.height = 72; const g = c.getContext('2d');
+  const rr = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+  rr(3, 3, 102, 66, 12); g.fillStyle = '#F3EFE6'; g.fill();
+  g.save(); rr(3, 3, 102, 66, 12); g.clip(); g.fillStyle = '#D7F75B'; g.fillRect(3, 3, 26, 66); g.restore();
+  g.fillStyle = '#111';
+  g.beginPath(); g.moveTo(46, 22); g.lineTo(62, 36); g.lineTo(46, 50); g.closePath(); g.fill();
+  g.beginPath(); g.moveTo(62, 22); g.lineTo(78, 36); g.lineTo(62, 50); g.closePath(); g.fill();
+  g.fillRect(80, 22, 5, 28);
+  return c;
+})();
+const CARD_URL = CARD.toDataURL();
 
 /* ---------- sound ---------- */
 let AC = null, lastClink = 0;
@@ -269,6 +291,13 @@ function addBadge(n, x, y, vy) {
   if (vy) Body.setVelocity(b, { x: (Math.random() - .5) * 1.5, y: vy });
   Composite.add(engine.world, b); items.push(b); return b;
 }
+function addCard(x, y, vy) {
+  if (items.length > 130) return;
+  const b = Bodies.rectangle(x, y, 34, 23, { chamfer: { radius: 4 }, restitution: .15, friction: .4, frictionAir: .01, density: .002, label: 'card' });
+  Body.setAngle(b, (Math.random() - .5) * 1.5);
+  if (vy) Body.setVelocity(b, { x: (Math.random() - .5) * 1.5, y: vy });
+  Composite.add(engine.world, b); items.push(b); return b;
+}
 function removeItem(b) { Composite.remove(engine.world, b); const i = items.indexOf(b); if (i >= 0) items.splice(i, 1); }
 Events.on(engine, 'collisionStart', e => {
   for (const p of e.pairs) {
@@ -310,7 +339,7 @@ function shards(x, y, d) {
 }
 /* throw rewards up from (x,y) into the jar mouth */
 function throwReward(x, y, rw) {
-  const n = Math.round(rw.coins / 10);
+  const n = Math.round((rw.coins || 0) / 10);
   for (let k = 0; k < n; k++) {
     const tx = IN_L + 26 + Math.random() * (IN_R - IN_L - 52);
     fly({ kind: 'coin', x0: x + (Math.random() - .5) * 14, y0: y + (Math.random() - .5) * 14, cx: (x + tx) / 2 + (Math.random() - .5) * 60, cy: -50 + Math.random() * 30, x1: tx, y1: TOP - 2,
@@ -324,6 +353,12 @@ function throwReward(x, y, rw) {
       dur: 1100, delay: n * 70 + 180, ease: t => t, s0: 1.7, s1: .9, rot0: 0, vr: 3,
       end: () => { addBadge(b, tx, TOP + 6, 4); chime(); vib(20); toast(`<img src="${src(b)}" alt="">New badge · ${BADGE[b]}`); } });
   }
+  for (let k = 0; k < (rw.cards || 0); k++) {
+    const tx = 150 + Math.random() * 100;
+    fly({ kind: 'card', x0: x, y0: y, cx: (x + tx) / 2 + (Math.random() - .5) * 40, cy: -70 + Math.random() * 20, x1: tx, y1: TOP - 6,
+      dur: 900, delay: n * 70 + k * 160 + 80, ease: t => t, s0: 1.5, s1: 1, rot0: 0, vr: 5 + Math.random() * 3,
+      end: () => { addCard(tx, TOP + 6, 4); tone(1480, .18, .05, 'triangle'); vib(10); toast(`<img src="${CARD_URL}" style="width:30px;height:20px" alt="">+1 ad skip card`); } });
+  }
   return n;
 }
 function lockedReward(rw) {
@@ -331,7 +366,7 @@ function lockedReward(rw) {
     const left = ['mystery', 'globe', 'dollar', 'spark', 'ghost'].filter(n => !owned.has(n));
     return Math.random() < .55 && left.length ? { coins: 20, badge: left[Math.random() * left.length | 0] } : { coins: 30 };
   }
-  if (rw.badge && owned.has(rw.badge)) return { coins: rw.coins };
+  if (rw.badge && owned.has(rw.badge)) return { coins: rw.coins, cards: rw.cards };
   return rw;
 }
 
@@ -343,7 +378,10 @@ function orbInner(rw, d, state) {
   if (rw.mystery) pv = `<b class="q" style="font-size:${d * .46}px">?</b>`;
   else {
     const c = Math.round(d * .3), m = d / 2;
-    if (rw.badge) {
+    if (rw.cards && !rw.coins) {
+      const w = Math.round(d * .62), h = Math.round(w * .66);
+      pv = `<img src="${CARD_URL}" style="width:${w}px;height:${h}px;left:${m - w / 2}px;top:${m - h / 2}px;transform:rotate(-12deg)">`;
+    } else if (rw.badge) {
       const w = Math.round(d * .62);
       pv = `<img src="${src(rw.badge)}" style="width:${w}px;height:${w}px;left:${m - w / 2 - 3}px;top:${m - w / 2 - 3}px">`;
     } else {
@@ -364,9 +402,9 @@ function center(el) {
 
 /* ---------- streak ---------- */
 const DAYS = [
-  { r: { coins: 20 }, st: 'done' }, { r: { coins: 30 }, st: 'done' }, { r: { coins: 50 }, st: 'ready' },
+  { r: { coins: 0 }, st: 'done' }, { r: { coins: 45 }, st: 'ready' }, { r: { coins: 50 }, st: 'locked' },
   { r: { coins: 55 }, st: 'locked' }, { r: { coins: 65 }, st: 'locked' }, { r: { coins: 80 }, st: 'locked' },
-  { r: { coins: 100, badge: 'mystery' }, st: 'locked' },
+  { r: { coins: 120, badge: 'mystery' }, st: 'locked' },
 ];
 const streakEl = $('#streak');
 function renderStreak() {
@@ -374,7 +412,7 @@ function renderStreak() {
   DAYS.forEach((dd, i) => {
     const el = document.createElement('div');
     el.className = 'day' + (dd.st === 'ready' ? ' today' : '');
-    const lab = dd.st === 'ready' ? 'Today' : dd.st === 'done' ? `Day ${i + 1}` : dd.tomorrow ? 'Tomorrow' : (dd.r.badge ? 'Badge' : `+${dd.r.coins}`);
+    const lab = dd.st === 'ready' ? 'Today' : dd.st === 'done' ? `Day ${i + 1}` : dd.tomorrow ? 'Tomorrow' : `+${dd.r.coins}`;
     el.innerHTML = `<div class="og ${dd.st}">${orbInner(dd.r, 40, dd.st)}</div><i>${lab}</i>`;
     el.addEventListener('click', () => {
       audio();
@@ -384,66 +422,85 @@ function renderStreak() {
         popOrb(og, () => {
           shards(c.x, c.y, 40);
           throwReward(c.x, c.y, lockedReward(dd.r));
-          setTimeout(() => { dd.st = 'done'; DAYS[i + 1] && (DAYS[i + 1].tomorrow = true); renderStreak(); }, 700);
+          setTimeout(() => { dd.st = 'done'; if (DAYS[i + 1]) DAYS[i + 1].tomorrow = true; renderStreak(); }, 700);
         });
-      } else if (dd.st === 'locked') toast(dd.tomorrow ? `Come back tomorrow for +${dd.r.coins}` : `Day ${i + 1} · ${dd.r.badge ? 'a badge + 100' : '+' + dd.r.coins}`);
+      } else if (dd.st === 'locked') toast(dd.tomorrow ? `Come back tomorrow for +${dd.r.coins}` : `Day ${i + 1} · +${dd.r.coins}${dd.r.badge ? ' and a badge' : ''}`);
     });
     streakEl.appendChild(el);
   });
 }
 renderStreak();
 
-/* ---------- tasks ---------- */
-const ROW_Y = [0, 72, 144, 216];
-const tasks = [
-  { title: 'Play 50 games', r: { coins: 100, badge: 'starb' }, st: 'ready', prog: 1 },
-  { title: 'Lucky drop', r: { mystery: true, coins: 0 }, st: 'ready', prog: 1, note: 'Coins or a badge' },
-  { title: 'Playtime', r: { coins: 10 }, st: 'auto', prog: .3, note: '+10 every 30s' },
-  { title: 'Play 5 min', r: { coins: 80 }, st: 'progress', prog: .6, step: '3/5 min' },
-];
-const POOL = [
-  { title: 'Beat your best', r: { coins: 100, badge: 'zap' }, prog: 0, step: '0/1' },
-  { title: 'Try 2 new games', r: { coins: 50 }, prog: .5, step: '1/2' },
-  { title: 'Make a game in Studio', r: { coins: 100, badge: 'pc' }, prog: 0, step: '0/1' },
-  { title: 'Lucky drop', r: { mystery: true, coins: 0 }, st: 'ready', prog: 1, note: 'Coins or a badge' },
-  { title: 'Like 3 games', r: { coins: 30 }, prog: .34, step: '1/3' },
-  { title: 'Play with a friend', r: { coins: 60, badge: 'smile' }, prog: 0, step: '0/1' },
-  { title: 'Late-night round', r: { coins: 40, badge: 'ghost' }, prog: 0, step: '0/1' },
-  { title: 'Explore 3 worlds', r: { coins: 50, badge: 'globe' }, prog: .34, step: '1/3' },
-];
-let poolI = 0;
-const rowsEl = $('#rows'), rowEls = [];
+/* ---------- Tasks / Playtime / Challenges (content from the Figma Earn screens) ---------- */
+const TABS = {
+  tasks: [
+    { title: 'Try 2 different games', r: { coins: 50 }, st: 'ready', prog: 1, step: '2/2' },
+    { title: 'Arcade relay', r: { cards: 1 }, st: 'progress', prog: .34, step: '1/3', fin: '3/3' },
+    { title: 'Comeback round', r: { cards: 2 }, st: 'progress', prog: 0, step: '0/3', fin: '3/3' },
+  ],
+  playtime: [
+    { title: 'Played today · 1:12', r: { coins: 10 }, st: 'auto', auto: true, prog: .4, note: '+10 every 30s' },
+    { title: 'Play 1 min today', r: { coins: 40 }, st: 'ready', prog: 1, step: '1:00/1:00' },
+    { title: 'Play 5 min today', r: { coins: 80 }, st: 'progress', prog: .24, step: '1:12/5:00', fin: '5:00/5:00' },
+    { title: 'Play 15 min today', r: { coins: 150 }, st: 'progress', prog: .08, step: '1:12/15:00', fin: '15:00/15:00' },
+  ],
+  challenges: [
+    { title: 'Reach Top 10 in a game', r: { coins: 200, badge: 'starb' }, st: 'ready', prog: 1, step: '#3' },
+    { title: 'Beat your best 10 times', r: { coins: 100, badge: 'zap' }, st: 'progress', prog: .7, step: '7/10', fin: '10/10' },
+    { title: 'Play 100 different games', r: { coins: 500, badge: 'globe' }, st: 'progress', prog: .52, step: '52/100', fin: '100/100' },
+  ],
+};
+let cur = 'tasks';
+const rowsEl = $('#rows');
+let rowEls = [];
+const ROW_Y = [0, 68, 136, 204];
+function rewardText(r) {
+  const p = [];
+  if (r.mystery) p.push('<i class="mc"></i>Coins or a badge');
+  if (r.coins) p.push(`<i class="mc"></i>+${r.coins}`);
+  if (r.cards) p.push(`<i class="mk"></i>+${r.cards} ad skip card${r.cards > 1 ? 's' : ''}`);
+  if (r.badge) p.push('<i class="mb"></i>Badge');
+  return p.join(' ');
+}
 function subOf(t) {
   if (t.note) return `<i class="mc"></i>${t.note}`;
-  let s = `<i class="mc"></i>+${t.r.coins}`;
-  if (t.r.badge) s += ` <i class="mb"></i>Badge`;
-  if (t.st === 'progress') s += ` · ${t.step}`;
-  return s;
+  return rewardText(t.r) + (t.step ? ` <span class="st">${t.step}</span>` : '');
 }
 function renderRow(i, enter) {
-  const t = tasks[i];
+  const t = TABS[cur][i];
   const el = document.createElement('div');
-  el.className = 'row' + (enter ? ' in' : '');
+  el.className = 'row' + (t.st === 'done' ? ' done' : '') + (enter ? ' in' : '');
   el.style.top = ROW_Y[i] + 'px';
+  if (enter) el.style.transitionDelay = i * 40 + 'ms';
   const showBar = t.st === 'progress' || t.st === 'auto';
+  const og = t.st === 'done' ? 'done' : t.st === 'ready' ? 'ready' : 'locked';
   el.innerHTML = `<div class="tx"><b>${t.title}</b><span class="sub">${subOf(t)}</span>${showBar ? `<div class="bar"><i style="width:${(t.prog * 100).toFixed(1)}%"></i></div>` : ''}</div>
-    ${t.st === 'progress' ? '<button class="go">Go</button>' : ''}<div class="og ${t.st === 'ready' ? 'ready' : 'locked'}">${orbInner(t.r, 44, t.st === 'ready' ? 'ready' : 'locked')}</div>`;
+    ${t.st === 'progress' ? '<button class="go">Go</button>' : ''}<div class="og ${og}">${orbInner(t.r, 44, og)}</div>`;
   el.addEventListener('click', e => tapRow(i, e));
   if (rowEls[i]) rowEls[i].remove();
   rowsEl.appendChild(el); rowEls[i] = el;
   t.barEl = el.querySelector('.bar i');
   if (enter) requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove('in')));
 }
-tasks.forEach((t, i) => renderRow(i));
-function updLeft() { $('#tleft').textContent = `${tasks.filter(t => t.st === 'ready').length} ready to open`; }
-updLeft();
+function renderRows(anim) {
+  for (const k in TABS) TABS[k].forEach(t => { t.barEl = null; });
+  rowsEl.innerHTML = ''; rowEls = [];
+  TABS[cur].forEach((t, i) => renderRow(i, anim));
+}
+const segBtns = [...document.querySelectorAll('#seg button')];
+function updDots() { segBtns.forEach(b => b.classList.toggle('has', TABS[b.dataset.t].some(t => t.st === 'ready'))); }
+segBtns.forEach(b => b.addEventListener('click', () => {
+  audio(); if (cur === b.dataset.t) return;
+  cur = b.dataset.t; segBtns.forEach(x => x.classList.toggle('on', x === b)); renderRows(true);
+}));
+renderRows(); updDots();
 
 function tapRow(i, e) {
   audio();
-  const t = tasks[i], el = rowEls[i];
+  const list = cur, t = TABS[list][i];
   if (t.busy) return;
-  if (t.st === 'ready' && e.target.closest('.og')) return openRow(i);
   if (t.st === 'ready') return openRow(i);
+  if (t.st === 'done') return toast('Done · resets in 8h 12m');
   if (t.st === 'auto') return toast('Keep playing · +10 every 30 seconds');
   if (t.st === 'progress') {
     if (!e.target.closest('.go')) return toast(`${t.step} · tap Go to play`);
@@ -453,32 +510,24 @@ function tapRow(i, e) {
       const k = Math.min(1, (now - t0) / 900); t.prog = p0 + (1 - p0) * (1 - Math.pow(1 - k, 2));
       if (t.barEl) t.barEl.style.width = (t.prog * 100).toFixed(1) + '%';
       if (k < 1) requestAnimationFrame(step);
-      else { t.st = 'ready'; t.busy = false; renderRow(i); updLeft(); tone(1046, .2, .05, 'triangle'); }
+      else { t.st = 'ready'; t.busy = false; if (t.fin) t.step = t.fin; if (cur === list) renderRow(i); updDots(); tone(1046, .2, .05, 'triangle'); }
     };
     requestAnimationFrame(step);
   }
 }
 function openRow(i) {
-  const t = tasks[i], el = rowEls[i]; t.busy = true;
+  const list = cur, t = TABS[list][i], el = rowEls[i]; t.busy = true;
   const og = el.querySelector('.og'), c = center(og);
   popOrb(og, () => {
     shards(c.x, c.y, 44);
-    const n = throwReward(c.x, c.y, lockedReward(t.r));
+    throwReward(c.x, c.y, lockedReward(t.r));
     setTimeout(() => {
-      el.classList.add('out');
-      setTimeout(() => refill(i), 360);
-    }, 500 + n * 40);
+      t.busy = false;
+      if (t.auto) { t.st = 'auto'; t.prog = 0; } else t.st = 'done';
+      if (cur === list) renderRow(i);
+      updDots();
+    }, 650);
   });
-}
-function refill(i) {
-  const old = tasks[i]; let nt;
-  if (old.st === 'ready' && old.title === 'Playtime') nt = { title: 'Playtime', r: { coins: 10 }, st: 'auto', prog: 0, note: '+10 every 30s' };
-  else {
-    let p, guard = 0;
-    do { p = POOL[poolI++ % POOL.length]; guard++; } while (guard < 20 && (tasks.some(x => x.title === p.title) || (p.r.badge && owned.has(p.r.badge))));
-    nt = JSON.parse(JSON.stringify(p)); if (!nt.st) nt.st = 'progress';
-  }
-  tasks[i] = nt; renderRow(i, true); updLeft();
 }
 
 /* ---------- jar: badge card or exchange sheet ---------- */
@@ -487,7 +536,7 @@ $('#jarhit').addEventListener('click', e => {
   audio();
   const r = phone.getBoundingClientRect(), px = (e.clientX - r.left) / S, py = (e.clientY - r.top) / S;
   let hit = null, best = 32;
-  for (const b of items) if (b.label === 'badge') { const dd = Math.hypot(b.position.x - px, b.position.y - py); if (dd < best) { best = dd; hit = b; } }
+  for (const b of items) if (b.label === 'badge' || b.label === 'card') { const dd = Math.hypot(b.position.x - px, b.position.y - py); if (dd < best) { best = dd; hit = b; } }
   if (hit) return showCard(hit);
   openSheet();
 });
@@ -495,8 +544,12 @@ function closeAll() { dim.classList.remove('on'); sheet.classList.remove('on'); 
 dim.addEventListener('click', closeAll);
 $('#cdone').addEventListener('click', closeAll);
 function showCard(b) {
-  $('#cimg').src = src(b.bname); $('#cname').textContent = BADGE[b.bname];
-  $('#cdate').textContent = b.bname === 'heart' || b.bname === 'disc' ? 'In your jar since Dec 12' : 'In your jar since today';
+  const img = $('#cimg'), isCard = b.label === 'card';
+  img.src = isCard ? CARD_URL : src(b.bname);
+  img.style.cssText = isCard ? 'width:150px;height:100px;margin:20px 0 14px' : '';
+  $('#card .tag').textContent = isCard ? 'ITEM' : 'BADGE';
+  $('#cname').textContent = isCard ? 'Ad skip card' : BADGE[b.bname];
+  $('#cdate').textContent = isCard ? 'Skip one ad in any game' : b.bname === 'heart' || b.bname === 'disc' ? 'In your jar since Dec 12' : 'In your jar since today';
   dim.classList.add('on'); card.classList.add('on'); tone(1318, .25, .04, 'triangle');
 }
 const TIERS = [50, 100, 200];
@@ -547,6 +600,7 @@ function frame(now) {
     if (b.position.y > H + 80) { removeItem(b); continue; }
     cx.save(); cx.translate(b.position.x, b.position.y); cx.rotate(b.angle);
     if (b.label === 'coin') cx.drawImage(COIN, -11, -11, 22, 22);
+    else if (b.label === 'card') cx.drawImage(CARD, -17, -11.5, 34, 23);
     else { const im = IMG[b.bname]; if (im.complete) cx.drawImage(im, -28, -28, 56, 56); }
     cx.restore();
   }
@@ -560,6 +614,7 @@ function frame(now) {
     const sc = f.s0 + (f.s1 - f.s0) * e;
     fx.save(); fx.translate(x, y); fx.rotate(f.rot0 + f.vr * t); fx.scale(sc, sc);
     if (f.kind === 'coin') fx.drawImage(COIN, -11, -11, 22, 22);
+    else if (f.kind === 'card') fx.drawImage(CARD, -17, -11.5, 34, 23);
     else { const im = IMG[f.img]; if (im.complete) { fx.shadowColor = 'rgba(215,247,91,.6)'; fx.shadowBlur = 18; fx.drawImage(im, -30, -30, 60, 60); } }
     fx.restore();
   }
@@ -569,11 +624,11 @@ function frame(now) {
     fx.save(); fx.translate(p.x, p.y); fx.rotate(p.rot); fx.fillStyle = `rgba(${p.c},${(p.life * .75).toFixed(3)})`;
     fx.beginPath(); fx.moveTo(-p.sz / 2, p.sz / 3); fx.lineTo(p.sz / 2, p.sz / 2); fx.lineTo(0, -p.sz / 2); fx.closePath(); fx.fill(); fx.restore();
   }
-  tasks.forEach((t, i) => {
+  for (const k in TABS) TABS[k].forEach((t, i) => {
     if (t.st === 'auto' && !t.busy) {
       t.prog = Math.min(1, t.prog + dt / 7000);
       if (t.barEl) t.barEl.style.width = (t.prog * 100).toFixed(1) + '%';
-      if (t.prog >= 1) { t.st = 'ready'; renderRow(i); updLeft(); }
+      if (t.prog >= 1) { t.st = 'ready'; if (cur === k) renderRow(i); updDots(); }
     }
   });
   requestAnimationFrame(frame);
