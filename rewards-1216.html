@@ -34,7 +34,10 @@ svg.jar{position:absolute;left:0;top:0;width:402px;height:874px;pointer-events:n
 .pv .q{font-weight:600;color:rgba(255,255,255,.85)}
 .cn{position:absolute;border-radius:50%;background:radial-gradient(circle at 36% 32%,#FFF0B0,#F4BD3E 48%,#D38D1C 78%,#B4721A);box-shadow:0 2px 4px rgba(0,0,0,.35)}
 .frost{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.05),rgba(255,255,255,.13));-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
-.bub:not(.ready) .pv{opacity:.75}
+.bub:not(.ready) .pv,.day:not(.ready) .pv,.tr .mo:not(.ready) .pv{opacity:.42;filter:grayscale(.7)}
+.bub:not(.ready) .frost,.day:not(.ready) .frost,.tr .mo:not(.ready) .frost{-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);background:radial-gradient(circle,rgba(255,255,255,.04),rgba(255,255,255,.10))}
+.bub:not(.ready) .shine{opacity:.5}
+.bub.hero:not(.ready) .pv{opacity:.62;filter:grayscale(.4)}
 .shine{position:absolute;left:18%;top:12%;width:30%;height:18%;border-radius:50%;background:radial-gradient(rgba(255,255,255,.55),rgba(255,255,255,0) 70%);transform:rotate(-24deg)}
 .seal{position:absolute;right:-2px;bottom:2px;width:30px;height:30px;border-radius:50%;background:#2b2728;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(0,0,0,.5);z-index:2}
 .ring{position:absolute;left:-7px;top:-7px;overflow:visible}
@@ -52,7 +55,10 @@ svg.jar{position:absolute;left:0;top:0;width:402px;height:874px;pointer-events:n
 .dots{display:flex;gap:4px;justify-content:center;margin-top:5px}
 .dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.14)}
 .dots i.on{background:#F4BD3E}.dots i.now{background:#fff}
-.bub.ready .orb{box-shadow:inset 0 -10px 22px rgba(255,255,255,.07),inset 0 3px 8px rgba(255,255,255,.2),0 0 26px rgba(255,214,140,.16),0 14px 28px rgba(0,0,0,.5)}
+.bub.ready .orb,.day.ready .orb,.tr .mo.ready .orb{background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.3),rgba(255,240,210,.12) 40%,rgba(255,220,160,.07) 72%);box-shadow:inset 0 -10px 22px rgba(255,230,190,.1),inset 0 3px 8px rgba(255,255,255,.28),0 0 30px rgba(255,214,140,.42),0 14px 28px rgba(0,0,0,.5)}
+.bub.ready::after{content:"";position:absolute;inset:-20px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,214,140,.32),rgba(255,214,140,0));animation:readyHalo 1.8s ease-in-out infinite;pointer-events:none;z-index:-1}
+@keyframes readyHalo{0%,100%{opacity:.55;transform:scale(.92)}50%{opacity:1;transform:scale(1.06)}}
+.bub.pop::after{display:none}
 .bub.locked .orb{opacity:.55}.bub.locked .frost{-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
 @keyframes wob{0%,70%,100%{transform:rotate(0) scale(1)}76%{transform:rotate(-7deg) scale(1.04)}84%{transform:rotate(6deg) scale(1.04)}92%{transform:rotate(-3deg)}}
 .bub.crack .orb{animation:shake .32s linear}
@@ -80,7 +86,6 @@ svg.jar{position:absolute;left:0;top:0;width:402px;height:874px;pointer-events:n
 .day i.l{font-style:normal;font-size:10.5px;color:rgba(255,255,255,.5);white-space:nowrap}
 .day.ready i.l{color:#fff;font-weight:600}
 .day.ready .pv,.tr .mo.ready .pv{z-index:3;animation:jit 2.2s ease-in-out infinite}
-.day:not(.ready) .pv,.tr .mo:not(.ready) .pv{opacity:.75}
 .day.done .orb{opacity:.4}
 .day .ck{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:4}
 .day.crack .orb{animation:shake .32s linear}
@@ -114,8 +119,8 @@ svg.jar{position:absolute;left:0;top:0;width:402px;height:874px;pointer-events:n
 /* claimable: the reward sits on top of the frosted glass and shakes */
 .bub.ready .pv{z-index:3;animation:jit 2.2s ease-in-out infinite}
 .bub.ready .pv img,.bub.ready .pv .cn{filter:drop-shadow(0 5px 8px rgba(0,0,0,.45))}
-.bub.ready .frost{-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);background:radial-gradient(circle,rgba(255,255,255,.08),rgba(255,255,255,.16))}
-@keyframes jit{0%,58%,100%{transform:scale(1.06) rotate(0)}63%{transform:scale(1.1) rotate(-7deg)}68%{transform:scale(1.1) rotate(6deg)}73%{transform:scale(1.1) rotate(-5deg)}78%{transform:scale(1.08) rotate(4deg)}83%{transform:scale(1.07) rotate(-2deg)}88%{transform:scale(1.06) rotate(0)}}
+.bub.ready .frost,.day.ready .frost,.tr .mo.ready .frost{-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);background:radial-gradient(circle,rgba(255,255,255,.1),rgba(255,240,210,.2))}
+@keyframes jit{0%,52%,100%{transform:scale(1.14) rotate(0)}58%{transform:scale(1.22) rotate(-9deg)}64%{transform:scale(1.22) rotate(8deg)}70%{transform:scale(1.2) rotate(-6deg)}76%{transform:scale(1.18) rotate(4deg)}82%{transform:scale(1.16) rotate(-2deg)}88%{transform:scale(1.14) rotate(0)}}
 /* hero = recommended next task */
 .bub.hero::before{content:"";position:absolute;inset:-26px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,214,140,.13),rgba(255,214,140,0));pointer-events:none}
 .bub.hero .ring .rb,.bub.hero .ring .rf{stroke-width:5}
