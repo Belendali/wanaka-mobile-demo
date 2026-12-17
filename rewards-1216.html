@@ -33,12 +33,13 @@ svg.jar{position:absolute;left:0;top:0;width:402px;height:874px;pointer-events:n
 .pv img{position:absolute;filter:drop-shadow(0 4px 6px rgba(0,0,0,.4))}
 .pv .q{font-weight:600;color:rgba(255,255,255,.85)}
 .cn{position:absolute;border-radius:50%;background:radial-gradient(circle at 36% 32%,#FFF0B0,#F4BD3E 48%,#D38D1C 78%,#B4721A);box-shadow:0 2px 4px rgba(0,0,0,.35)}
-.frost{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.03),rgba(255,255,255,.10));-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.frost{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.05),rgba(255,255,255,.13));-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+.bub:not(.ready) .pv{opacity:.75}
 .shine{position:absolute;left:18%;top:12%;width:30%;height:18%;border-radius:50%;background:radial-gradient(rgba(255,255,255,.55),rgba(255,255,255,0) 70%);transform:rotate(-24deg)}
 .seal{position:absolute;right:-2px;bottom:2px;width:30px;height:30px;border-radius:50%;background:#2b2728;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(0,0,0,.5);z-index:2}
 .ring{position:absolute;left:-7px;top:-7px;overflow:visible}
 .ring .rb{fill:none;stroke:rgba(255,255,255,.08);stroke-width:3.5}
-.ring .rf{fill:none;stroke:url(#prog);stroke-width:3.5;stroke-linecap:round}
+.ring .rf{fill:none;stroke:rgba(255,255,255,.9);stroke-width:3.5;stroke-linecap:round}
 .lbl{position:absolute;left:50%;transform:translateX(-50%);width:170px;text-align:center}
 .lbl b{display:block;font-size:13px;font-weight:500;line-height:1.3}
 .lbl .sub{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:rgba(255,255,255,.55);margin-top:2px}
@@ -51,9 +52,7 @@ svg.jar{position:absolute;left:0;top:0;width:402px;height:874px;pointer-events:n
 .dots{display:flex;gap:4px;justify-content:center;margin-top:5px}
 .dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.14)}
 .dots i.on{background:#F4BD3E}.dots i.now{background:#fff}
-.bub.ready .orb{box-shadow:inset 0 -10px 22px rgba(255,255,255,.06),inset 0 3px 8px rgba(255,255,255,.18),0 0 30px rgba(215,247,91,.30),0 14px 28px rgba(0,0,0,.5);animation:wob 2.6s ease-in-out infinite}
-.bub.ready .frost{-webkit-backdrop-filter:blur(1px);backdrop-filter:blur(1px);background:radial-gradient(circle,rgba(255,255,255,0),rgba(255,255,255,.07))}
-.bub.ready .seal{background:#D7F75B}
+.bub.ready .orb{box-shadow:inset 0 -10px 22px rgba(255,255,255,.07),inset 0 3px 8px rgba(255,255,255,.2),0 0 26px rgba(255,214,140,.16),0 14px 28px rgba(0,0,0,.5)}
 .bub.locked .orb{opacity:.55}.bub.locked .frost{-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
 @keyframes wob{0%,70%,100%{transform:rotate(0) scale(1)}76%{transform:rotate(-7deg) scale(1.04)}84%{transform:rotate(6deg) scale(1.04)}92%{transform:rotate(-3deg)}}
 .bub.crack .orb{animation:shake .32s linear}
@@ -71,29 +70,22 @@ svg.jar{position:absolute;left:0;top:0;width:402px;height:874px;pointer-events:n
 #label.bump{transform:scale(1.06)}
 #label.can .k{color:#111;font-weight:600}
 #jarhit{position:absolute;left:58px;top:530px;width:286px;height:328px;cursor:pointer}
-/* 3D ring */
-#orbit{position:absolute;left:0;top:0;width:402px;height:874px;z-index:1;pointer-events:none}
-#ringHit{position:absolute;left:0;right:0;top:104px;height:430px;z-index:2;pointer-events:auto;touch-action:none}
+/* horizontal 3D space */
+#spaceHit{position:absolute;left:0;right:0;top:100px;height:440px;z-index:0;pointer-events:auto;touch-action:none}
 .rs{position:absolute;left:0;top:0;width:0;height:0;will-change:transform}
 .rs .bub{touch-action:none}
-.rs .lbl{transition:opacity .2s}
-.rs:not(.front) .bub:not(.hero) .lbl{opacity:0;pointer-events:none}
-.lbl .pp{color:#D7F75B;font-weight:600}
-.rip{position:absolute;inset:-4px;border-radius:50%;box-shadow:0 0 0 2px rgba(215,247,91,.55);animation:rip 1.8s ease-out infinite;pointer-events:none}
-.rip.b{animation-delay:.9s}
-@keyframes rip{from{transform:scale(.96);opacity:.9}to{transform:scale(1.5);opacity:0}}
-.bub.pop .rip{display:none}
-#hand{position:absolute;left:0;top:0;z-index:200;pointer-events:none;opacity:0;transition:opacity .25s}
-#hand i{display:block;width:34px;height:40px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.55));animation:tapHand 1.4s ease-in-out infinite}
-@keyframes tapHand{0%,100%{transform:translate(10px,12px) rotate(-16deg)}45%{transform:translate(0,0) rotate(-16deg) scale(.94)}55%{transform:translate(0,0) rotate(-16deg) scale(.86)}70%{transform:translate(2px,3px) rotate(-16deg)}}
-/* hero bubble = recommended next task */
-.bub.hero{z-index:2}
-.bub.hero::before{content:"";position:absolute;inset:-22px;border-radius:50%;background:radial-gradient(closest-side,rgba(215,247,91,.2),rgba(215,247,91,0));animation:halo 1.8s ease-in-out infinite;pointer-events:none}
-@keyframes halo{0%,100%{opacity:.3;transform:scale(.9)}50%{opacity:1;transform:scale(1.06)}}
+/* claimable: the reward sits on top of the frosted glass and shakes */
+.bub.ready .pv{z-index:3;animation:jit 2.2s ease-in-out infinite}
+.bub.ready .pv img,.bub.ready .pv .cn{filter:drop-shadow(0 5px 8px rgba(0,0,0,.45))}
+.bub.ready .frost{-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);background:radial-gradient(circle,rgba(255,255,255,.08),rgba(255,255,255,.16))}
+@keyframes jit{0%,58%,100%{transform:scale(1.06) rotate(0)}63%{transform:scale(1.1) rotate(-7deg)}68%{transform:scale(1.1) rotate(6deg)}73%{transform:scale(1.1) rotate(-5deg)}78%{transform:scale(1.08) rotate(4deg)}83%{transform:scale(1.07) rotate(-2deg)}88%{transform:scale(1.06) rotate(0)}}
+/* hero = recommended next task */
+.bub.hero::before{content:"";position:absolute;inset:-26px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,214,140,.13),rgba(255,214,140,0));pointer-events:none}
 .bub.hero .ring .rb,.bub.hero .ring .rf{stroke-width:5}
 .bub.hero .lbl b{font-size:15px;font-weight:600}
-.hgo{position:absolute;left:50%;transform:translateX(-50%);z-index:3;height:36px;min-width:76px;padding:0 20px;border-radius:18px;background:#fff;color:#000;font-size:15px;font-weight:600;box-shadow:0 6px 16px rgba(0,0,0,.5);animation:goPulse 1.8s ease-in-out infinite}
-@keyframes goPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,0),0 6px 16px rgba(0,0,0,.5)}50%{box-shadow:0 0 0 6px rgba(255,255,255,.16),0 6px 16px rgba(0,0,0,.5)}}
+.bub.hero .lbl{text-shadow:0 1px 10px #000,0 0 18px #000}
+.hgo{position:absolute;left:50%;transform:translateX(-50%);z-index:3;height:46px;min-width:128px;padding:0 28px;border-radius:23px;background:#fff;color:#000;font-size:17px;font-weight:600;box-shadow:0 10px 24px rgba(0,0,0,.55);animation:goPulse 2s ease-in-out infinite}
+@keyframes goPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,0),0 10px 24px rgba(0,0,0,.55)}50%{box-shadow:0 0 0 7px rgba(255,255,255,.14),0 10px 24px rgba(0,0,0,.55)}}
 .home{position:absolute;left:134px;bottom:8px;width:134px;height:5px;border-radius:3px;background:rgba(255,255,255,.9);z-index:9}
 
 /* toast */
@@ -123,7 +115,7 @@ svg.jar{position:absolute;left:0;top:0;width:402px;height:874px;pointer-events:n
 #card img{width:140px;height:140px}
 #card h4{font-size:21px;font-weight:600;margin-top:6px}
 #card p{font-size:13px;color:rgba(255,255,255,.55);margin:4px 0 20px}
-#card .tag{display:inline-block;font-size:11px;font-weight:600;letter-spacing:1px;color:#000;background:#D7F75B;border-radius:8px;padding:2px 8px}
+#card .tag{display:inline-block;font-size:11px;font-weight:600;letter-spacing:1px;color:#000;background:#fff;border-radius:8px;padding:2px 8px}
 </style>
 </head>
 <body>
@@ -324,13 +316,18 @@ function fly(o) { o.t0 = performance.now() + (o.delay || 0); flyers.push(o); }
 function shards(x, y, d) {
   for (let i = 0; i < 18; i++) {
     const a = Math.random() * Math.PI * 2, sp = 2 + Math.random() * 4.5;
-    parts.push({ x: x + Math.cos(a) * d * .38, y: y + Math.sin(a) * d * .38, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 2, life: 1, sz: 3 + Math.random() * 7, rot: Math.random() * 6, vr: (Math.random() - .5) * .5, c: i % 4 ? '255,255,255' : '215,247,91' });
+    parts.push({ x: x + Math.cos(a) * d * .38, y: y + Math.sin(a) * d * .38, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 2, life: 1, sz: 3 + Math.random() * 7, rot: Math.random() * 6, vr: (Math.random() - .5) * .5, c: i % 4 ? '255,255,255' : '255,206,110' });
   }
 }
 
-/* ---------- reward bubbles: the recommended one stays in the middle, the rest ride a 3D ring ---------- */
-const HERO = { x: 201, y: 238, d: 120 };
-const RING = { cx: 201, cy: 270, rx: 165, ry: 150, D: 86 };
+/* ---------- reward bubbles: the recommended one stays in the middle; the rest float in a horizontal 3D space ---------- */
+const HERO = { x: 201, y: 240, d: 128 };
+const BASE_D = 88;
+/* wx = position in the space, y = height on screen, z = depth (1 = near, .55 = far) */
+const SPOTS = [null,
+  { wx: -130, y: 462, z: .95 }, { wx: 150, y: 156, z: .84 }, { wx: -235, y: 250, z: .6 },
+  { wx: 40, y: 122, z: .56 }, { wx: 120, y: 494, z: .78 },
+];
 const tasks = [
   { title: 'Play 5 min today', reward: { coins: 80 }, state: 'progress', prog: .24, tot: 300 },
   { kind: 'daily', title: 'Daily · Day 3', reward: { coins: 50 }, state: 'ready', day: 3 },
@@ -339,7 +336,7 @@ const tasks = [
   { title: 'Beat your best', reward: { coins: 100, badge: 'zap' }, state: 'progress', prog: 0, step: '0/1', hint: 'Top your best score' },
   { title: 'Lucky drop', mystery: true, state: 'ready' },
 ];
-const N = tasks.length - 1, STEP = Math.PI * 2 / N;
+const N = tasks.length - 1;
 const POOL = [
   { title: 'Try 2 new games', reward: { coins: 50 }, prog: .5, step: '1/2', hint: '1 more game' },
   { title: 'Make a game', reward: { coins: 100, badge: 'pc' }, prog: 0, step: '0/1', hint: 'Publish one from Studio' },
@@ -353,13 +350,9 @@ const POOL = [
 let poolI = 0;
 const els = [], slots = [];
 const bubs = $('#bubs');
-bubs.innerHTML = `<svg id="orbit" viewBox="0 0 402 874"><defs><linearGradient id="orbG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".16"/></linearGradient></defs><ellipse cx="${RING.cx}" cy="${RING.cy}" rx="${RING.rx}" ry="${RING.ry}" fill="none" stroke="url(#orbG)" stroke-width="1.5"/></svg><div id="ringHit"></div>
-  <div id="hand"><i><svg width="34" height="40" viewBox="0 0 34 40"><path d="M12 4a3 3 0 0 1 6 0v12l1-.2a3 3 0 0 1 3 2.3l.1.5 1.1-.2a3 3 0 0 1 3.4 2.4l1.6-.1a3 3 0 0 1 3.1 2.9V30c0 5.5-4.5 10-10 10h-3.6a9 9 0 0 1-7.4-3.9L4.4 27a3 3 0 0 1 4.6-3.8L12 26V4z" fill="#fff"/></svg></i></div>`;
-const hand = $('#hand');
-let rot = 0, snapTo = null, drag = null, noClick = false, frontJ = -1;
+bubs.innerHTML = '<div id="spaceHit"></div>';
+let camX = 0, camV = 0, drag = null, noClick = false;
 const ICON = {
-  ready: '<svg width="15" height="15" viewBox="0 0 24 24"><path d="M12 2C12.8 7.5 16.5 11.2 22 12 16.5 12.8 12.8 16.5 12 22 11.2 16.5 7.5 12.8 2 12 7.5 11.2 11.2 7.5 12 2Z" fill="#111"/></svg>',
-  lock: '<svg width="14" height="14" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="#fff"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="#fff" stroke-width="2.4"/></svg>',
   clock: '<svg width="14" height="14" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M12 7v5l3 2" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>',
 };
 function preview(t, d) {
@@ -378,7 +371,6 @@ function preview(t, d) {
   return `<div class="pv">${h}</div>`;
 }
 function subText(t) {
-  if (t.state === 'ready') return '<span class="pp">Tap to pop</span>';
   if (t.mystery) return '<i class="mc"></i>Coins or a badge';
   if (t.kind === 'auto') return '<i class="mc"></i>+10 every 30s';
   if (t.state === 'locked') return 'Tomorrow · +55';
@@ -388,23 +380,21 @@ function subText(t) {
   return s;
 }
 function render(i, enter) {
-  const t = tasks[i], hero = i === 0, d = hero ? HERO.d : RING.D;
+  const t = tasks[i], hero = i === 0, d = hero ? HERO.d : BASE_D;
   let slot = slots[i];
   if (!slot) { slot = document.createElement('div'); slot.className = 'rs'; bubs.appendChild(slot); slots[i] = slot; }
   slot.innerHTML = '';
-  if (hero) { slot.style.transform = `translate(${HERO.x}px,${HERO.y}px)`; slot.style.zIndex = 55; }
+  if (hero) { slot.style.transform = `translate(${HERO.x}px,${HERO.y}px)`; slot.style.zIndex = 100; }
   const el = document.createElement('div');
   el.className = `bub ${t.state}${hero ? ' hero' : ''}${enter ? ' enter' : ''}`;
   el.style.cssText = `left:${-d / 2}px;top:${-d / 2}px;width:${d}px;height:${d}px;animation-delay:${enter ? '0s' : -i * .7 + 's'}`;
   const rr = d / 2 + 5, C = 2 * Math.PI * rr, z = d + 14;
   const ring = (t.state === 'progress' || t.state === 'auto')
     ? `<svg class="ring" width="${z}" height="${z}" viewBox="0 0 ${z} ${z}"><circle class="rb" cx="${z / 2}" cy="${z / 2}" r="${rr}"/><circle class="rf" cx="${z / 2}" cy="${z / 2}" r="${rr}" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - (t.prog || 0))}" transform="rotate(-90 ${z / 2} ${z / 2})"/></svg>` : '';
-  const rip = t.state === 'ready' ? '<i class="rip"></i><i class="rip b"></i>' : '';
-  const seal = t.state === 'ready' ? ICON.ready : t.state === 'locked' ? ICON.clock : ICON.lock;
-  const dots = t.kind === 'daily' ? `<span class="dots">${[1, 2, 3, 4, 5, 6, 7].map(n => `<i class="${n < t.day ? 'on' : n === t.day && t.state !== 'locked' ? 'now' : ''}"></i>`).join('')}</span>` : '';
+  const seal = t.state === 'locked' ? `<i class="seal">${ICON.clock}</i>` : '';
   const go = hero && t.state === 'progress';
-  el.innerHTML = `${rip}${ring}<div class="orb">${preview(t, d)}<i class="frost"></i><i class="shine"></i></div><i class="seal">${seal}</i>
-    ${go ? `<button class="hgo" style="top:${d - 18}px">${t.busy ? 'Playing' : 'Go'}</button>` : ''}<div class="lbl" style="top:${hero ? -50 : d + 10}px"><b>${t.title}</b><span class="sub">${subText(t)}</span>${dots}</div>`;
+  const lbl = hero ? `${go ? `<button class="hgo" style="top:${d + 16}px">${t.busy ? 'Playing…' : 'Go'}</button>` : ''}<div class="lbl" style="top:${d + (go ? 72 : 14)}px"><b>${t.title}</b><span class="sub">${subText(t)}</span></div>` : '';
+  el.innerHTML = `${ring}<div class="orb">${preview(t, d)}<i class="frost"></i><i class="shine"></i></div>${seal}${lbl}`;
   el.addEventListener('click', e => { if (!noClick) tap(i, e); });
   slot.appendChild(el); els[i] = el;
   t.ringEl = el.querySelector('.rf'); t.C = C;
@@ -413,55 +403,38 @@ tasks.forEach((t, i) => render(i));
 
 function setProg(t, p) { t.prog = p; if (t.ringEl) t.ringEl.setAttribute('stroke-dashoffset', t.C * (1 - p)); }
 
-/* ring layout: front = bottom of the ellipse, bigger and on top of the hero; back = small and behind it */
-function wrapA(a) { a = (a + Math.PI) % (2 * Math.PI); if (a < 0) a += 2 * Math.PI; return a - Math.PI; }
-function ringPos(i) {
-  const a = (i - 1) * STEP + rot, z = Math.cos(a), s = .58 + .42 * (z + 1) / 2;
-  return { x: RING.cx + RING.rx * Math.sin(a), y: RING.cy + RING.ry * z, z, s, d: RING.D * s, a: wrapA(a) };
+/* parallax: near bubbles slide faster than far ones; each wraps around off-screen */
+function spacePos(i) {
+  const sp = SPOTS[i], per = 480 / sp.z;
+  let dx = (sp.wx - camX) % per; if (dx < -per / 2) dx += per; if (dx >= per / 2) dx -= per;
+  return { x: 201 + dx * sp.z, y: sp.y, z: sp.z, d: BASE_D * sp.z };
 }
-function layoutRing() {
-  let fj = 1, bz = -2;
+function layoutSpace() {
+  if (!drag) { camX += camV; camV *= .94; camX += .14; }
   for (let i = 1; i <= N; i++) {
-    const p = ringPos(i), sl = slots[i];
-    sl.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px) scale(${p.s.toFixed(3)})`;
-    sl.style.zIndex = Math.round(55 + p.z * 40);
-    sl.style.opacity = (.42 + .58 * (p.z + 1) / 2).toFixed(3);
-    if (p.z > bz) { bz = p.z; fj = i; }
-  }
-  if (fj !== frontJ) {
-    if (slots[frontJ]) slots[frontJ].classList.remove('front');
-    slots[fj].classList.add('front');
-    if (frontJ > 0) tone(1760, .04, .02, 'sine');
-    frontJ = fj;
-  }
-  /* the hand points at the clearest bubble that is ready to pop */
-  let g = -1, gz = -.35;
-  if (tasks[0].state === 'ready' && !tasks[0].busy) g = 0;
-  else for (let i = 1; i <= N; i++) { const t = tasks[i]; if (t.state === 'ready' && !t.busy) { const z = Math.cos((i - 1) * STEP + rot); if (z > gz) { gz = z; g = i; } } }
-  if (g < 0) hand.style.opacity = 0;
-  else {
-    const p = g === 0 ? HERO : ringPos(g);
-    hand.style.opacity = 1;
-    hand.style.transform = `translate(${(p.x + p.d * .06).toFixed(1)}px,${(p.y + p.d * .08).toFixed(1)}px)`;
+    const p = spacePos(i), sl = slots[i];
+    sl.style.transform = `translate(${p.x.toFixed(1)}px,${p.y}px) scale(${p.z})`;
+    sl.style.zIndex = Math.round(p.z * 90);
+    sl.style.opacity = (.5 + .5 * (p.z - .55) / .45).toFixed(3);
   }
 }
-/* swipe left / right to turn the ring; it snaps so one bubble sits in front */
+/* drag left / right to look around */
 bubs.addEventListener('pointerdown', e => {
   if (e.target.closest('.hgo')) return;
-  drag = { x: e.clientX, r0: rot, lx: e.clientX, lt: performance.now(), v: 0, moved: false }; snapTo = null;
+  drag = { x: e.clientX, c0: camX, lx: e.clientX, lt: performance.now(), v: 0, moved: false }; camV = 0;
 });
 addEventListener('pointermove', e => {
   if (!drag) return;
   const dx = (e.clientX - drag.x) / S;
   if (!drag.moved && Math.abs(dx) > 6) drag.moved = true;
   if (!drag.moved) return;
-  rot = drag.r0 + dx * .0105;
+  camX = drag.c0 - dx * 1.2;
   const now = performance.now(), dt = Math.max(8, now - drag.lt);
-  drag.v = (e.clientX - drag.lx) / S * .0105 / dt; drag.lx = e.clientX; drag.lt = now;
+  drag.v = -(e.clientX - drag.lx) / S * 1.2 / dt * 16; drag.lx = e.clientX; drag.lt = now;
 });
 const endDrag = () => {
   if (!drag) return;
-  if (drag.moved) { noClick = true; setTimeout(() => { noClick = false; }, 60); snapTo = Math.round((rot + drag.v * 200) / STEP) * STEP; }
+  if (drag.moved) { noClick = true; setTimeout(() => { noClick = false; }, 60); camV = Math.max(-40, Math.min(40, drag.v)); }
   drag = null;
 };
 addEventListener('pointerup', endDrag); addEventListener('pointercancel', endDrag);
@@ -471,13 +444,13 @@ function tap(i, e) {
   const t = tasks[i];
   if (t.busy) return;
   if (t.state === 'ready') return openBub(i);
-  if (i > 0 && i !== frontJ) { snapTo = rot - ringPos(i).a; return; }
   if (t.state === 'locked') return toast('Come back tomorrow for +55');
-  if (t.state === 'auto') return toast('Keep playing · +10 every 30 seconds');
+  if (t.state === 'auto') return toast('Playtime · +10 every 30 seconds');
   if (t.state === 'progress') {
     if (i === 0) return playHero();
     if (tasks[0].busy) return;
     tasks[i] = tasks[0]; tasks[0] = t; render(0, true); render(i, true);
+    toast(`${t.title} · ${subText(t)}`);
   }
 }
 
@@ -486,7 +459,7 @@ function openBub(i) {
   el.classList.add('crack');
   setTimeout(() => {
     el.classList.add('pop'); popSnd(); vib(12);
-    const p = i === 0 ? HERO : ringPos(i);
+    const p = i === 0 ? HERO : spacePos(i);
     shards(p.x, p.y, p.d);
     let rw = t.reward;
     if (t.mystery) {
@@ -543,7 +516,7 @@ function stepOf(t) {
 }
 function playHero() {
   const t = tasks[0], el = els[0]; t.busy = true;
-  const b = el.querySelector('.hgo'); if (b) b.textContent = 'Playing';
+  const b = el.querySelector('.hgo'); if (b) b.textContent = 'Playing…';
   const sub = el.querySelector('.sub');
   const p0 = t.prog, t0 = performance.now();
   const step = now => {
@@ -639,7 +612,7 @@ function frame(now) {
     const sc = f.s0 + (f.s1 - f.s0) * e;
     fx.save(); fx.translate(x, y); fx.rotate(f.rot0 + f.vr * t); fx.scale(sc, sc);
     if (f.kind === 'coin') fx.drawImage(COIN, -11, -11, 22, 22);
-    else { const im = IMG[f.img]; if (im.complete) { fx.shadowColor = 'rgba(215,247,91,.6)'; fx.shadowBlur = 18; fx.drawImage(im, -30, -30, 60, 60); } }
+    else { const im = IMG[f.img]; if (im.complete) { fx.shadowColor = 'rgba(255,214,140,.6)'; fx.shadowBlur = 18; fx.drawImage(im, -30, -30, 60, 60); } }
     fx.restore();
   }
   for (let i = parts.length - 1; i >= 0; i--) {
@@ -648,8 +621,7 @@ function frame(now) {
     fx.save(); fx.translate(p.x, p.y); fx.rotate(p.rot); fx.fillStyle = `rgba(${p.c},${(p.life * .75).toFixed(3)})`;
     fx.beginPath(); fx.moveTo(-p.sz / 2, p.sz / 3); fx.lineTo(p.sz / 2, p.sz / 2); fx.lineTo(0, -p.sz / 2); fx.closePath(); fx.fill(); fx.restore();
   }
-  if (snapTo !== null && !drag) { rot += (snapTo - rot) * .16; if (Math.abs(snapTo - rot) < .0015) { rot = snapTo; snapTo = null; } }
-  layoutRing();
+  layoutSpace();
   tasks.forEach((t, i) => {
     if (t.state === 'auto' && !t.busy) {
       setProg(t, Math.min(1, t.prog + dt / 7000));
