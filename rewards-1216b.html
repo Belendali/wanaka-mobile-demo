@@ -56,17 +56,19 @@ svg.jar{position:absolute;left:0;top:0;width:402px;height:874px;pointer-events:n
 .mb{display:inline-block;width:11px;height:11px;border-radius:3px;background:#B9A6FF;flex:none}
 
 /* lower: streak + tasks */
-#lower{position:absolute;left:0;right:0;top:392px;bottom:0}
+#lower{position:absolute;left:0;right:0;top:392px;bottom:0;overflow-x:hidden;overflow-y:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#lower::-webkit-scrollbar{display:none}
+#lpad{position:absolute;left:0;top:0;width:1px;height:600px}
 .sec{position:absolute;left:20px;right:20px;display:flex;justify-content:space-between;align-items:baseline}
 .sec b{font-size:16px;font-weight:600}
 .sec span{font-size:12px;color:rgba(255,255,255,.5)}
-#streak{position:absolute;left:16px;right:16px;top:28px;height:86px;border-radius:22px;background:#151314;display:flex;justify-content:space-between;padding:12px 12px 0}
+#streak{position:absolute;left:16px;right:16px;top:142px;height:86px;border-radius:22px;background:#151314;display:flex;justify-content:space-between;padding:12px 12px 0}
 .day{width:42px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer}
 .day .og{width:40px;height:40px}
 .day i{font-style:normal;font-size:11px;color:rgba(255,255,255,.5);white-space:nowrap}
 .day.today i{color:#fff;font-weight:600}
-#rows{position:absolute;left:0;right:0;top:180px}
-.seg{position:absolute;left:16px;right:16px;top:128px;height:40px;border-radius:14px;background:#151314;display:flex;padding:4px}
+#rows{position:absolute;left:0;right:0;top:294px}
+.seg{position:absolute;left:16px;right:16px;top:242px;height:40px;border-radius:14px;background:#151314;display:flex;padding:4px}
 .seg button{flex:1;border-radius:10px;font-size:14px;font-weight:500;color:rgba(255,255,255,.55);transition:background .2s,color .2s}
 .seg button.on{background:#302b2c;color:#fff}
 .seg button span{position:relative}
@@ -85,6 +87,28 @@ svg.jar{position:absolute;left:0;top:0;width:402px;height:874px;pointer-events:n
 .bar i{display:block;height:100%;border-radius:2px;background:linear-gradient(90deg,#FF8A3D,#9BE15D)}
 .row .go{background:#fff;color:#000;font-size:12px;font-weight:600;padding:5px 16px;border-radius:15px;flex:none}
 .row .og{width:44px;height:44px;cursor:pointer}
+/* Next up card */
+#next{position:absolute;left:16px;right:16px;top:8px;height:96px;border-radius:24px;background:#242021;box-shadow:0 12px 28px rgba(0,0,0,.5);padding:0 14px 0 18px;cursor:pointer;overflow:hidden;transition:box-shadow .3s,transform .15s}
+#next::before{content:"";position:absolute;inset:0;background:radial-gradient(90% 120% at 0% 0%,rgba(255,138,61,.12),rgba(255,138,61,0) 60%);pointer-events:none}
+#next.ready{box-shadow:0 0 28px rgba(215,247,91,.22),0 12px 28px rgba(0,0,0,.5)}
+#next.ready::before{background:radial-gradient(90% 120% at 0% 0%,rgba(215,247,91,.14),rgba(215,247,91,0) 60%)}
+#next.claim{transform:scale(.97)}
+#nextIn{position:relative;display:flex;align-items:center;gap:14px;height:100%}
+#nextIn.in{animation:nin .4s cubic-bezier(.2,.9,.3,1)}
+@keyframes nin{from{transform:translateX(30px);opacity:0}}
+.nx-l{flex:1;min-width:0}
+.nx-k{white-space:nowrap;min-width:0;display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;color:#D7F75B}
+.nx-k span{color:rgba(255,255,255,.45);font-weight:500;letter-spacing:0;text-transform:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.nx-d{flex:none;width:6px;height:6px;border-radius:50%;background:#D7F75B;box-shadow:0 0 6px rgba(215,247,91,.8)}
+.nx-t{display:flex;align-items:center;gap:8px;margin-top:3px;min-width:0}
+.nx-t b{font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.nx-r{display:flex;align-items:center;gap:4px;margin-left:auto;font-style:normal;font-size:12px;font-weight:500;letter-spacing:0;text-transform:none;color:rgba(255,255,255,.75);flex:none;white-space:nowrap}
+.nx-b{display:flex;align-items:center;gap:10px;margin-top:9px}
+.nx-tr{flex:1;height:12px;border-radius:6px;background:rgba(255,255,255,.09);overflow:hidden}
+.nx-tr i{display:block;height:100%;min-width:12px;border-radius:6px;background:linear-gradient(90deg,#FF8A3D,#9BE15D)}
+#next.ready .nx-tr i{background:linear-gradient(90deg,#B8E94A,#D7F75B);box-shadow:0 0 12px rgba(215,247,91,.7)}
+.nx-b span{font-size:12px;color:rgba(255,255,255,.6);font-variant-numeric:tabular-nums;flex:none}
+.nx-go{flex:none;height:44px;min-width:80px;padding:0 18px;border-radius:22px;background:#fff;color:#000;font-size:15px;font-weight:600}
 .home{position:absolute;left:134px;bottom:8px;width:134px;height:5px;border-radius:3px;background:rgba(255,255,255,.9);z-index:9}
 
 /* toast / sheet / card */
@@ -153,7 +177,9 @@ svg.jar{position:absolute;left:0;top:0;width:402px;height:874px;pointer-events:n
   <div id="label"><div class="n" id="lcred">120</div><div class="u">credits</div><div class="k"><i class="mc"></i><span id="lcoins">400</span> coins</div></div>
   <div id="jarhit" aria-label="Coin jar"></div>
   <div id="lower">
-    <div class="sec" style="top:0"><b>Streak</b><span>Day 2 of 7</span></div>
+    <div id="next"><div id="nextIn"></div></div>
+    <div id="lpad"></div>
+    <div class="sec" style="top:114px"><b>Streak</b><span>Day 2 of 7</span></div>
     <div id="streak"></div>
     <div class="seg" id="seg"><button class="on" data-t="tasks"><span>Tasks<i class="rd"></i></span></button><button data-t="playtime"><span>Playtime<i class="rd"></i></span></button><button data-t="challenges"><span>Challenges<i class="rd"></i></span></button></div>
     <div id="rows"></div>
@@ -432,28 +458,37 @@ function renderStreak() {
 renderStreak();
 
 /* ---------- Tasks / Playtime / Challenges (content from the Figma Earn screens) ---------- */
+/* rec = recommendation order for the Next up card (lower = suggested first) */
 const TABS = {
   tasks: [
-    { title: 'Try 2 different games', r: { coins: 50 }, st: 'ready', prog: 1, step: '2/2' },
-    { title: 'Arcade relay', r: { cards: 1 }, st: 'progress', prog: .34, step: '1/3', fin: '3/3' },
-    { title: 'Comeback round', r: { cards: 2 }, st: 'progress', prog: 0, step: '0/3', fin: '3/3' },
+    { title: 'Try 2 different games', r: { coins: 50 }, st: 'ready', prog: 1, n: 2 },
+    { title: 'Arcade relay', r: { cards: 1 }, st: 'progress', prog: .34, n: 3, rec: 2 },
+    { title: 'Comeback round', r: { cards: 2 }, st: 'progress', prog: 0, n: 3, rec: 4 },
   ],
   playtime: [
     { title: 'Played today · 1:12', r: { coins: 10 }, st: 'auto', auto: true, prog: .4, note: '+10 every 30s' },
-    { title: 'Play 1 min today', r: { coins: 40 }, st: 'ready', prog: 1, step: '1:00/1:00' },
-    { title: 'Play 5 min today', r: { coins: 80 }, st: 'progress', prog: .24, step: '1:12/5:00', fin: '5:00/5:00' },
-    { title: 'Play 15 min today', r: { coins: 150 }, st: 'progress', prog: .08, step: '1:12/15:00', fin: '15:00/15:00' },
+    { title: 'Play 1 min today', r: { coins: 40 }, st: 'ready', prog: 1, tot: 60 },
+    { title: 'Play 5 min today', r: { coins: 80 }, st: 'progress', prog: .24, tot: 300, rec: 1 },
+    { title: 'Play 15 min today', r: { coins: 150 }, st: 'progress', prog: .08, tot: 900, rec: 5 },
   ],
   challenges: [
     { title: 'Reach Top 10 in a game', r: { coins: 200, badge: 'starb' }, st: 'ready', prog: 1, step: '#3' },
-    { title: 'Beat your best 10 times', r: { coins: 100, badge: 'zap' }, st: 'progress', prog: .7, step: '7/10', fin: '10/10' },
-    { title: 'Play 100 different games', r: { coins: 500, badge: 'globe' }, st: 'progress', prog: .52, step: '52/100', fin: '100/100' },
+    { title: 'Beat your best 10 times', r: { coins: 100, badge: 'zap' }, st: 'progress', prog: .7, n: 10, rec: 3 },
+    { title: 'Play 100 different games', r: { coins: 500, badge: 'globe' }, st: 'progress', prog: .52, n: 100, rec: 6 },
   ],
 };
+const TAB_NAME = { tasks: 'Tasks', playtime: 'Playtime', challenges: 'Challenges' };
 let cur = 'tasks';
-const rowsEl = $('#rows');
+const rowsEl = $('#rows'), lowerEl = $('#lower');
 let rowEls = [];
 const ROW_Y = [0, 68, 136, 204];
+const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+function stepOf(t) {
+  if (t.tot) return `${fmt(t.prog * t.tot)}/${fmt(t.tot)}`;
+  if (t.n) return `${Math.floor(t.prog * t.n + 1e-6)}/${t.n}`;
+  return t.step || '';
+}
+function tabOf(t) { for (const k in TABS) if (TABS[k].includes(t)) return k; }
 function rewardText(r) {
   const p = [];
   if (r.mystery) p.push('<i class="mc"></i>Coins or a badge');
@@ -464,7 +499,8 @@ function rewardText(r) {
 }
 function subOf(t) {
   if (t.note) return `<i class="mc"></i>${t.note}`;
-  return rewardText(t.r) + (t.step ? ` <span class="st">${t.step}</span>` : '');
+  const s = stepOf(t);
+  return rewardText(t.r) + (s ? ` <span class="st">${s}</span>` : '');
 }
 function renderRow(i, enter) {
   const t = TABS[cur][i];
@@ -479,54 +515,124 @@ function renderRow(i, enter) {
   el.addEventListener('click', e => tapRow(i, e));
   if (rowEls[i]) rowEls[i].remove();
   rowsEl.appendChild(el); rowEls[i] = el;
-  t.barEl = el.querySelector('.bar i');
+  t.barEl = el.querySelector('.bar i'); t.stEl = el.querySelector('.st');
   if (enter) requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove('in')));
 }
 function renderRows(anim) {
-  for (const k in TABS) TABS[k].forEach(t => { t.barEl = null; });
+  for (const k in TABS) TABS[k].forEach(t => { t.barEl = null; t.stEl = null; });
   rowsEl.innerHTML = ''; rowEls = [];
   TABS[cur].forEach((t, i) => renderRow(i, anim));
 }
 const segBtns = [...document.querySelectorAll('#seg button')];
 function updDots() { segBtns.forEach(b => b.classList.toggle('has', TABS[b.dataset.t].some(t => t.st === 'ready'))); }
-segBtns.forEach(b => b.addEventListener('click', () => {
-  audio(); if (cur === b.dataset.t) return;
-  cur = b.dataset.t; segBtns.forEach(x => x.classList.toggle('on', x === b)); renderRows(true);
-}));
+function selectTab(k) {
+  if (cur === k) return;
+  cur = k; segBtns.forEach(x => x.classList.toggle('on', x.dataset.t === k)); renderRows(true);
+}
+segBtns.forEach(b => b.addEventListener('click', () => { audio(); selectTab(b.dataset.t); }));
 renderRows(); updDots();
+
+/* ---------- Next up: one recommended task with a big progress bar ---------- */
+const nextEl = $('#next'), nextIn = $('#nextIn');
+let next = null, pinned = null, nxFill = null, nxStep = null;
+function pick() {
+  if (pinned && (pinned.st === 'progress' || pinned.st === 'ready')) return pinned;
+  pinned = null;
+  if (next && (next.st === 'progress' || next.st === 'ready')) return next;
+  let best = null;
+  for (const k in TABS) for (const t of TABS[k]) if (t.st === 'progress' && t.rec && (!best || t.rec < best.rec)) best = t;
+  return best;
+}
+function renderNext(anim) {
+  next = pick();
+  const ready = !!next && next.st === 'ready';
+  nextEl.classList.toggle('ready', ready);
+  nextEl.classList.toggle('empty', !next);
+  nextIn.innerHTML = next
+    ? `<div class="nx-l"><div class="nx-k"><i class="nx-d"></i>${ready ? 'Ready' : 'Next up'}<span>· ${TAB_NAME[tabOf(next)]}</span><em class="nx-r">${rewardText(next.r)}</em></div>
+        <div class="nx-t"><b>${next.title}</b></div>
+        <div class="nx-b"><div class="nx-tr"><i id="nxFill"></i></div><span id="nxStep"></span></div></div>
+       <button class="nx-go">${ready ? 'Claim' : next.busy ? 'Playing' : 'Go'}</button>`
+    : `<div class="nx-l"><div class="nx-k"><i class="nx-d"></i>All done</div><div class="nx-t"><b>Nice run today</b></div>
+        <div class="nx-b"><span>New tasks in 8h 12m</span></div></div>`;
+  nxFill = $('#nxFill'); nxStep = $('#nxStep');
+  if (anim) { nextIn.classList.remove('in'); void nextIn.offsetWidth; nextIn.classList.add('in'); }
+  syncNext();
+}
+function syncNext() {
+  if (!next || !nxFill) return;
+  nxFill.style.width = (next.prog * 100).toFixed(1) + '%';
+  nxStep.textContent = stepOf(next);
+}
+function syncTask(t) {
+  if (t.barEl) t.barEl.style.width = (t.prog * 100).toFixed(1) + '%';
+  if (t.stEl) t.stEl.textContent = stepOf(t);
+  if (t === next) syncNext();
+}
+nextEl.addEventListener('click', e => {
+  audio();
+  if (!next || next.busy) return;
+  if (e.target.closest('.nx-go')) return next.st === 'ready' ? claimNext() : playTask(next);
+  selectTab(tabOf(next));
+});
+renderNext();
+
+/* Go = play: the bar fills, then the reward is ready to claim */
+function playTask(t) {
+  const list = tabOf(t); t.busy = true;
+  if (t === next) { const b = nextIn.querySelector('.nx-go'); if (b) b.textContent = 'Playing'; }
+  const p0 = t.prog, t0 = performance.now(), D = t === next ? 1400 : 900;
+  const step = now => {
+    const k = Math.min(1, (now - t0) / D); t.prog = p0 + (1 - p0) * (1 - Math.pow(1 - k, 2));
+    syncTask(t);
+    if (k < 1) return requestAnimationFrame(step);
+    t.prog = 1; t.st = 'ready'; t.busy = false;
+    if (cur === list) renderRow(TABS[list].indexOf(t));
+    updDots(); if (t === next) renderNext(false);
+    tone(1046, .2, .05, 'triangle'); vib(8);
+  };
+  requestAnimationFrame(step);
+}
+function finish(t) {
+  const list = tabOf(t);
+  t.busy = false;
+  if (t.auto) { t.st = 'auto'; t.prog = 0; } else t.st = 'done';
+  if (pinned === t) pinned = null;
+  if (cur === list) renderRow(TABS[list].indexOf(t));
+  updDots();
+  if (t === next) renderNext(true);
+}
+function claimNext() {
+  const t = next; t.busy = true;
+  const c = center(nextIn.querySelector('.nx-go'));
+  popSnd(); vib(12); shards(c.x, c.y, 44);
+  nextEl.classList.add('claim');
+  throwReward(c.x, c.y - 10, lockedReward(t.r));
+  setTimeout(() => { nextEl.classList.remove('claim'); finish(t); }, 520);
+}
 
 function tapRow(i, e) {
   audio();
-  const list = cur, t = TABS[list][i];
+  const t = TABS[cur][i];
   if (t.busy) return;
   if (t.st === 'ready') return openRow(i);
   if (t.st === 'done') return toast('Done · resets in 8h 12m');
   if (t.st === 'auto') return toast('Keep playing · +10 every 30 seconds');
   if (t.st === 'progress') {
-    if (!e.target.closest('.go')) return toast(`${t.step} · tap Go to play`);
-    t.busy = true;
-    const p0 = t.prog, t0 = performance.now();
-    const step = now => {
-      const k = Math.min(1, (now - t0) / 900); t.prog = p0 + (1 - p0) * (1 - Math.pow(1 - k, 2));
-      if (t.barEl) t.barEl.style.width = (t.prog * 100).toFixed(1) + '%';
-      if (k < 1) requestAnimationFrame(step);
-      else { t.st = 'ready'; t.busy = false; if (t.fin) t.step = t.fin; if (cur === list) renderRow(i); updDots(); tone(1046, .2, .05, 'triangle'); }
-    };
-    requestAnimationFrame(step);
+    if (e.target.closest('.go')) return playTask(t);
+    if (t === next) return toast('Already up next');
+    pinned = t; renderNext(true);
+    lowerEl.scrollTo({ top: 0, behavior: 'smooth' });
+    toast(`Next up · ${t.title}`);
   }
 }
 function openRow(i) {
-  const list = cur, t = TABS[list][i], el = rowEls[i]; t.busy = true;
+  const t = TABS[cur][i], el = rowEls[i]; t.busy = true;
   const og = el.querySelector('.og'), c = center(og);
   popOrb(og, () => {
     shards(c.x, c.y, 44);
     throwReward(c.x, c.y, lockedReward(t.r));
-    setTimeout(() => {
-      t.busy = false;
-      if (t.auto) { t.st = 'auto'; t.prog = 0; } else t.st = 'done';
-      if (cur === list) renderRow(i);
-      updDots();
-    }, 650);
+    setTimeout(() => finish(t), 650);
   });
 }
 
@@ -627,7 +733,7 @@ function frame(now) {
   for (const k in TABS) TABS[k].forEach((t, i) => {
     if (t.st === 'auto' && !t.busy) {
       t.prog = Math.min(1, t.prog + dt / 7000);
-      if (t.barEl) t.barEl.style.width = (t.prog * 100).toFixed(1) + '%';
+      syncTask(t);
       if (t.prog >= 1) { t.st = 'ready'; if (cur === k) renderRow(i); updDots(); }
     }
   });

@@ -71,10 +71,32 @@ svg.jar{position:absolute;left:0;top:0;width:402px;height:874px;pointer-events:n
 #label.bump{transform:scale(1.06)}
 #label.can .k{color:#111;font-weight:600}
 #jarhit{position:absolute;left:58px;top:530px;width:286px;height:328px;cursor:pointer}
+/* Next up card */
+#next{position:absolute;left:16px;right:16px;top:102px;height:92px;z-index:7;border-radius:24px;background:#242021;box-shadow:0 12px 28px rgba(0,0,0,.5);padding:0 14px 0 18px;cursor:pointer;overflow:hidden;transition:box-shadow .3s,transform .15s}
+#next::before{content:"";position:absolute;inset:0;background:radial-gradient(90% 120% at 0% 0%,rgba(255,138,61,.12),rgba(255,138,61,0) 60%);pointer-events:none}
+#next.ready{box-shadow:0 0 28px rgba(215,247,91,.22),0 12px 28px rgba(0,0,0,.5)}
+#next.ready::before{background:radial-gradient(90% 120% at 0% 0%,rgba(215,247,91,.14),rgba(215,247,91,0) 60%)}
+#next.claim{transform:scale(.97)}
+#nextIn{position:relative;display:flex;align-items:center;gap:14px;height:100%}
+#nextIn.in{animation:nin .4s cubic-bezier(.2,.9,.3,1)}
+@keyframes nin{from{transform:translateX(30px);opacity:0}}
+.nx-l{flex:1;min-width:0}
+.nx-k{white-space:nowrap;min-width:0;display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;color:#D7F75B}
+.nx-k span{color:rgba(255,255,255,.45);font-weight:500;letter-spacing:0;text-transform:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.nx-d{flex:none;width:6px;height:6px;border-radius:50%;background:#D7F75B;box-shadow:0 0 6px rgba(215,247,91,.8)}
+.nx-r{display:flex;align-items:center;gap:4px;margin-left:auto;font-style:normal;font-size:12px;font-weight:500;letter-spacing:0;text-transform:none;color:rgba(255,255,255,.75);flex:none;white-space:nowrap}
+.nx-t{margin-top:3px;min-width:0}
+.nx-t b{display:block;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nx-b{display:flex;align-items:center;gap:10px;margin-top:9px}
+.nx-tr{flex:1;height:12px;border-radius:6px;background:rgba(255,255,255,.09);overflow:hidden}
+.nx-tr i{display:block;height:100%;min-width:12px;border-radius:6px;background:linear-gradient(90deg,#FF8A3D,#9BE15D)}
+#next.ready .nx-tr i{background:linear-gradient(90deg,#B8E94A,#D7F75B);box-shadow:0 0 12px rgba(215,247,91,.7)}
+.nx-b span{font-size:12px;color:rgba(255,255,255,.6);font-variant-numeric:tabular-nums;flex:none}
+.nx-go{flex:none;height:44px;min-width:80px;padding:0 18px;border-radius:22px;background:#fff;color:#000;font-size:15px;font-weight:600}
 .home{position:absolute;left:134px;bottom:8px;width:134px;height:5px;border-radius:3px;background:rgba(255,255,255,.9);z-index:9}
 
 /* toast */
-#toast{position:absolute;left:50%;top:106px;transform:translate(-50%,-14px);opacity:0;z-index:20;background:rgba(43,39,40,.96);border-radius:22px;padding:9px 16px;font-size:13px;display:flex;align-items:center;gap:8px;white-space:nowrap;box-shadow:0 10px 24px rgba(0,0,0,.45);transition:opacity .25s,transform .25s;pointer-events:none}
+#toast{position:absolute;left:50%;top:206px;transform:translate(-50%,-14px);opacity:0;z-index:20;background:rgba(43,39,40,.96);border-radius:22px;padding:9px 16px;font-size:13px;display:flex;align-items:center;gap:8px;white-space:nowrap;box-shadow:0 10px 24px rgba(0,0,0,.45);transition:opacity .25s,transform .25s;pointer-events:none}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 #toast img{width:26px;height:26px}
 
@@ -142,6 +164,7 @@ svg.jar{position:absolute;left:0;top:0;width:402px;height:874px;pointer-events:n
   <div id="label"><div class="n" id="lcred">120</div><div class="u">credits</div><div class="k"><i class="mc"></i><span id="lcoins">520</span> coins</div></div>
   <div id="jarhit" aria-label="Coin jar"></div>
   <div id="bubs"></div>
+  <div id="next"><div id="nextIn"></div></div>
   <canvas id="fx"></canvas>
   <div class="home"></div>
   <div id="toast"></div>
@@ -307,15 +330,14 @@ function shards(x, y, d) {
 
 /* ---------- reward bubbles ---------- */
 const SLOTS = [
-  { x: 108, y: 178, d: 112 }, { x: 298, y: 160, d: 96 }, { x: 222, y: 300, d: 72 },
-  { x: 322, y: 332, d: 84 }, { x: 94, y: 366, d: 88 }, { x: 238, y: 436, d: 80 },
+  { x: 104, y: 256, d: 100 }, { x: 296, y: 246, d: 88 }, { x: 210, y: 358, d: 66 },
+  { x: 322, y: 390, d: 76 }, { x: 104, y: 440, d: 78 },
 ];
 const tasks = [
   { kind: 'daily', title: 'Daily · Day 3', reward: { coins: 50 }, state: 'ready', day: 3 },
   { title: 'Play 50 games', reward: { coins: 100, badge: 'starb' }, state: 'ready' },
   { title: 'Lucky drop', mystery: true, state: 'ready' },
   { kind: 'auto', title: 'Playtime', reward: { coins: 10 }, state: 'auto', prog: .35 },
-  { title: 'Play 5 min', reward: { coins: 80 }, state: 'progress', prog: .6, step: '3/5', hint: '2 more min' },
   { title: 'Beat your best', reward: { coins: 100, badge: 'zap' }, state: 'progress', prog: 0, step: '0/1', hint: 'Top your best score' },
 ];
 const POOL = [
@@ -357,7 +379,7 @@ function subText(t) {
   if (t.state === 'locked') return 'Tomorrow · +55';
   let s = `<i class="mc"></i>+${t.reward.coins}`;
   if (t.reward.badge) s += ' <i class="mb"></i>Badge';
-  if (t.state === 'progress') s += ` · ${t.step}`;
+  if (t.state === 'progress') s += ` · ${stepOf(t)}`;
   return s;
 }
 function render(i, enter) {
@@ -389,6 +411,12 @@ function tap(i, e) {
   if (t.state === 'locked') return toast('Come back tomorrow for +55');
   if (t.state === 'auto') return toast('Keep playing · +10 every 30 seconds');
   if (t.state === 'progress') {
+    if (next && next.busy) return;
+    if (!next) { next = t; refill(i); renderNext(true); return toast(`Next up · ${t.title}`); }
+    const old = next; next = t; tasks[i] = old; render(i, true); renderNext(true);
+    return toast(`Next up · ${t.title}`);
+  }
+  if (false) {
     if (e.target.closest('.go')) {
       t.busy = true; el.classList.remove('asking');
       const p0 = t.prog, t0 = performance.now();
@@ -418,6 +446,11 @@ function openBub(i) {
       const left = ['mystery', 'globe', 'dollar', 'spark', 'ghost'].filter(n => !owned.has(n));
       rw = Math.random() < .55 && left.length ? { coins: 20, badge: left[Math.random() * left.length | 0] } : { coins: 30 };
     }
+    const n = pour(x, y, d, rw);
+    setTimeout(() => refill(i), 2300 + n * 60);
+  }, 330);
+}
+function pour(x, y, d, rw) {
     if (rw.badge && owned.has(rw.badge)) rw = { coins: rw.coins };
     const n = Math.round(rw.coins / 10);
     for (let k = 0; k < n; k++) {
@@ -434,8 +467,7 @@ function openBub(i) {
         dur: 1050, delay: n * 60 + 160, s0: 1.7, s1: 1, rot0: 0, vr: 2.5,
         end: () => { addBadge(b, tx, TOP + 6, 4); chime(); vib(20); toast(`<img src="${src(b)}" alt="">New badge · ${BADGE[b]}`); } });
     }
-    setTimeout(() => refill(i), 2300 + n * 60);
-  }, 330);
+    return n;
 }
 
 function refill(i) {
@@ -444,11 +476,86 @@ function refill(i) {
   else if (old.kind === 'auto') nt = { kind: 'auto', title: 'Playtime', reward: { coins: 10 }, state: 'auto', prog: 0 };
   else {
     let p, guard = 0;
-    do { p = POOL[poolI++ % POOL.length]; guard++; } while (guard < 20 && (tasks.some(x => x.title === p.title) || (p.reward && p.reward.badge && owned.has(p.reward.badge))));
+    do { p = POOL[poolI++ % POOL.length]; guard++; } while (guard < 20 && (tasks.some(x => x.title === p.title) || (next && next.title === p.title) || (p.reward && p.reward.badge && owned.has(p.reward.badge))));
     nt = JSON.parse(JSON.stringify(p)); if (!nt.state) nt.state = 'progress';
   }
   tasks[i] = nt; render(i, true);
 }
+
+/* ---------- Next up: one recommended task with a big progress bar ---------- */
+const nextEl = $('#next'), nextIn = $('#nextIn');
+let next = { title: 'Play 5 min today', reward: { coins: 80 }, state: 'progress', prog: .24, tot: 300 };
+let nxFill = null, nxStep = null;
+const fmt = v => `${Math.floor(v / 60)}:${String(Math.floor(v % 60)).padStart(2, '0')}`;
+function stepOf(t) {
+  if (t.tot) return `${fmt(t.prog * t.tot)}/${fmt(t.tot)}`;
+  const m = /^\d+\/(\d+)$/.exec(t.step || '');
+  return m ? `${Math.floor(t.prog * m[1] + 1e-6)}/${m[1]}` : (t.step || '');
+}
+function leftOf(t) {
+  if (t.tot) return `${Math.ceil(t.tot * (1 - t.prog) / 60)} min left`;
+  return t.hint || '';
+}
+function rewardOf(r) { return `<i class="mc"></i>+${r.coins}` + (r.badge ? ' <i class="mb"></i>Badge' : ''); }
+function renderNext(anim) {
+  const ready = !!next && next.state === 'ready';
+  nextEl.classList.toggle('ready', ready);
+  nextIn.innerHTML = next
+    ? `<div class="nx-l"><div class="nx-k"><i class="nx-d"></i>${ready ? 'Ready' : 'Next up'}<span>· ${ready ? 'Claim it' : leftOf(next)}</span><em class="nx-r">${rewardOf(next.reward)}</em></div>
+        <div class="nx-t"><b>${next.title}</b></div>
+        <div class="nx-b"><div class="nx-tr"><i id="nxFill"></i></div><span id="nxStep"></span></div></div>
+       <button class="nx-go">${ready ? 'Claim' : next.busy ? 'Playing' : 'Go'}</button>`
+    : `<div class="nx-l"><div class="nx-k"><i class="nx-d"></i>All done</div><div class="nx-t"><b>Nice run today</b></div>
+        <div class="nx-b"><span>New tasks in 8h 12m</span></div></div>`;
+  nxFill = $('#nxFill'); nxStep = $('#nxStep');
+  if (anim) { nextIn.classList.remove('in'); void nextIn.offsetWidth; nextIn.classList.add('in'); }
+  syncNext();
+}
+function syncNext() {
+  if (!next || !nxFill) return;
+  nxFill.style.width = (next.prog * 100).toFixed(1) + '%';
+  nxStep.textContent = stepOf(next);
+}
+nextEl.addEventListener('click', e => {
+  audio();
+  if (!next || next.busy) return;
+  if (!e.target.closest('.nx-go')) return next.state === 'progress' && toast('Tap Go to play · or pick any bubble');
+  if (next.state === 'ready') return claimNext();
+  const t = next; t.busy = true; nextIn.querySelector('.nx-go').textContent = 'Playing';
+  const p0 = t.prog, t0 = performance.now();
+  const step = now => {
+    const k = Math.min(1, (now - t0) / 1400); t.prog = p0 + (1 - p0) * (1 - Math.pow(1 - k, 2));
+    syncNext();
+    if (k < 1) return requestAnimationFrame(step);
+    t.prog = 1; t.state = 'ready'; t.busy = false; renderNext(false); tone(1046, .2, .05, 'triangle'); vib(8);
+  };
+  requestAnimationFrame(step);
+});
+function claimNext() {
+  const t = next; t.busy = true;
+  const c = center(nextIn.querySelector('.nx-go'));
+  popSnd(); vib(12); shards(c.x, c.y, 44);
+  nextEl.classList.add('claim');
+  pour(c.x, c.y, 40, t.reward);
+  setTimeout(() => {
+    nextEl.classList.remove('claim');
+    /* recommend the bubble closest to done; its slot gets a new task */
+    let bi = -1;
+    tasks.forEach((x, j) => { if (x.state === 'progress' && !x.busy && (bi < 0 || x.prog > tasks[bi].prog)) bi = j; });
+    if (bi >= 0) { next = tasks[bi]; refill(bi); }
+    else {
+      let p2, g = 0;
+      do { p2 = POOL[poolI++ % POOL.length]; g++; } while (g < 20 && (p2.state || tasks.some(x => x.title === p2.title) || p2.title === t.title || (p2.reward && p2.reward.badge && owned.has(p2.reward.badge))));
+      next = g < 20 ? Object.assign(JSON.parse(JSON.stringify(p2)), { state: 'progress' }) : null;
+    }
+    renderNext(true);
+  }, 520);
+}
+function center(el) {
+  const r = el.getBoundingClientRect(), pr = phone.getBoundingClientRect();
+  return { x: (r.left + r.width / 2 - pr.left) / S, y: (r.top + r.height / 2 - pr.top) / S };
+}
+renderNext();
 
 /* ---------- jar: tap badge or open sheet ---------- */
 const dim = $('#dim'), sheet = $('#sheet'), card = $('#card');
