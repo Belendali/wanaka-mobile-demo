@@ -40,28 +40,23 @@ svg.m{position:absolute;left:0;top:0;width:402px;height:874px;pointer-events:non
 .cn{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(0,0,0,0) 0 54%,rgba(176,110,22,.42) 56% 62%,rgba(0,0,0,0) 64%),radial-gradient(circle at 36% 32%,#FFF0B0,#F4BD3E 48%,#D38D1C 78%,#B4721A);box-shadow:0 3px 6px rgba(0,0,0,.35)}
 
 /* the machine: Wana's head with a glass capsule globe between the ears (drawn at full size, then scaled) */
-#glow{position:absolute;left:-40px;right:-40px;top:96px;height:420px;background:radial-gradient(46% 48% at 50% 46%,rgba(255,206,102,.13),rgba(255,206,102,0) 72%);pointer-events:none}
-#mach{position:absolute;inset:0;z-index:4;pointer-events:none;transform-origin:201px 148px;transform:translateY(26px) scale(.74)}
+#glow{position:absolute;left:-40px;right:-40px;top:130px;height:420px;background:radial-gradient(46% 48% at 50% 46%,rgba(255,206,102,.13),rgba(255,206,102,0) 72%);pointer-events:none}
+#mach{position:absolute;inset:0;z-index:4;pointer-events:none;transform-origin:201px 124px;transform:translateY(48px) scale(.74)}
 #ears{z-index:0}#domeB{z-index:1}#phys{z-index:2}#domeF{z-index:3}#head{z-index:4}#knob,#kb{z-index:5}#cap{z-index:6}
 #knob,#cap{pointer-events:auto}
-.eye{transform-box:fill-box;transform-origin:center;animation:blink 5.2s infinite}
-@keyframes blink{0%,93%,100%{transform:scaleY(1)}95.5%{transform:scaleY(.08)}}
-.pup{transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
-#mach.look .pup{transform:translateY(13px)}
-#mach.happy .eye{animation:none;transform:scaleY(.18)}
-#knob{position:absolute;left:163px;top:556px;width:76px;height:76px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#fffdf8,#F3EFE6 45%,#d9d2c4 100%);box-shadow:0 10px 18px rgba(0,0,0,.55),inset 0 -5px 10px rgba(0,0,0,.12),inset 0 3px 6px rgba(255,255,255,.8);cursor:pointer}
+#knob{position:absolute;left:163px;top:514px;width:76px;height:76px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#fffdf8,#F3EFE6 45%,#d9d2c4 100%);box-shadow:0 10px 18px rgba(0,0,0,.55),inset 0 -5px 10px rgba(0,0,0,.12),inset 0 3px 6px rgba(255,255,255,.8);cursor:pointer}
 #knob .bar{position:absolute;left:7px;right:7px;top:28px;height:20px;border-radius:10px;background:linear-gradient(#fbf8f2,#e3dccf);box-shadow:0 4px 8px rgba(0,0,0,.25),inset 0 1px 0 #fff}
 #knob .cap{position:absolute;left:27px;top:27px;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff,#e8e1d3);box-shadow:0 2px 5px rgba(0,0,0,.25)}
 #knob.can{animation:knobGlow 1.8s ease-in-out infinite}
 @keyframes knobGlow{0%,100%{box-shadow:0 10px 18px rgba(0,0,0,.55),inset 0 -5px 10px rgba(0,0,0,.12),inset 0 3px 6px rgba(255,255,255,.8),0 0 0 rgba(255,206,102,0)}50%{box-shadow:0 10px 18px rgba(0,0,0,.55),inset 0 -5px 10px rgba(0,0,0,.12),inset 0 3px 6px rgba(255,255,255,.8),0 0 36px rgba(255,206,102,.6)}}
 #knob.off{filter:brightness(.55)}
-#kb{position:absolute;left:222px;top:548px;min-width:30px;height:30px;padding:0 8px;border-radius:15px;background:#FFCE66;color:#000;font-size:17px;font-weight:600;line-height:30px;text-align:center;box-shadow:0 4px 10px rgba(0,0,0,.4);pointer-events:none;transition:transform .2s,opacity .2s}
+#kb{position:absolute;left:222px;top:506px;min-width:30px;height:30px;padding:0 8px;border-radius:15px;background:#FFCE66;color:#000;font-size:17px;font-weight:600;line-height:30px;text-align:center;box-shadow:0 4px 10px rgba(0,0,0,.4);pointer-events:none;transition:transform .2s,opacity .2s}
 #kb.zero{opacity:0;transform:scale(.4)}
 #kb.bump{animation:sb .4s}
 @keyframes sb{40%{transform:scale(1.4)}}
 
 /* dispensed capsule (pops out of Wana's mouth) */
-#cap{position:absolute;left:169px;top:640px;width:64px;height:64px;cursor:pointer;display:none}
+#cap{position:absolute;left:169px;top:612px;width:64px;height:64px;cursor:pointer;display:none}
 #cap.on{display:block;animation:capOut .9s cubic-bezier(.3,1.4,.5,1) both}
 @keyframes capOut{0%{transform:translateY(-22px) scale(.4);opacity:0}25%{opacity:1}55%{transform:translateY(6px) scale(1.05)}75%{transform:translateY(-6px) scale(1)}100%{transform:none}}
 #cap .w{position:absolute;inset:0;animation:capJit 2s ease-in-out 1s infinite}
@@ -163,58 +158,49 @@ svg.m{position:absolute;left:0;top:0;width:402px;height:874px;pointer-events:non
 
   <div id="glow"></div>
   <div id="mach">
-    <!-- ears + floor shadow sit behind the globe -->
     <svg class="m" id="ears" viewBox="0 0 402 874">
-      <defs>
-        <radialGradient id="floor"><stop offset="0" stop-color="#000" stop-opacity=".6"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
-        <linearGradient id="earG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4d3833"/><stop offset="1" stop-color="#2c1f1c"/></linearGradient>
-        <linearGradient id="earIn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F4B2AA"/><stop offset="1" stop-color="#C9787A"/></linearGradient>
-      </defs>
-      <ellipse cx="201" cy="700" rx="160" ry="16" fill="url(#floor)"/>
-      <path d="M70 520 Q52 430 70 380 Q78 362 96 372 Q150 408 180 458 Z" fill="url(#earG)"/>
-      <path d="M86 500 Q72 436 84 396 Q90 386 100 394 Q140 424 160 458 Z" fill="url(#earIn)"/>
-      <path d="M332 520 Q350 430 332 380 Q324 362 306 372 Q252 408 222 458 Z" fill="url(#earG)"/>
-      <path d="M316 500 Q330 436 318 396 Q312 386 302 394 Q262 424 242 458 Z" fill="url(#earIn)"/>
+      <defs><radialGradient id="floor"><stop offset="0" stop-color="#000" stop-opacity=".6"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>
+      <ellipse cx="201" cy="684" rx="150" ry="14" fill="url(#floor)"/>
     </svg>
+    <!-- glass cat head: back of the glass -->
     <svg class="m" id="domeB" viewBox="0 0 402 874">
-      <defs><radialGradient id="dg" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".02"/><stop offset=".85" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#fff" stop-opacity=".1"/></radialGradient></defs>
-      <circle cx="201" cy="306" r="140" fill="url(#dg)"/>
+      <defs><linearGradient id="gb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".07"/><stop offset=".6" stop-color="#fff" stop-opacity=".035"/><stop offset="1" stop-color="#fff" stop-opacity=".06"/></linearGradient></defs>
+      <path d="M201 196 Q160 194 132 206 L96 140 Q86 124 76 138 L66 236 C52 262 46 300 46 330 C46 410 110 448 201 448 C292 448 356 410 356 330 C356 300 350 262 336 236 L326 138 Q316 124 306 140 L270 206 Q242 194 201 196 Z" fill="url(#gb)"/>
+      <path id="wallPath" d="M201 208 Q150 206 112 222 C66 246 58 290 58 330 C58 400 116 436 201 436 C286 436 344 400 344 330 C344 290 336 246 290 222 Q252 206 201 208 Z" fill="none"/>
     </svg>
     <canvas id="phys"></canvas>
+    <!-- glass cat head: front of the glass -->
     <svg class="m" id="domeF" viewBox="0 0 402 874">
       <defs>
-        <radialGradient id="rim" cx=".5" cy=".5" r=".5"><stop offset=".86" stop-color="#fff" stop-opacity="0"/><stop offset=".96" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity=".05"/></radialGradient>
-        <linearGradient id="hl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".32"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-        <linearGradient id="fur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#55403a"/><stop offset="1" stop-color="#2e211e"/></linearGradient>
+        <clipPath id="hc"><path d="M201 196 Q160 194 132 206 L96 140 Q86 124 76 138 L66 236 C52 262 46 300 46 330 C46 410 110 448 201 448 C292 448 356 410 356 330 C356 300 350 262 336 236 L326 138 Q316 124 306 140 L270 206 Q242 194 201 196 Z"/></clipPath>
+        <filter id="soft" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="3.5"/></filter>
+        <linearGradient id="hl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+        <linearGradient id="earIn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F4B2AA" stop-opacity=".72"/><stop offset="1" stop-color="#F4B2AA" stop-opacity=".2"/></linearGradient>
         <linearGradient id="collar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b1e1b"/><stop offset="1" stop-color="#150e0c"/></linearGradient>
       </defs>
-      <circle cx="201" cy="306" r="140" fill="url(#rim)"/>
-      <ellipse cx="136" cy="246" rx="20" ry="62" transform="rotate(32 136 246)" fill="url(#hl)"/>
-      <ellipse cx="160" cy="196" rx="11" ry="6" transform="rotate(-28 160 196)" fill="#fff" fill-opacity=".5"/>
-      <ellipse cx="306" cy="344" rx="5" ry="40" transform="rotate(-24 306 344)" fill="#fff" fill-opacity=".08"/>
-      <path d="M170 174 Q170 146 201 146 Q232 146 232 174 Z" fill="url(#fur)"/>
-      <ellipse cx="190" cy="156" rx="10" ry="4" fill="#fff" fill-opacity=".16"/>
-      <rect x="104" y="428" width="194" height="32" rx="15" fill="url(#collar)"/>
-      <rect x="118" y="431" width="166" height="3" rx="1.5" fill="#fff" fill-opacity=".12"/>
+      <g clip-path="url(#hc)">
+        <path d="M201 196 Q160 194 132 206 L96 140 Q86 124 76 138 L66 236 C52 262 46 300 46 330 C46 410 110 448 201 448 C292 448 356 410 356 330 C356 300 350 262 336 236 L326 138 Q316 124 306 140 L270 206 Q242 194 201 196 Z" fill="none" stroke="#fff" stroke-opacity=".26" stroke-width="16" filter="url(#soft)"/>
+        <ellipse cx="104" cy="300" rx="16" ry="66" transform="rotate(16 104 300)" fill="url(#hl)"/>
+        <ellipse cx="330" cy="350" rx="5" ry="44" transform="rotate(-12 330 350)" fill="#fff" fill-opacity=".1"/>
+      </g>
+      <path d="M86 156 Q88 148 92 156 L118 204 Q96 208 80 222 Z" fill="url(#earIn)"/>
+      <path d="M316 156 Q314 148 310 156 L284 204 Q306 208 322 222 Z" fill="url(#earIn)"/>
+      <ellipse cx="122" cy="236" rx="10" ry="5" transform="rotate(-32 122 236)" fill="#fff" fill-opacity=".55"/>
+      <rect x="108" y="430" width="186" height="30" rx="14" fill="url(#collar)"/>
+      <rect x="122" y="433" width="158" height="3" rx="1.5" fill="#fff" fill-opacity=".12"/>
     </svg>
-    <!-- Wana's face -->
+    <!-- simple base -->
     <svg class="m" id="head" viewBox="0 0 402 874">
       <defs>
-        <linearGradient id="headG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a3631"/><stop offset=".55" stop-color="#33241f"/><stop offset="1" stop-color="#211613"/></linearGradient>
-        <radialGradient id="cheek" cx=".3" cy=".1" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
-        <radialGradient id="iris" cx=".42" cy=".38" r=".62"><stop offset="0" stop-color="#FFE892"/><stop offset=".6" stop-color="#F6C344"/><stop offset="1" stop-color="#D39528"/></radialGradient>
+        <linearGradient id="baseG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#47342f"/><stop offset=".6" stop-color="#2f221e"/><stop offset="1" stop-color="#201613"/></linearGradient>
         <radialGradient id="well" cx=".5" cy=".42" r=".55"><stop offset=".7" stop-color="#241815"/><stop offset="1" stop-color="#130c0a"/></radialGradient>
         <linearGradient id="mouth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c0807"/><stop offset="1" stop-color="#1c1311"/></linearGradient>
       </defs>
-      <path d="M64 522 Q64 454 132 452 L270 452 Q338 454 338 522 L346 612 Q352 690 272 690 L130 690 Q50 690 56 612 Z" fill="url(#headG)"/>
-      <path d="M64 522 Q64 454 132 452 L270 452 Q338 454 338 522 L346 612 Q352 690 272 690 L130 690 Q50 690 56 612 Z" fill="url(#cheek)"/>
-      <g class="eye"><circle cx="130" cy="516" r="25" fill="url(#iris)"/><ellipse class="pup" cx="132" cy="511" rx="10" ry="13" fill="#1f1412"/><circle cx="122" cy="506" r="4.5" fill="#fff"/><circle cx="139" cy="523" r="2" fill="#fff" fill-opacity=".7"/></g>
-      <g class="eye"><circle cx="272" cy="516" r="25" fill="url(#iris)"/><ellipse class="pup" cx="270" cy="511" rx="10" ry="13" fill="#1f1412"/><circle cx="264" cy="506" r="4.5" fill="#fff"/><circle cx="281" cy="523" r="2" fill="#fff" fill-opacity=".7"/></g>
-      <path d="M192 534 Q201 529 210 534 Q207 544 201 547 Q195 544 192 534 Z" fill="#E88E8E"/>
-      <ellipse cx="198" cy="535" rx="3" ry="1.6" fill="#fff" fill-opacity=".45"/>
-      <circle cx="201" cy="594" r="46" fill="url(#well)"/>
-      <rect x="161" y="642" width="80" height="34" rx="16" fill="url(#mouth)"/>
-      <rect x="167" y="644" width="68" height="8" rx="4" fill="#fff" fill-opacity=".06"/>
+      <path d="M100 474 Q100 452 124 452 L278 452 Q302 452 302 474 L314 638 Q316 676 280 676 L122 676 Q86 676 88 638 Z" fill="url(#baseG)"/>
+      <rect x="118" y="457" width="166" height="3" rx="1.5" fill="#fff" fill-opacity=".1"/>
+      <circle cx="201" cy="552" r="46" fill="url(#well)"/>
+      <rect x="161" y="614" width="80" height="36" rx="16" fill="url(#mouth)"/>
+      <rect x="167" y="616" width="68" height="8" rx="4" fill="#fff" fill-opacity=".06"/>
     </svg>
     <button id="knob" aria-label="Turn the knob"><i class="bar"></i><i class="cap"></i></button>
     <div id="kb">2</div>
@@ -368,15 +354,17 @@ function countTo(get, set, to, el) {
 /* ---------- physics: capsules in the glass globe ---------- */
 const { Engine, Bodies, Composite, Body, Events } = Matter;
 const engine = Engine.create(); engine.gravity.y = 1.1; engine.positionIterations = 8; engine.velocityIterations = 6;
-const DC = { x: 201, y: 306 }, DR = 128, CR = 22;
+const DC = { x: 201, y: 330 }, CR = 22, EXIT_Y = 472;
 const GATE = 2;
 {
-  const n = 44, seg = 2 * Math.PI * (DR + 12) / n + 6;
+  const p = document.getElementById('wallPath'), L = p.getTotalLength(), n = Math.ceil(L / 18);
   for (let i = 0; i < n; i++) {
-    const a = i / n * Math.PI * 2;
-    const gate = Math.abs(Math.atan2(Math.sin(a - Math.PI / 2), Math.cos(a - Math.PI / 2))) < .26;
-    Composite.add(engine.world, Bodies.rectangle(DC.x + Math.cos(a) * (DR + 12), DC.y + Math.sin(a) * (DR + 12), seg, 24,
-      { isStatic: true, angle: a + Math.PI / 2, friction: .05, restitution: .3, collisionFilter: { category: gate ? GATE : 1 } }));
+    const a = p.getPointAtLength(i / n * L), b = p.getPointAtLength((i + 1) / n * L);
+    const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy);
+    let nx = dy / len, ny = -dx / len; if (nx * (mx - DC.x) + ny * (my - DC.y) < 0) { nx = -nx; ny = -ny; }
+    const gate = Math.abs(mx - DC.x) < 26 && my > 400;
+    Composite.add(engine.world, Bodies.rectangle(mx + nx * 12, my + ny * 12, len + 6, 24,
+      { isStatic: true, angle: Math.atan2(dy, dx), friction: .05, restitution: .3, collisionFilter: { category: gate ? GATE : 1 } }));
   }
 }
 const caps = [];
@@ -386,7 +374,7 @@ function addCap(x, y) {
   Composite.add(engine.world, b); caps.push(b); return b;
 }
 function removeCap(b) { Composite.remove(engine.world, b); const i = caps.indexOf(b); if (i >= 0) caps.splice(i, 1); }
-for (let i = 0; i < 17; i++) addCap(DC.x + (Math.random() - .5) * 160, DC.y - 60 + (Math.random() - .5) * 110);
+for (let i = 0; i < 18; i++) addCap(DC.x + (Math.random() - .5) * 200, DC.y - 40 + (Math.random() - .5) * 100);
 for (let i = 0; i < 300; i++) Engine.update(engine, 1000 / 60);
 Events.on(engine, 'collisionStart', e => {
   for (const p of e.pairs) {
@@ -433,7 +421,7 @@ function dispense(ci) {
   capEl.className = ''; void capEl.offsetWidth; capEl.classList.add('on');
   tone(320, .12, .08, 'triangle'); setTimeout(() => tone(260, .1, .06, 'triangle'), 180); vib(14);
   capWaiting = true; busy = false; paint();
-  if (caps.length < 12) setTimeout(() => { for (let i = 0; i < 4; i++) addCap(DC.x + (Math.random() - .5) * 120, DC.y - 110 - i * 10); }, 600);
+  if (caps.length < 12) setTimeout(() => { for (let i = 0; i < 4; i++) addCap(DC.x + (Math.random() - .5) * 140, DC.y - 70 - i * 10); }, 600);
 }
 
 /* ---------- open the capsule: surprise ---------- */
@@ -606,7 +594,7 @@ function shards(x, y, d) {
 function frame(now) {
   Engine.update(engine, 1000 / 60);
   if (falling) {
-    if (falling.position.y > DC.y + DR + 34 || now - fallT > 1500) { const ci = falling.ci; removeCap(falling); dispense(ci); }
+    if (falling.position.y > EXIT_Y || now - fallT > 1500) { const ci = falling.ci; removeCap(falling); dispense(ci); }
   }
   cx.setTransform(R, 0, 0, R, 0, 0); cx.clearRect(0, 0, W, H);
   for (const b of caps) {
