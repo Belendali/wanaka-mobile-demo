@@ -71,6 +71,21 @@ svg.jar{position:absolute;left:0;top:0;width:402px;height:874px;pointer-events:n
 #label.bump{transform:scale(1.06)}
 #label.can .k{color:#111;font-weight:600}
 #jarhit{position:absolute;left:58px;top:530px;width:286px;height:328px;cursor:pointer}
+/* 3D ring */
+#orbit{position:absolute;left:0;top:0;width:402px;height:874px;z-index:1;pointer-events:none}
+#ringHit{position:absolute;left:0;right:0;top:104px;height:430px;z-index:2;pointer-events:auto;touch-action:none}
+.rs{position:absolute;left:0;top:0;width:0;height:0;will-change:transform}
+.rs .bub{touch-action:none}
+.rs .lbl{transition:opacity .2s}
+.rs:not(.front) .bub:not(.hero) .lbl{opacity:0;pointer-events:none}
+.lbl .pp{color:#D7F75B;font-weight:600}
+.rip{position:absolute;inset:-4px;border-radius:50%;box-shadow:0 0 0 2px rgba(215,247,91,.55);animation:rip 1.8s ease-out infinite;pointer-events:none}
+.rip.b{animation-delay:.9s}
+@keyframes rip{from{transform:scale(.96);opacity:.9}to{transform:scale(1.5);opacity:0}}
+.bub.pop .rip{display:none}
+#hand{position:absolute;left:0;top:0;z-index:200;pointer-events:none;opacity:0;transition:opacity .25s}
+#hand i{display:block;width:34px;height:40px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.55));animation:tapHand 1.4s ease-in-out infinite}
+@keyframes tapHand{0%,100%{transform:translate(10px,12px) rotate(-16deg)}45%{transform:translate(0,0) rotate(-16deg) scale(.94)}55%{transform:translate(0,0) rotate(-16deg) scale(.86)}70%{transform:translate(2px,3px) rotate(-16deg)}}
 /* hero bubble = recommended next task */
 .bub.hero{z-index:2}
 .bub.hero::before{content:"";position:absolute;inset:-22px;border-radius:50%;background:radial-gradient(closest-side,rgba(215,247,91,.2),rgba(215,247,91,0));animation:halo 1.8s ease-in-out infinite;pointer-events:none}
@@ -313,20 +328,18 @@ function shards(x, y, d) {
   }
 }
 
-/* ---------- reward bubbles ---------- */
-const SLOTS = [
-  { x: 201, y: 206, d: 128 },
-  { x: 66, y: 172, d: 84 }, { x: 336, y: 168, d: 80 }, { x: 70, y: 340, d: 64 },
-  { x: 334, y: 330, d: 72 }, { x: 201, y: 420, d: 72 },
-];
+/* ---------- reward bubbles: the recommended one stays in the middle, the rest ride a 3D ring ---------- */
+const HERO = { x: 201, y: 238, d: 120 };
+const RING = { cx: 201, cy: 270, rx: 165, ry: 150, D: 86 };
 const tasks = [
   { title: 'Play 5 min today', reward: { coins: 80 }, state: 'progress', prog: .24, tot: 300 },
   { kind: 'daily', title: 'Daily · Day 3', reward: { coins: 50 }, state: 'ready', day: 3 },
   { title: 'Play 50 games', reward: { coins: 100, badge: 'starb' }, state: 'ready' },
-  { title: 'Lucky drop', mystery: true, state: 'ready' },
   { kind: 'auto', title: 'Playtime', reward: { coins: 10 }, state: 'auto', prog: .35 },
   { title: 'Beat your best', reward: { coins: 100, badge: 'zap' }, state: 'progress', prog: 0, step: '0/1', hint: 'Top your best score' },
+  { title: 'Lucky drop', mystery: true, state: 'ready' },
 ];
+const N = tasks.length - 1, STEP = Math.PI * 2 / N;
 const POOL = [
   { title: 'Try 2 new games', reward: { coins: 50 }, prog: .5, step: '1/2', hint: '1 more game' },
   { title: 'Make a game', reward: { coins: 100, badge: 'pc' }, prog: 0, step: '0/1', hint: 'Publish one from Studio' },
@@ -338,8 +351,12 @@ const POOL = [
   { title: 'Explore 3 worlds', reward: { coins: 50, badge: 'globe' }, prog: .34, step: '1/3', hint: '2 more worlds' },
 ];
 let poolI = 0;
-const els = [];
+const els = [], slots = [];
 const bubs = $('#bubs');
+bubs.innerHTML = `<svg id="orbit" viewBox="0 0 402 874"><defs><linearGradient id="orbG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".16"/></linearGradient></defs><ellipse cx="${RING.cx}" cy="${RING.cy}" rx="${RING.rx}" ry="${RING.ry}" fill="none" stroke="url(#orbG)" stroke-width="1.5"/></svg><div id="ringHit"></div>
+  <div id="hand"><i><svg width="34" height="40" viewBox="0 0 34 40"><path d="M12 4a3 3 0 0 1 6 0v12l1-.2a3 3 0 0 1 3 2.3l.1.5 1.1-.2a3 3 0 0 1 3.4 2.4l1.6-.1a3 3 0 0 1 3.1 2.9V30c0 5.5-4.5 10-10 10h-3.6a9 9 0 0 1-7.4-3.9L4.4 27a3 3 0 0 1 4.6-3.8L12 26V4z" fill="#fff"/></svg></i></div>`;
+const hand = $('#hand');
+let rot = 0, snapTo = null, drag = null, noClick = false, frontJ = -1;
 const ICON = {
   ready: '<svg width="15" height="15" viewBox="0 0 24 24"><path d="M12 2C12.8 7.5 16.5 11.2 22 12 16.5 12.8 12.8 16.5 12 22 11.2 16.5 7.5 12.8 2 12 7.5 11.2 11.2 7.5 12 2Z" fill="#111"/></svg>',
   lock: '<svg width="14" height="14" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="#fff"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="#fff" stroke-width="2.4"/></svg>',
@@ -361,6 +378,7 @@ function preview(t, d) {
   return `<div class="pv">${h}</div>`;
 }
 function subText(t) {
+  if (t.state === 'ready') return '<span class="pp">Tap to pop</span>';
   if (t.mystery) return '<i class="mc"></i>Coins or a badge';
   if (t.kind === 'auto') return '<i class="mc"></i>+10 every 30s';
   if (t.state === 'locked') return 'Tomorrow · +55';
@@ -370,54 +388,96 @@ function subText(t) {
   return s;
 }
 function render(i, enter) {
-  const t = tasks[i], s = SLOTS[i], d = s.d;
-  if (els[i]) els[i].remove();
+  const t = tasks[i], hero = i === 0, d = hero ? HERO.d : RING.D;
+  let slot = slots[i];
+  if (!slot) { slot = document.createElement('div'); slot.className = 'rs'; bubs.appendChild(slot); slots[i] = slot; }
+  slot.innerHTML = '';
+  if (hero) { slot.style.transform = `translate(${HERO.x}px,${HERO.y}px)`; slot.style.zIndex = 55; }
   const el = document.createElement('div');
-  el.className = `bub ${t.state}${i === 0 ? ' hero' : ''}${enter ? ' enter' : ''}`;
-  el.style.cssText = `left:${s.x - d / 2}px;top:${s.y - d / 2}px;width:${d}px;height:${d}px;animation-delay:${enter ? '0s' : -i * .7 + 's'}`;
+  el.className = `bub ${t.state}${hero ? ' hero' : ''}${enter ? ' enter' : ''}`;
+  el.style.cssText = `left:${-d / 2}px;top:${-d / 2}px;width:${d}px;height:${d}px;animation-delay:${enter ? '0s' : -i * .7 + 's'}`;
   const rr = d / 2 + 5, C = 2 * Math.PI * rr, z = d + 14;
   const ring = (t.state === 'progress' || t.state === 'auto')
     ? `<svg class="ring" width="${z}" height="${z}" viewBox="0 0 ${z} ${z}"><circle class="rb" cx="${z / 2}" cy="${z / 2}" r="${rr}"/><circle class="rf" cx="${z / 2}" cy="${z / 2}" r="${rr}" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - (t.prog || 0))}" transform="rotate(-90 ${z / 2} ${z / 2})"/></svg>` : '';
+  const rip = t.state === 'ready' ? '<i class="rip"></i><i class="rip b"></i>' : '';
   const seal = t.state === 'ready' ? ICON.ready : t.state === 'locked' ? ICON.clock : ICON.lock;
   const dots = t.kind === 'daily' ? `<span class="dots">${[1, 2, 3, 4, 5, 6, 7].map(n => `<i class="${n < t.day ? 'on' : n === t.day && t.state !== 'locked' ? 'now' : ''}"></i>`).join('')}</span>` : '';
-  el.innerHTML = `${ring}<div class="orb">${preview(t, d)}<i class="frost"></i><i class="shine"></i></div><i class="seal">${seal}</i>
-    ${i === 0 && t.state === 'progress' ? `<button class="hgo" style="top:${d - 18}px">${t.busy ? 'Playing' : 'Go'}</button>` : ''}<div class="lbl" style="top:${d + (i === 0 && t.state === 'progress' ? 26 : 10)}px"><b>${t.title}</b><span class="sub">${subText(t)}</span><span class="ask"><i>${t.hint || ''}</i><button class="go">Go</button></span>${dots}</div>`;
-  el.addEventListener('click', e => tap(i, e));
-  bubs.appendChild(el); els[i] = el;
+  const go = hero && t.state === 'progress';
+  el.innerHTML = `${rip}${ring}<div class="orb">${preview(t, d)}<i class="frost"></i><i class="shine"></i></div><i class="seal">${seal}</i>
+    ${go ? `<button class="hgo" style="top:${d - 18}px">${t.busy ? 'Playing' : 'Go'}</button>` : ''}<div class="lbl" style="top:${hero ? -50 : d + 10}px"><b>${t.title}</b><span class="sub">${subText(t)}</span>${dots}</div>`;
+  el.addEventListener('click', e => { if (!noClick) tap(i, e); });
+  slot.appendChild(el); els[i] = el;
   t.ringEl = el.querySelector('.rf'); t.C = C;
 }
 tasks.forEach((t, i) => render(i));
 
 function setProg(t, p) { t.prog = p; if (t.ringEl) t.ringEl.setAttribute('stroke-dashoffset', t.C * (1 - p)); }
 
+/* ring layout: front = bottom of the ellipse, bigger and on top of the hero; back = small and behind it */
+function wrapA(a) { a = (a + Math.PI) % (2 * Math.PI); if (a < 0) a += 2 * Math.PI; return a - Math.PI; }
+function ringPos(i) {
+  const a = (i - 1) * STEP + rot, z = Math.cos(a), s = .58 + .42 * (z + 1) / 2;
+  return { x: RING.cx + RING.rx * Math.sin(a), y: RING.cy + RING.ry * z, z, s, d: RING.D * s, a: wrapA(a) };
+}
+function layoutRing() {
+  let fj = 1, bz = -2;
+  for (let i = 1; i <= N; i++) {
+    const p = ringPos(i), sl = slots[i];
+    sl.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px) scale(${p.s.toFixed(3)})`;
+    sl.style.zIndex = Math.round(55 + p.z * 40);
+    sl.style.opacity = (.42 + .58 * (p.z + 1) / 2).toFixed(3);
+    if (p.z > bz) { bz = p.z; fj = i; }
+  }
+  if (fj !== frontJ) {
+    if (slots[frontJ]) slots[frontJ].classList.remove('front');
+    slots[fj].classList.add('front');
+    if (frontJ > 0) tone(1760, .04, .02, 'sine');
+    frontJ = fj;
+  }
+  /* the hand points at the clearest bubble that is ready to pop */
+  let g = -1, gz = -.35;
+  if (tasks[0].state === 'ready' && !tasks[0].busy) g = 0;
+  else for (let i = 1; i <= N; i++) { const t = tasks[i]; if (t.state === 'ready' && !t.busy) { const z = Math.cos((i - 1) * STEP + rot); if (z > gz) { gz = z; g = i; } } }
+  if (g < 0) hand.style.opacity = 0;
+  else {
+    const p = g === 0 ? HERO : ringPos(g);
+    hand.style.opacity = 1;
+    hand.style.transform = `translate(${(p.x + p.d * .06).toFixed(1)}px,${(p.y + p.d * .08).toFixed(1)}px)`;
+  }
+}
+/* swipe left / right to turn the ring; it snaps so one bubble sits in front */
+bubs.addEventListener('pointerdown', e => {
+  if (e.target.closest('.hgo')) return;
+  drag = { x: e.clientX, r0: rot, lx: e.clientX, lt: performance.now(), v: 0, moved: false }; snapTo = null;
+});
+addEventListener('pointermove', e => {
+  if (!drag) return;
+  const dx = (e.clientX - drag.x) / S;
+  if (!drag.moved && Math.abs(dx) > 6) drag.moved = true;
+  if (!drag.moved) return;
+  rot = drag.r0 + dx * .0105;
+  const now = performance.now(), dt = Math.max(8, now - drag.lt);
+  drag.v = (e.clientX - drag.lx) / S * .0105 / dt; drag.lx = e.clientX; drag.lt = now;
+});
+const endDrag = () => {
+  if (!drag) return;
+  if (drag.moved) { noClick = true; setTimeout(() => { noClick = false; }, 60); snapTo = Math.round((rot + drag.v * 200) / STEP) * STEP; }
+  drag = null;
+};
+addEventListener('pointerup', endDrag); addEventListener('pointercancel', endDrag);
+
 function tap(i, e) {
   audio();
-  const t = tasks[i], el = els[i];
+  const t = tasks[i];
   if (t.busy) return;
   if (t.state === 'ready') return openBub(i);
+  if (i > 0 && i !== frontJ) { snapTo = rot - ringPos(i).a; return; }
   if (t.state === 'locked') return toast('Come back tomorrow for +55');
   if (t.state === 'auto') return toast('Keep playing · +10 every 30 seconds');
   if (t.state === 'progress') {
     if (i === 0) return playHero();
     if (tasks[0].busy) return;
     tasks[i] = tasks[0]; tasks[0] = t; render(0, true); render(i, true);
-    return;
-  }
-  if (false) {
-    if (e.target.closest('.go')) {
-      t.busy = true; el.classList.remove('asking');
-      const p0 = t.prog, t0 = performance.now();
-      const step = now => {
-        const k = Math.min(1, (now - t0) / 900), p = p0 + (1 - p0) * (1 - Math.pow(1 - k, 2));
-        setProg(t, p);
-        if (k < 1) requestAnimationFrame(step);
-        else { t.state = 'ready'; t.busy = false; render(i); tone(1046, .2, .05, 'triangle'); }
-      };
-      requestAnimationFrame(step);
-      return;
-    }
-    els.forEach((x, j) => j !== i && x && x.classList.remove('asking'));
-    el.classList.toggle('asking');
   }
 }
 
@@ -426,15 +486,15 @@ function openBub(i) {
   el.classList.add('crack');
   setTimeout(() => {
     el.classList.add('pop'); popSnd(); vib(12);
-    const { x, y, d } = SLOTS[i];
-    shards(x, y, d);
+    const p = i === 0 ? HERO : ringPos(i);
+    shards(p.x, p.y, p.d);
     let rw = t.reward;
     if (t.mystery) {
       const left = ['mystery', 'globe', 'dollar', 'spark', 'ghost'].filter(n => !owned.has(n));
       rw = Math.random() < .55 && left.length ? { coins: 20, badge: left[Math.random() * left.length | 0] } : { coins: 30 };
     }
-    const n = pour(x, y, d, rw);
-    setTimeout(() => refill(i), 2300 + n * 60);
+    const n = pour(p.x, p.y, p.d, rw);
+    setTimeout(() => refill(i), 1300 + n * 40);
   }, 330);
 }
 function pour(x, y, d, rw) {
@@ -588,6 +648,8 @@ function frame(now) {
     fx.save(); fx.translate(p.x, p.y); fx.rotate(p.rot); fx.fillStyle = `rgba(${p.c},${(p.life * .75).toFixed(3)})`;
     fx.beginPath(); fx.moveTo(-p.sz / 2, p.sz / 3); fx.lineTo(p.sz / 2, p.sz / 2); fx.lineTo(0, -p.sz / 2); fx.closePath(); fx.fill(); fx.restore();
   }
+  if (snapTo !== null && !drag) { rot += (snapTo - rot) * .16; if (Math.abs(snapTo - rot) < .0015) { rot = snapTo; snapTo = null; } }
+  layoutRing();
   tasks.forEach((t, i) => {
     if (t.state === 'auto' && !t.busy) {
       setProg(t, Math.min(1, t.prog + dt / 7000));

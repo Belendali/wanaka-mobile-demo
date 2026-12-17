@@ -89,24 +89,32 @@ svg.jar{position:absolute;left:0;top:0;width:402px;height:874px;pointer-events:n
 .bar i{display:block;height:100%;border-radius:2px;background:linear-gradient(90deg,#FF8A3D,#9BE15D)}
 .row .go{background:#fff;color:#000;font-size:12px;font-weight:600;padding:5px 16px;border-radius:15px;flex:none}
 .row .og{width:44px;height:44px;cursor:pointer}
-/* Next up speech bubble above the jar */
-#tip{position:absolute;left:50%;top:96px;z-index:9;transform:translateX(-50%);display:flex;align-items:center;gap:8px;height:42px;padding:0 14px 0 9px;border-radius:21px;background:#fff;color:#000;font-size:14px;white-space:nowrap;cursor:pointer;animation:tipBlink 1.6s ease-in-out infinite}
-#tip::after{content:"";position:absolute;left:50%;bottom:-5px;width:13px;height:13px;margin-left:-6.5px;background:inherit;border-radius:3px;transform:rotate(45deg)}
-#tip b{font-weight:600;position:relative}
-#tip .rw{display:flex;align-items:center;gap:4px;font-size:13px;font-weight:500;color:rgba(0,0,0,.6)}
-#tip .ar{font-style:normal;font-size:20px;line-height:1;color:rgba(0,0,0,.35);margin:-2px 0 0 -2px}
-#tip .tr{flex:none}
-#tip .tr .b{fill:none;stroke:rgba(0,0,0,.1);stroke-width:3.5}
-#tip .tr .f{fill:none;stroke:#FF8A3D;stroke-width:3.5;stroke-linecap:round}
-#tip.ready{background:#D7F75B;padding:0 16px;animation:tipBlinkR 1s ease-in-out infinite}
-#tip.ready .rw{color:#000}
-#tip.off{display:none}
-#tip.pop{animation:tipPop .45s cubic-bezier(.2,1.5,.4,1),tipBlink 1.6s ease-in-out .45s infinite}
-#tip.ready.pop{animation:tipPop .45s cubic-bezier(.2,1.5,.4,1),tipBlinkR 1s ease-in-out .45s infinite}
-#tip.gone{transform:translateX(-50%) scale(.4);opacity:0;transition:transform .22s,opacity .22s;animation:none}
-@keyframes tipBlink{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,0),0 8px 20px rgba(0,0,0,.5)}50%{box-shadow:0 0 0 7px rgba(255,255,255,.18),0 8px 20px rgba(0,0,0,.5)}}
-@keyframes tipBlinkR{0%,100%{box-shadow:0 0 0 0 rgba(215,247,91,0),0 0 0 rgba(215,247,91,0)}50%{box-shadow:0 0 0 8px rgba(215,247,91,.25),0 0 26px rgba(215,247,91,.6)}}
-@keyframes tipPop{from{transform:translateX(-50%) scale(.5);opacity:0}}
+/* Next up: glass thought bubble above the jar */
+#tipW{position:absolute;left:50%;top:90px;z-index:9;transform:translateX(-50%);animation:tipFloat 3.2s ease-in-out infinite}
+#tipW.off{display:none}
+#tip{position:relative;height:40px;padding:0 18px;border-radius:20px;display:flex;align-items:center;gap:7px;white-space:nowrap;cursor:pointer;color:#fff;font-size:13px;font-weight:500;overflow:hidden;
+  background:radial-gradient(130% 160% at 28% -10%,rgba(255,255,255,.30),rgba(255,255,255,.09) 42%,rgba(255,255,255,.05) 70%,rgba(255,255,255,.12));
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  box-shadow:inset 0 1.5px 1px rgba(255,255,255,.5),inset 0 -8px 14px rgba(255,255,255,.06),0 10px 24px rgba(0,0,0,.45),0 0 18px rgba(255,255,255,.06);
+  transition:transform .2s,opacity .2s}
+#tip .fill{position:absolute;left:0;top:0;bottom:0;border-radius:20px;background:linear-gradient(90deg,rgba(215,247,91,.10),rgba(215,247,91,.26));box-shadow:inset -1px 0 0 rgba(215,247,91,.35);transition:width .2s}
+#tip .sh{position:absolute;top:0;bottom:0;left:-40%;width:30%;background:linear-gradient(100deg,rgba(255,255,255,0),rgba(255,255,255,.28),rgba(255,255,255,0));transform:skewX(-18deg);animation:sheen 3.4s ease-in-out infinite}
+#tip .hl{position:absolute;left:14px;right:40%;top:4px;height:6px;border-radius:3px;background:linear-gradient(rgba(255,255,255,.35),rgba(255,255,255,0))}
+#tip span,#tip em{position:relative}
+#tip em{display:flex;align-items:center;gap:4px;font-style:normal;color:rgba(255,255,255,.72)}
+#tipW .d1,#tipW .d2{position:absolute;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.4),rgba(255,255,255,.08) 60%);box-shadow:inset 0 1px 1px rgba(255,255,255,.4),0 4px 8px rgba(0,0,0,.35);transition:opacity .2s}
+#tipW .d1{width:10px;height:10px;left:calc(50% - 12px);top:45px}
+#tipW .d2{width:6px;height:6px;left:calc(50% - 4px);top:58px}
+#tipW.ready #tip{background:radial-gradient(130% 160% at 28% -10%,rgba(240,255,190,.55),rgba(215,247,91,.28) 45%,rgba(215,247,91,.18) 75%,rgba(215,247,91,.3));color:#fff;animation:tipGlow 1.4s ease-in-out infinite}
+#tipW.ready #tip em{color:#fff}
+#tipW.pop #tip{animation:tipIn .5s cubic-bezier(.2,1.5,.4,1)}
+#tipW.ready.pop #tip{animation:tipIn .5s cubic-bezier(.2,1.5,.4,1),tipGlow 1.4s ease-in-out .5s infinite}
+#tipW.gone #tip{transform:scale(1.25);opacity:0}
+#tipW.gone .d1,#tipW.gone .d2{opacity:0}
+@keyframes tipFloat{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-4px)}}
+@keyframes sheen{0%,55%{left:-40%}100%{left:120%}}
+@keyframes tipGlow{0%,100%{box-shadow:inset 0 1.5px 1px rgba(255,255,255,.6),0 10px 24px rgba(0,0,0,.45),0 0 10px rgba(215,247,91,.2)}50%{box-shadow:inset 0 1.5px 1px rgba(255,255,255,.6),0 10px 24px rgba(0,0,0,.45),0 0 28px rgba(215,247,91,.55)}}
+@keyframes tipIn{from{transform:scale(.4);opacity:0}}
 .home{position:absolute;left:134px;bottom:8px;width:134px;height:5px;border-radius:3px;background:rgba(255,255,255,.9);z-index:9}
 
 /* toast / sheet / card */
@@ -184,7 +192,7 @@ svg.jar{position:absolute;left:0;top:0;width:402px;height:874px;pointer-events:n
     <div id="rows"></div>
   </div>
   <canvas id="fx"></canvas>
-  <div id="tip" class="off"></div>
+  <div id="tipW" class="off"><div id="tip"></div><i class="d1"></i><i class="d2"></i></div>
   <div class="home"></div>
   <div id="toast"></div>
   <div id="dim"></div>
@@ -533,8 +541,8 @@ segBtns.forEach(b => b.addEventListener('click', () => { audio(); selectTab(b.da
 renderRows(); updDots();
 
 /* ---------- Next up: a blinking speech bubble above the jar ---------- */
-const tipEl = $('#tip');
-let next = null, pinned = null, tipRing = null;
+const tipEl = $('#tip'), tipW = $('#tipW');
+let next = null, pinned = null, tipFill = null;
 const RC = 2 * Math.PI * 9;
 function pick() {
   if (pinned && (pinned.st === 'progress' || pinned.st === 'ready')) return pinned;
@@ -546,14 +554,17 @@ function pick() {
 }
 function renderNext(anim) {
   next = pick();
-  tipEl.className = !next ? 'off' : next.st === 'ready' ? 'ready' : '';
-  if (next) tipEl.innerHTML = next.st === 'ready'
-    ? `<b>Tap to claim</b><span class="rw">${rewardText(next.r)}</span>`
-    : `<svg class="tr" width="24" height="24" viewBox="0 0 24 24"><circle class="b" cx="12" cy="12" r="9"/><circle class="f" cx="12" cy="12" r="9" stroke-dasharray="${RC}" stroke-dashoffset="${RC * (1 - next.prog)}" transform="rotate(-90 12 12)"/></svg><b>${next.busy ? 'Playing…' : next.title}</b><span class="rw">${rewardText(next.r)}</span><i class="ar">›</i>`;
-  tipRing = tipEl.querySelector('.f');
-  if (anim && next) { void tipEl.offsetWidth; tipEl.classList.add('pop'); }
+  tipW.className = !next ? 'off' : next.st === 'ready' ? 'ready' : '';
+  if (next) {
+    const ready = next.st === 'ready';
+    const rw = next.r.coins ? `<i class="mc"></i>+${next.r.coins}` : next.r.cards ? `<i class="mk"></i>+${next.r.cards}` : '';
+    tipEl.innerHTML = `<i class="fill" style="width:${ready ? 0 : (next.prog * 100).toFixed(1)}%"></i><i class="sh"></i><i class="hl"></i>` +
+      (ready ? `<span>Tap to pop</span><em>${rw}</em>` : `<span>${next.busy ? 'Playing…' : next.title}</span><em>${rw}</em>`);
+  }
+  tipFill = tipEl.querySelector('.fill');
+  if (anim && next) { void tipW.offsetWidth; tipW.classList.add('pop'); }
 }
-function syncNext() { if (next && tipRing) tipRing.setAttribute('stroke-dashoffset', RC * (1 - next.prog)); }
+function syncNext() { if (next && tipFill && next.st !== 'ready') tipFill.style.width = (next.prog * 100).toFixed(1) + '%'; }
 function syncTask(t) {
   if (t.barEl) t.barEl.style.width = (t.prog * 100).toFixed(1) + '%';
   if (t.stEl) t.stEl.textContent = stepOf(t);
@@ -569,7 +580,7 @@ renderNext(true);
 /* Go = play: the bar fills, then the reward is ready to claim */
 function playTask(t) {
   const list = tabOf(t); t.busy = true;
-  if (t === next) { const b = tipEl.querySelector('b'); if (b) b.textContent = 'Playing…'; }
+  if (t === next) { const b = tipEl.querySelector('span'); if (b) b.textContent = 'Playing…'; }
   const p0 = t.prog, t0 = performance.now(), D = t === next ? 1400 : 900;
   const step = now => {
     const k = Math.min(1, (now - t0) / D); t.prog = p0 + (1 - p0) * (1 - Math.pow(1 - k, 2));
@@ -595,7 +606,7 @@ function claimNext() {
   const t = next; t.busy = true;
   const c = center(tipEl);
   popSnd(); vib(12); shards(c.x, c.y, 50);
-  tipEl.classList.add('gone');
+  tipW.classList.add('gone');
   throwReward(c.x, c.y, lockedReward(t.r));
   setTimeout(() => finish(t), 650);
 }
