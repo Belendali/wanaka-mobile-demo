@@ -19,10 +19,10 @@ html.mob #phone{border-radius:0;box-shadow:none}
 .hd{position:absolute;left:0;right:0;top:50px;height:44px;display:flex;align-items:center;justify-content:center;z-index:6}
 .hd .bk{position:absolute;left:10px;top:4px;width:36px;height:36px;display:flex;align-items:center;justify-content:center}
 .hd h1{font-size:17px;font-weight:600}
-#glow{position:absolute;left:-40px;right:-40px;top:60px;height:380px;background:radial-gradient(45% 50% at 50% 55%,rgba(255,206,110,.12),rgba(255,206,110,0) 72%);pointer-events:none}
+#glow{position:absolute;left:-40px;right:-40px;top:60px;height:370px;background:radial-gradient(55% 50% at 50% 55%,rgba(255,206,110,.12),rgba(255,206,110,0) 72%);pointer-events:none}
 canvas{position:absolute;left:0;top:0;width:402px;height:874px;pointer-events:none}
 svg.jar{position:absolute;left:0;top:0;width:402px;height:874px;pointer-events:none}
-#jarWrap{position:absolute;inset:0;transform:translateY(48px);z-index:1;pointer-events:none}
+#jarWrap{position:absolute;inset:0;transform:translateY(70px);z-index:1;pointer-events:none}
 #jarhit{pointer-events:auto}
 #jarB{z-index:1}#phys{z-index:2}#jarF{z-index:3}#label{z-index:4}#jarhit{z-index:5}#lower{z-index:7}#fx{z-index:8}
 
@@ -53,7 +53,7 @@ svg.jar{position:absolute;left:0;top:0;width:402px;height:874px;pointer-events:n
 #label .k{display:flex;align-items:center;gap:4px;font-size:10.5px;color:rgba(255,255,255,.65);margin-top:6px;padding-top:5px;border-top:1px solid rgba(255,255,255,.14);width:92px;justify-content:center}
 #label.bump{transform:scale(1.07)}
 #label.can .k{color:#fff;font-weight:600}
-#jarhit{position:absolute;left:84px;top:104px;width:234px;height:284px;cursor:pointer}
+#jarhit{position:absolute;left:50px;top:104px;width:302px;height:270px;cursor:pointer}
 .mc{display:inline-block;width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 36% 32%,#FFF0B0,#F4BD3E 50%,#C47F1B);flex:none}
 .mb{display:inline-block;width:11px;height:11px;border-radius:3px;background:#B9A6FF;flex:none}
 
@@ -89,31 +89,33 @@ svg.jar{position:absolute;left:0;top:0;width:402px;height:874px;pointer-events:n
 .bar i{display:block;height:100%;border-radius:2px;background:linear-gradient(90deg,#FF8A3D,#9BE15D)}
 .row .go{background:#fff;color:#000;font-size:12px;font-weight:600;padding:5px 16px;border-radius:15px;flex:none}
 .row .og{width:44px;height:44px;cursor:pointer}
-/* Next up: glass thought bubble above the jar */
-#tipW{position:absolute;left:50%;top:90px;z-index:9;transform:translateX(-50%);animation:tipFloat 3.2s ease-in-out infinite}
+/* Next up: frosted pill above the jar, with Go */
+#tipW{position:absolute;left:50%;top:98px;z-index:9;transform:translateX(-50%);animation:tipFloat 3.2s ease-in-out infinite}
 #tipW.off{display:none}
-#tip{position:relative;height:40px;padding:0 18px;border-radius:20px;display:flex;align-items:center;gap:7px;white-space:nowrap;cursor:pointer;color:#fff;font-size:13px;font-weight:500;overflow:hidden;
-  background:radial-gradient(130% 160% at 28% -10%,rgba(255,255,255,.30),rgba(255,255,255,.09) 42%,rgba(255,255,255,.05) 70%,rgba(255,255,255,.12));
-  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
-  box-shadow:inset 0 1.5px 1px rgba(255,255,255,.5),inset 0 -8px 14px rgba(255,255,255,.06),0 10px 24px rgba(0,0,0,.45),0 0 18px rgba(255,255,255,.06);
+#tip{position:relative;height:60px;min-width:272px;padding:0 8px 0 20px;border-radius:30px;display:flex;align-items:center;gap:14px;white-space:nowrap;cursor:pointer;color:#fff;overflow:hidden;
+  background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,.2));
+  -webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.65),inset 0 -1px 0 rgba(255,255,255,.12),0 14px 30px rgba(0,0,0,.5),0 0 34px rgba(255,255,255,.12);
   transition:transform .2s,opacity .2s}
-#tip .fill{position:absolute;left:0;top:0;bottom:0;border-radius:20px;background:linear-gradient(90deg,rgba(215,247,91,.10),rgba(215,247,91,.26));box-shadow:inset -1px 0 0 rgba(215,247,91,.35);transition:width .2s}
-#tip .sh{position:absolute;top:0;bottom:0;left:-40%;width:30%;background:linear-gradient(100deg,rgba(255,255,255,0),rgba(255,255,255,.28),rgba(255,255,255,0));transform:skewX(-18deg);animation:sheen 3.4s ease-in-out infinite}
-#tip .hl{position:absolute;left:14px;right:40%;top:4px;height:6px;border-radius:3px;background:linear-gradient(rgba(255,255,255,.35),rgba(255,255,255,0))}
-#tip span,#tip em{position:relative}
-#tip em{display:flex;align-items:center;gap:4px;font-style:normal;color:rgba(255,255,255,.72)}
-#tipW .d1,#tipW .d2{position:absolute;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.4),rgba(255,255,255,.08) 60%);box-shadow:inset 0 1px 1px rgba(255,255,255,.4),0 4px 8px rgba(0,0,0,.35);transition:opacity .2s}
-#tipW .d1{width:10px;height:10px;left:calc(50% - 12px);top:45px}
-#tipW .d2{width:6px;height:6px;left:calc(50% - 4px);top:58px}
-#tipW.ready #tip{background:radial-gradient(130% 160% at 28% -10%,rgba(240,255,190,.55),rgba(215,247,91,.28) 45%,rgba(215,247,91,.18) 75%,rgba(215,247,91,.3));color:#fff;animation:tipGlow 1.4s ease-in-out infinite}
-#tipW.ready #tip em{color:#fff}
+#tip .pb{display:block;position:relative;width:100%;min-width:150px;height:3px;border-radius:2px;background:rgba(255,255,255,.22);margin-top:3px;overflow:hidden}
+#tip .pb i{display:block;height:100%;border-radius:2px;background:rgba(255,255,255,.9);transition:width .2s}
+#tip .sh{position:absolute;top:0;bottom:0;left:-40%;width:26%;background:linear-gradient(100deg,rgba(255,255,255,0),rgba(255,255,255,.3),rgba(255,255,255,0));transform:skewX(-18deg);animation:sheen 3.6s ease-in-out infinite}
+#tip .tx{position:relative;display:flex;flex-direction:column;gap:3px;min-width:0}
+#tip .tt{font-size:15px;font-weight:600;line-height:1.2;text-shadow:0 1px 6px rgba(0,0,0,.25)}
+#tip .rw{display:flex;align-items:center;gap:4px;font-size:12px;color:rgba(255,255,255,.85)}
+#tip .go{position:relative;margin-left:auto;height:44px;min-width:74px;padding:0 20px;border-radius:22px;background:#fff;color:#000;font-size:16px;font-weight:600;box-shadow:0 4px 12px rgba(0,0,0,.25);transition:opacity .2s}
+#tipW.busy .go{opacity:.55}
+#tipW .d1,#tipW .d2{position:absolute;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.6),rgba(255,255,255,.18) 60%);box-shadow:inset 0 1px 1px rgba(255,255,255,.5),0 4px 8px rgba(0,0,0,.35);transition:opacity .2s}
+#tipW .d1{width:10px;height:10px;left:calc(50% - 12px);top:64px}
+#tipW .d2{width:6px;height:6px;left:calc(50% - 3px);top:76px}
+#tipW.ready #tip{background:linear-gradient(180deg,rgba(255,240,205,.42),rgba(255,214,140,.24));animation:tipGlow 1.4s ease-in-out infinite}
 #tipW.pop #tip{animation:tipIn .5s cubic-bezier(.2,1.5,.4,1)}
 #tipW.ready.pop #tip{animation:tipIn .5s cubic-bezier(.2,1.5,.4,1),tipGlow 1.4s ease-in-out .5s infinite}
-#tipW.gone #tip{transform:scale(1.25);opacity:0}
+#tipW.gone #tip{transform:scale(1.2);opacity:0}
 #tipW.gone .d1,#tipW.gone .d2{opacity:0}
 @keyframes tipFloat{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-4px)}}
 @keyframes sheen{0%,55%{left:-40%}100%{left:120%}}
-@keyframes tipGlow{0%,100%{box-shadow:inset 0 1.5px 1px rgba(255,255,255,.6),0 10px 24px rgba(0,0,0,.45),0 0 10px rgba(215,247,91,.2)}50%{box-shadow:inset 0 1.5px 1px rgba(255,255,255,.6),0 10px 24px rgba(0,0,0,.45),0 0 28px rgba(215,247,91,.55)}}
+@keyframes tipGlow{0%,100%{box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 14px 30px rgba(0,0,0,.5),0 0 14px rgba(255,206,110,.25)}50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 14px 30px rgba(0,0,0,.5),0 0 36px rgba(255,206,110,.6)}}
 @keyframes tipIn{from{transform:scale(.4);opacity:0}}
 .home{position:absolute;left:134px;bottom:8px;width:134px;height:5px;border-radius:3px;background:rgba(255,255,255,.9);z-index:9}
 
@@ -160,9 +162,9 @@ svg.jar{position:absolute;left:0;top:0;width:402px;height:874px;pointer-events:n
       <radialGradient id="floor"><stop offset="0" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
       <linearGradient id="bodyG" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".10"/><stop offset=".2" stop-color="#fff" stop-opacity=".035"/><stop offset=".8" stop-color="#fff" stop-opacity=".035"/><stop offset="1" stop-color="#fff" stop-opacity=".09"/></linearGradient>
     </defs>
-    <ellipse cx="201" cy="382" rx="140" ry="12" fill="url(#floor)"/>
-    <path d="M92 128 L92 342 Q92 378 128 378 L274 378 Q310 378 310 342 L310 128 Z" fill="url(#bodyG)"/>
-    <ellipse cx="201" cy="122" rx="108" ry="7" fill="#fff" fill-opacity=".06"/>
+    <ellipse cx="201" cy="370" rx="176" ry="12" fill="url(#floor)"/>
+    <path d="M56 128 L56 330 Q56 366 92 366 L310 366 Q346 366 346 330 L346 128 Z" fill="url(#bodyG)"/>
+    <ellipse cx="201" cy="122" rx="144" ry="7" fill="#fff" fill-opacity=".06"/>
   </svg>
   <canvas id="phys"></canvas>
   <svg class="jar" id="jarF" viewBox="0 0 402 874">
@@ -171,15 +173,15 @@ svg.jar{position:absolute;left:0;top:0;width:402px;height:874px;pointer-events:n
       <linearGradient id="edgeV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".24"/><stop offset=".7" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#fff" stop-opacity=".02"/></linearGradient>
       <linearGradient id="lipG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset=".45" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#fff" stop-opacity=".22"/></linearGradient>
     </defs>
-    <path d="M92 128 L92 342 Q92 378 128 378 L274 378 Q310 378 310 342 L310 128 Z" fill="#fff" fill-opacity=".025"/>
-    <rect x="92" y="136" width="6" height="200" rx="3" fill="url(#edgeV)"/>
-    <rect x="304" y="136" width="6" height="200" rx="3" fill="url(#edgeV)" opacity=".7"/>
-    <path d="M98 340 Q100 372 130 372 L272 372 Q302 372 304 340 L304 350 Q302 378 274 378 L128 378 Q100 378 98 350 Z" fill="#fff" fill-opacity=".14"/>
-    <rect x="110" y="150" width="13" height="180" rx="6.5" fill="url(#hiV)"/>
-    <rect x="128" y="158" width="4" height="96" rx="2" fill="#fff" fill-opacity=".10"/>
-    <rect x="282" y="168" width="8" height="140" rx="4" fill="#fff" fill-opacity=".07"/>
-    <rect x="86" y="108" width="230" height="22" rx="10" fill="url(#lipG)"/>
-    <rect x="98" y="110.5" width="206" height="3" rx="1.5" fill="#fff" fill-opacity=".45"/>
+    <path d="M56 128 L56 330 Q56 366 92 366 L310 366 Q346 366 346 330 L346 128 Z" fill="#fff" fill-opacity=".025"/>
+    <rect x="56" y="136" width="6" height="186" rx="3" fill="url(#edgeV)"/>
+    <rect x="340" y="136" width="6" height="186" rx="3" fill="url(#edgeV)" opacity=".7"/>
+    <path d="M62 328 Q64 360 94 360 L308 360 Q338 360 340 328 L340 338 Q338 366 310 366 L92 366 Q64 366 62 338 Z" fill="#fff" fill-opacity=".14"/>
+    <rect x="74" y="150" width="13" height="170" rx="6.5" fill="url(#hiV)"/>
+    <rect x="92" y="158" width="4" height="96" rx="2" fill="#fff" fill-opacity=".10"/>
+    <rect x="318" y="168" width="8" height="130" rx="4" fill="#fff" fill-opacity=".07"/>
+    <rect x="50" y="108" width="302" height="22" rx="10" fill="url(#lipG)"/>
+    <rect x="62" y="110.5" width="278" height="3" rx="1.5" fill="#fff" fill-opacity=".45"/>
   </svg>
   <div id="label"><div class="n" id="lcred">120</div><div class="u">credits</div><div class="k"><i class="mc"></i><span id="lcoins">400</span> coins</div></div>
   <div id="jarhit" aria-label="Coin jar"></div>
@@ -208,7 +210,7 @@ svg.jar{position:absolute;left:0;top:0;width:402px;height:874px;pointer-events:n
 
 <script>
 (() => {
-const W = 402, H = 874, DY = 48;
+const W = 402, H = 874, DY = 70;
 const $ = s => document.querySelector(s);
 const phone = $('#phone');
 const DPR = Math.min(3, window.devicePixelRatio || 1);
@@ -300,13 +302,13 @@ const vib = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e
 /* ---------- physics: jar at the top ---------- */
 const { Engine, Bodies, Composite, Body, Events } = Matter;
 const engine = Engine.create(); engine.gravity.y = 1.15; engine.positionIterations = 8; engine.velocityIterations = 6;
-const IN_L = 98, IN_R = 304, IN_B = 372, TOP = 124;
+const IN_L = 62, IN_R = 340, IN_B = 360, TOP = 124;
 const wall = { isStatic: true, friction: .5, restitution: .1 };
 const h2 = 14.14;
 Composite.add(engine.world, [
   Bodies.rectangle(IN_L - 20, 240, 40, 300, wall),
   Bodies.rectangle(IN_R + 20, 240, 40, 300, wall),
-  Bodies.rectangle(201, IN_B + 20, 280, 40, wall),
+  Bodies.rectangle(201, IN_B + 20, 340, 40, wall),
   Bodies.rectangle(IN_L + 15 - h2, IN_B - 15 + h2, 60, 40, Object.assign({ angle: Math.PI / 4 }, wall)),
   Bodies.rectangle(IN_R - 15 + h2, IN_B - 15 + h2, 60, 40, Object.assign({ angle: -Math.PI / 4 }, wall)),
 ]);
@@ -343,9 +345,9 @@ Events.on(engine, 'collisionStart', e => {
 let coins = 400, credits = 120, weekUsed = 0;
 {
   let k = 0;
-  for (let row = 0; k < 40; row++) for (let col = 0; col < 8 && k < 40; col++, k++)
+  for (let row = 0; k < 40; row++) for (let col = 0; col < 11 && k < 40; col++, k++)
     addCoin(IN_L + 14 + col * 23 + (row % 2) * 9 + (Math.random() - .5) * 2, IN_B - 14 - row * 21, 0, 0);
-  addBadge('heart', 150, 260); addBadge('disc', 256, 250);
+  addBadge('heart', 120, 260); addBadge('disc', 282, 250);
   for (let i = 0; i < 360; i++) Engine.update(engine, 1000 / 60);
 }
 
@@ -557,14 +559,19 @@ function renderNext(anim) {
   tipW.className = !next ? 'off' : next.st === 'ready' ? 'ready' : '';
   if (next) {
     const ready = next.st === 'ready';
-    const rw = next.r.coins ? `<i class="mc"></i>+${next.r.coins}` : next.r.cards ? `<i class="mk"></i>+${next.r.cards}` : '';
-    tipEl.innerHTML = `<i class="fill" style="width:${ready ? 0 : (next.prog * 100).toFixed(1)}%"></i><i class="sh"></i><i class="hl"></i>` +
-      (ready ? `<span>Tap to pop</span><em>${rw}</em>` : `<span>${next.busy ? 'Playing…' : next.title}</span><em>${rw}</em>`);
+    const rw = next.r.coins ? `<i class="mc"></i>+${next.r.coins}` : next.r.cards ? `<i class="mk"></i>+${next.r.cards} ad skip card${next.r.cards > 1 ? 's' : ''}` : '';
+    const st = ready ? 'Ready' : stepOf(next);
+    tipEl.innerHTML = `<i class="sh"></i>` +
+      `<div class="tx"><span class="tt">${next.busy ? 'Playing…' : next.title}</span><span class="rw">${rw}${st ? ` · <span class="ts">${st}</span>` : ''}</span>${ready ? '' : `<em class="pb"><i style="width:${(next.prog * 100).toFixed(1)}%"></i></em>`}</div><button class="go">${ready ? 'Claim' : 'Go'}</button>`;
   }
-  tipFill = tipEl.querySelector('.fill');
+  tipFill = tipEl.querySelector('.pb i');
   if (anim && next) { void tipW.offsetWidth; tipW.classList.add('pop'); }
 }
-function syncNext() { if (next && tipFill && next.st !== 'ready') tipFill.style.width = (next.prog * 100).toFixed(1) + '%'; }
+function syncNext() {
+  if (!next || next.st === 'ready') return;
+  if (tipFill) tipFill.style.width = (next.prog * 100).toFixed(1) + '%';
+  const ts = tipEl.querySelector('.ts'); if (ts) ts.textContent = stepOf(next);
+}
 function syncTask(t) {
   if (t.barEl) t.barEl.style.width = (t.prog * 100).toFixed(1) + '%';
   if (t.stEl) t.stEl.textContent = stepOf(t);
@@ -580,7 +587,7 @@ renderNext(true);
 /* Go = play: the bar fills, then the reward is ready to claim */
 function playTask(t) {
   const list = tabOf(t); t.busy = true;
-  if (t === next) { const b = tipEl.querySelector('span'); if (b) b.textContent = 'Playing…'; }
+  if (t === next) { const b = tipEl.querySelector('.tt'); if (b) b.textContent = 'Playing…'; tipW.classList.add('busy'); }
   const p0 = t.prog, t0 = performance.now(), D = t === next ? 1400 : 900;
   const step = now => {
     const k = Math.min(1, (now - t0) / D); t.prog = p0 + (1 - p0) * (1 - Math.pow(1 - k, 2));

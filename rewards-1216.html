@@ -19,7 +19,7 @@ html.mob #phone{border-radius:0;box-shadow:none}
 .hd{position:absolute;left:0;right:0;top:50px;height:48px;display:flex;align-items:center;justify-content:center;z-index:6}
 .hd .bk{position:absolute;left:10px;top:6px;width:36px;height:36px;display:flex;align-items:center;justify-content:center}
 .hd h1{font-size:17px;font-weight:600}
-#glow{position:absolute;left:-60px;right:-60px;top:440px;height:500px;background:radial-gradient(50% 50% at 50% 62%,rgba(255,206,110,.11),rgba(255,206,110,0) 72%);pointer-events:none}
+#glow{position:absolute;left:-60px;right:-60px;top:330px;height:440px;background:radial-gradient(50% 50% at 50% 62%,rgba(255,206,110,.11),rgba(255,206,110,0) 72%);pointer-events:none}
 canvas{position:absolute;left:0;top:0;width:402px;height:874px;pointer-events:none}
 svg.jar{position:absolute;left:0;top:0;width:402px;height:874px;pointer-events:none}
 #phys{z-index:2}#jarB{z-index:1}#jarF{z-index:3}#label{z-index:4}#jarhit{z-index:5}#bubs{z-index:7}#fx{z-index:8}
@@ -63,13 +63,50 @@ svg.jar{position:absolute;left:0;top:0;width:402px;height:874px;pointer-events:n
 @keyframes enter{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}
 
 /* jar label */
-#label{position:absolute;left:126px;top:594px;width:150px;height:94px;border-radius:16px;background:#F3EFE6;color:#111;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(0,0,0,.35);pointer-events:none;transition:transform .15s}
-#label .n{font-size:36px;font-weight:700;line-height:1;letter-spacing:-.5px}
+#label{position:absolute;left:131px;top:482px;width:140px;height:80px;border-radius:16px;background:#F3EFE6;color:#111;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(0,0,0,.35);pointer-events:none;transition:transform .15s}
+#label .n{font-size:30px;font-weight:700;line-height:1;letter-spacing:-.5px}
 #label .u{font-size:12px;color:#6b6560;margin-top:3px}
-#label .k{display:flex;align-items:center;gap:5px;font-size:11px;color:#6b6560;margin-top:7px;padding-top:6px;border-top:1px solid rgba(0,0,0,.08);width:110px;justify-content:center}
+#label .k{display:flex;align-items:center;gap:5px;font-size:11px;color:#6b6560;margin-top:5px;padding-top:5px;border-top:1px solid rgba(0,0,0,.08);width:110px;justify-content:center}
 #label.bump{transform:scale(1.06)}
 #label.can .k{color:#111;font-weight:600}
-#jarhit{position:absolute;left:58px;top:530px;width:286px;height:328px;cursor:pointer}
+#jarhit{position:absolute;left:58px;top:448px;width:286px;height:226px;cursor:pointer}
+/* streak under the jar */
+.secA{position:absolute;left:22px;right:22px;top:680px;display:flex;justify-content:space-between;align-items:baseline;z-index:6}
+.secA b{font-size:16px;font-weight:600}.secA span{font-size:12px;color:rgba(255,255,255,.5)}
+#streakA{position:absolute;left:16px;right:16px;top:706px;height:72px;border-radius:20px;background:#151314;display:flex;justify-content:space-between;padding:9px 12px 0;z-index:6}
+.day{width:40px;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer}
+.day .dorb,.tr .mo{position:relative;flex:none}
+.day .dorb{width:36px;height:36px}
+.day i.l{font-style:normal;font-size:10.5px;color:rgba(255,255,255,.5);white-space:nowrap}
+.day.ready i.l{color:#fff;font-weight:600}
+.day.ready .pv,.tr .mo.ready .pv{z-index:3;animation:jit 2.2s ease-in-out infinite}
+.day:not(.ready) .pv,.tr .mo:not(.ready) .pv{opacity:.75}
+.day.done .orb{opacity:.4}
+.day .ck{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:4}
+.day.crack .orb{animation:shake .32s linear}
+.day.pop .orb{transform:scale(1.4);opacity:0}
+/* all tasks: collapsed bar, opens upward */
+#tdim{position:absolute;inset:0;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .25s;z-index:11}
+#tdim.on{opacity:1;pointer-events:auto}
+#tlist{position:absolute;left:16px;right:16px;bottom:30px;height:52px;border-radius:22px;background:#1f1c1d;box-shadow:0 -6px 24px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.06);z-index:12;overflow:hidden;transition:height .34s cubic-bezier(.2,.9,.3,1)}
+#tlist.on{height:540px}
+.th{display:flex;align-items:center;gap:10px;width:100%;height:52px;padding:0 16px;text-align:left}
+.th .ti{display:flex}
+.th b{font-size:15px;font-weight:600}
+.th em{font-style:normal;font-size:12px;color:rgba(255,255,255,.55)}
+.th .chev{margin-left:auto;transition:transform .3s}
+#tlist.on .chev{transform:rotate(180deg)}
+.tb{height:calc(100% - 52px);overflow-y:auto;padding:0 10px 12px;scrollbar-width:none}
+.tb::-webkit-scrollbar{display:none}
+.tr{display:flex;align-items:center;gap:12px;min-height:66px;padding:8px 8px 8px 10px;border-radius:18px;background:#151314;margin-top:8px}
+.tr .mo{width:44px;height:44px}
+.tr .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.tr .tx b{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tr .tx span{font-size:12px;color:rgba(255,255,255,.6);display:flex;align-items:center;gap:4px;white-space:nowrap}
+.tr .bar{display:block;height:3px;border-radius:2px;background:rgba(255,255,255,.1);margin-top:3px;overflow:hidden}
+.tr .bar i{display:block;height:100%;background:rgba(255,255,255,.85);border-radius:2px}
+.tr .bt{height:34px;min-width:66px;padding:0 16px;border-radius:17px;background:#fff;color:#000;font-size:14px;font-weight:600;flex:none}
+.tr .bt.ghost{background:rgba(255,255,255,.1);color:rgba(255,255,255,.6)}
 /* horizontal 3D space */
 #spaceHit{position:absolute;left:0;right:0;top:100px;height:440px;z-index:0;pointer-events:auto;touch-action:none}
 .rs{position:absolute;left:0;top:0;width:0;height:0;will-change:transform}
@@ -133,9 +170,9 @@ svg.jar{position:absolute;left:0;top:0;width:402px;height:874px;pointer-events:n
       <radialGradient id="floor"><stop offset="0" stop-color="#fff" stop-opacity=".13"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
       <linearGradient id="bodyG" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".10"/><stop offset=".2" stop-color="#fff" stop-opacity=".035"/><stop offset=".8" stop-color="#fff" stop-opacity=".035"/><stop offset="1" stop-color="#fff" stop-opacity=".09"/></linearGradient>
     </defs>
-    <ellipse cx="201" cy="858" rx="176" ry="15" fill="url(#floor)"/>
-    <path d="M64 556 L64 808 Q64 852 108 852 L294 852 Q338 852 338 808 L338 556 Z" fill="url(#bodyG)"/>
-    <ellipse cx="201" cy="549" rx="136" ry="9" fill="#fff" fill-opacity=".06"/>
+    <ellipse cx="201" cy="676" rx="176" ry="13" fill="url(#floor)"/>
+    <path d="M64 474 L64 626 Q64 670 108 670 L294 670 Q338 670 338 626 L338 474 Z" fill="url(#bodyG)"/>
+    <ellipse cx="201" cy="467" rx="136" ry="9" fill="#fff" fill-opacity=".06"/>
   </svg>
   <canvas id="phys"></canvas>
   <svg class="jar" id="jarF" viewBox="0 0 402 874">
@@ -144,21 +181,25 @@ svg.jar{position:absolute;left:0;top:0;width:402px;height:874px;pointer-events:n
       <linearGradient id="edgeV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".24"/><stop offset=".7" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#fff" stop-opacity=".02"/></linearGradient>
       <linearGradient id="lipG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset=".45" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#fff" stop-opacity=".22"/></linearGradient>
     </defs>
-    <path d="M64 556 L64 808 Q64 852 108 852 L294 852 Q338 852 338 808 L338 556 Z" fill="#fff" fill-opacity=".025"/>
-    <rect x="64" y="564" width="6" height="236" rx="3" fill="url(#edgeV)"/>
-    <rect x="332" y="564" width="6" height="236" rx="3" fill="url(#edgeV)" opacity=".7"/>
-    <path d="M70 806 Q72 846 110 846 L292 846 Q330 846 332 806 L332 818 Q330 852 294 852 L108 852 Q72 852 70 818 Z" fill="#fff" fill-opacity=".14"/>
-    <rect x="86" y="580" width="15" height="220" rx="7.5" fill="url(#hiV)"/>
-    <rect x="108" y="588" width="5" height="120" rx="2.5" fill="#fff" fill-opacity=".10"/>
-    <rect x="306" y="600" width="9" height="170" rx="4.5" fill="#fff" fill-opacity=".07"/>
-    <rect x="58" y="534" width="286" height="24" rx="11" fill="url(#lipG)"/>
-    <rect x="72" y="536.5" width="258" height="3" rx="1.5" fill="#fff" fill-opacity=".45"/>
+    <path d="M64 474 L64 626 Q64 670 108 670 L294 670 Q338 670 338 626 L338 474 Z" fill="#fff" fill-opacity=".025"/>
+    <rect x="64" y="482" width="6" height="136" rx="3" fill="url(#edgeV)"/>
+    <rect x="332" y="482" width="6" height="136" rx="3" fill="url(#edgeV)" opacity=".7"/>
+    <path d="M70 624 Q72 664 110 664 L292 664 Q330 664 332 624 L332 636 Q330 670 294 670 L108 670 Q72 670 70 636 Z" fill="#fff" fill-opacity=".14"/>
+    <rect x="86" y="498" width="15" height="120" rx="7.5" fill="url(#hiV)"/>
+    <rect x="108" y="506" width="5" height="70" rx="2.5" fill="#fff" fill-opacity=".10"/>
+    <rect x="306" y="518" width="9" height="96" rx="4.5" fill="#fff" fill-opacity=".07"/>
+    <rect x="58" y="452" width="286" height="24" rx="11" fill="url(#lipG)"/>
+    <rect x="72" y="454.5" width="258" height="3" rx="1.5" fill="#fff" fill-opacity=".45"/>
   </svg>
   <div id="label"><div class="n" id="lcred">120</div><div class="u">credits</div><div class="k"><i class="mc"></i><span id="lcoins">520</span> coins</div></div>
   <div id="jarhit" aria-label="Coin jar"></div>
   <div id="bubs"></div>
   <canvas id="fx"></canvas>
   <div class="home"></div>
+  <div class="secA"><b>Streak</b><span id="sday">Day 2 of 7</span></div>
+  <div id="streakA"></div>
+  <div id="tdim"></div>
+  <div id="tlist"><button class="th" id="thead"><span class="ti"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="4.5" cy="6" r="1.5" fill="#fff"/><circle cx="4.5" cy="12" r="1.5" fill="#fff"/><circle cx="4.5" cy="18" r="1.5" fill="#fff"/></svg></span><b>All tasks</b><em id="tcount"></em><svg class="chev" width="18" height="18" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="tb" id="tbody"></div></div>
   <div id="toast"></div>
   <div id="dim"></div>
   <div id="sheet">
@@ -251,19 +292,19 @@ const vib = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e
 /* ---------- physics ---------- */
 const { Engine, Bodies, Composite, Body, Events } = Matter;
 const engine = Engine.create(); engine.gravity.y = 1.15; engine.positionIterations = 8; engine.velocityIterations = 6;
-const IN_L = 72, IN_R = 330, IN_B = 846, TOP = 552;
+const IN_L = 72, IN_R = 330, IN_B = 664, TOP = 470;
 const wall = { isStatic: true, friction: .5, restitution: .1 };
 const h2 = 14.14;
 Composite.add(engine.world, [
-  Bodies.rectangle(IN_L - 20, 650, 40, 560, wall),
-  Bodies.rectangle(IN_R + 20, 650, 40, 560, wall),
+  Bodies.rectangle(IN_L - 20, 560, 40, 400, wall),
+  Bodies.rectangle(IN_R + 20, 560, 40, 400, wall),
   Bodies.rectangle(201, IN_B + 20, 340, 40, wall),
   Bodies.rectangle(IN_L + 18 - h2, IN_B - 18 + h2, 70, 40, Object.assign({ angle: Math.PI / 4 }, wall)),
   Bodies.rectangle(IN_R - 18 + h2, IN_B - 18 + h2, 70, 40, Object.assign({ angle: -Math.PI / 4 }, wall)),
 ]);
 const items = [];
 function addCoin(x, y, vx, vy) {
-  if (items.length > 175) return;
+  if (items.length > 100) return;
   const b = Bodies.circle(x, y, 11, { restitution: .22, friction: .25, frictionAir: .006, density: .003, label: 'coin' });
   Body.setAngle(b, Math.random() * 6);
   if (vx || vy) Body.setVelocity(b, { x: vx || 0, y: vy || 0 });
@@ -291,7 +332,7 @@ let coins = 520, credits = 120, weekUsed = 0;
   let k = 0;
   for (let row = 0; k < 52; row++) for (let col = 0; col < 11 && k < 52; col++, k++)
     addCoin(IN_L + 14 + col * 23 + (row % 2) * 9 + (Math.random() - .5) * 2, IN_B - 14 - row * 21, 0, 0);
-  addBadge('heart', 140, 700); addBadge('disc', 262, 690);
+  addBadge('heart', 140, 540); addBadge('disc', 262, 530);
   for (let i = 0; i < 360; i++) Engine.update(engine, 1000 / 60);
 }
 
@@ -320,14 +361,9 @@ function shards(x, y, d) {
   }
 }
 
-/* ---------- reward bubbles: the recommended one stays in the middle; the rest float in a horizontal 3D space ---------- */
-const HERO = { x: 201, y: 240, d: 128 };
-const BASE_D = 88;
-/* wx = position in the space, y = height on screen, z = depth (1 = near, .55 = far) */
-const SPOTS = [null,
-  { wx: -130, y: 462, z: .95 }, { wx: 150, y: 156, z: .84 }, { wx: -235, y: 250, z: .6 },
-  { wx: 40, y: 122, z: .56 }, { wx: 120, y: 494, z: .78 },
-];
+/* ---------- reward bubbles: the recommended one sits in the middle with Go; the rest stay put around it ---------- */
+const HERO = { x: 201, y: 212, d: 116 };
+const SLOTS = [HERO, { x: 62, y: 160, d: 78 }, { x: 338, y: 150, d: 84 }, { x: 56, y: 318, d: 66 }, { x: 348, y: 300, d: 70 }, { x: 306, y: 410, d: 58 }];
 const tasks = [
   { title: 'Play 5 min today', reward: { coins: 80 }, state: 'progress', prog: .24, tot: 300 },
   { kind: 'daily', title: 'Daily · Day 3', reward: { coins: 50 }, state: 'ready', day: 3 },
@@ -336,7 +372,6 @@ const tasks = [
   { title: 'Beat your best', reward: { coins: 100, badge: 'zap' }, state: 'progress', prog: 0, step: '0/1', hint: 'Top your best score' },
   { title: 'Lucky drop', mystery: true, state: 'ready' },
 ];
-const N = tasks.length - 1;
 const POOL = [
   { title: 'Try 2 new games', reward: { coins: 50 }, prog: .5, step: '1/2', hint: '1 more game' },
   { title: 'Make a game', reward: { coins: 100, badge: 'pc' }, prog: 0, step: '0/1', hint: 'Publish one from Studio' },
@@ -348,12 +383,13 @@ const POOL = [
   { title: 'Explore 3 worlds', reward: { coins: 50, badge: 'globe' }, prog: .34, step: '1/3', hint: '2 more worlds' },
 ];
 let poolI = 0;
-const els = [], slots = [];
+const els = [];
 const bubs = $('#bubs');
-bubs.innerHTML = '<div id="spaceHit"></div>';
-let camX = 0, camV = 0, drag = null, noClick = false;
+const tlist = $('#tlist'), tbody = $('#tbody'), tcount = $('#tcount'), tdim = $('#tdim');
+let listOpen = false;
 const ICON = {
   clock: '<svg width="14" height="14" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M12 7v5l3 2" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>',
+  check: '<svg width="16" height="16" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
 };
 function preview(t, d) {
   if (t.mystery) return `<div class="pv"><b class="q" style="font-size:${d * .44}px">?</b></div>`;
@@ -380,66 +416,26 @@ function subText(t) {
   return s;
 }
 function render(i, enter) {
-  const t = tasks[i], hero = i === 0, d = hero ? HERO.d : BASE_D;
-  let slot = slots[i];
-  if (!slot) { slot = document.createElement('div'); slot.className = 'rs'; bubs.appendChild(slot); slots[i] = slot; }
-  slot.innerHTML = '';
-  if (hero) { slot.style.transform = `translate(${HERO.x}px,${HERO.y}px)`; slot.style.zIndex = 100; }
+  const t = tasks[i], hero = i === 0, sp = SLOTS[i], d = sp.d;
+  if (els[i]) els[i].remove();
   const el = document.createElement('div');
   el.className = `bub ${t.state}${hero ? ' hero' : ''}${enter ? ' enter' : ''}`;
-  el.style.cssText = `left:${-d / 2}px;top:${-d / 2}px;width:${d}px;height:${d}px;animation-delay:${enter ? '0s' : -i * .7 + 's'}`;
+  el.style.cssText = `left:${sp.x - d / 2}px;top:${sp.y - d / 2}px;width:${d}px;height:${d}px;animation-delay:${enter ? '0s' : -i * .7 + 's'}`;
   const rr = d / 2 + 5, C = 2 * Math.PI * rr, z = d + 14;
   const ring = (t.state === 'progress' || t.state === 'auto')
     ? `<svg class="ring" width="${z}" height="${z}" viewBox="0 0 ${z} ${z}"><circle class="rb" cx="${z / 2}" cy="${z / 2}" r="${rr}"/><circle class="rf" cx="${z / 2}" cy="${z / 2}" r="${rr}" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - (t.prog || 0))}" transform="rotate(-90 ${z / 2} ${z / 2})"/></svg>` : '';
   const seal = t.state === 'locked' ? `<i class="seal">${ICON.clock}</i>` : '';
   const go = hero && t.state === 'progress';
-  const lbl = hero ? `${go ? `<button class="hgo" style="top:${d + 16}px">${t.busy ? 'Playing…' : 'Go'}</button>` : ''}<div class="lbl" style="top:${d + (go ? 72 : 14)}px"><b>${t.title}</b><span class="sub">${subText(t)}</span></div>` : '';
+  const lbl = hero ? `${go ? `<button class="hgo" style="top:${d + 14}px">${t.busy ? 'Playing…' : 'Go'}</button>` : ''}<div class="lbl" style="top:${d + (go ? 70 : 14)}px"><b>${t.title}</b><span class="sub">${subText(t)}</span></div>` : '';
   el.innerHTML = `${ring}<div class="orb">${preview(t, d)}<i class="frost"></i><i class="shine"></i></div>${seal}${lbl}`;
-  el.addEventListener('click', e => { if (!noClick) tap(i, e); });
-  slot.appendChild(el); els[i] = el;
+  el.addEventListener('click', e => tap(i, e));
+  bubs.appendChild(el); els[i] = el;
   t.ringEl = el.querySelector('.rf'); t.C = C;
+  updList();
 }
-tasks.forEach((t, i) => render(i));
-
 function setProg(t, p) { t.prog = p; if (t.ringEl) t.ringEl.setAttribute('stroke-dashoffset', t.C * (1 - p)); }
 
-/* parallax: near bubbles slide faster than far ones; each wraps around off-screen */
-function spacePos(i) {
-  const sp = SPOTS[i], per = 480 / sp.z;
-  let dx = (sp.wx - camX) % per; if (dx < -per / 2) dx += per; if (dx >= per / 2) dx -= per;
-  return { x: 201 + dx * sp.z, y: sp.y, z: sp.z, d: BASE_D * sp.z };
-}
-function layoutSpace() {
-  if (!drag) { camX += camV; camV *= .94; camX += .14; }
-  for (let i = 1; i <= N; i++) {
-    const p = spacePos(i), sl = slots[i];
-    sl.style.transform = `translate(${p.x.toFixed(1)}px,${p.y}px) scale(${p.z})`;
-    sl.style.zIndex = Math.round(p.z * 90);
-    sl.style.opacity = (.5 + .5 * (p.z - .55) / .45).toFixed(3);
-  }
-}
-/* drag left / right to look around */
-bubs.addEventListener('pointerdown', e => {
-  if (e.target.closest('.hgo')) return;
-  drag = { x: e.clientX, c0: camX, lx: e.clientX, lt: performance.now(), v: 0, moved: false }; camV = 0;
-});
-addEventListener('pointermove', e => {
-  if (!drag) return;
-  const dx = (e.clientX - drag.x) / S;
-  if (!drag.moved && Math.abs(dx) > 6) drag.moved = true;
-  if (!drag.moved) return;
-  camX = drag.c0 - dx * 1.2;
-  const now = performance.now(), dt = Math.max(8, now - drag.lt);
-  drag.v = -(e.clientX - drag.lx) / S * 1.2 / dt * 16; drag.lx = e.clientX; drag.lt = now;
-});
-const endDrag = () => {
-  if (!drag) return;
-  if (drag.moved) { noClick = true; setTimeout(() => { noClick = false; }, 60); camV = Math.max(-40, Math.min(40, drag.v)); }
-  drag = null;
-};
-addEventListener('pointerup', endDrag); addEventListener('pointercancel', endDrag);
-
-function tap(i, e) {
+function tap(i) {
   audio();
   const t = tasks[i];
   if (t.busy) return;
@@ -450,16 +446,14 @@ function tap(i, e) {
     if (i === 0) return playHero();
     if (tasks[0].busy) return;
     tasks[i] = tasks[0]; tasks[0] = t; render(0, true); render(i, true);
-    toast(`${t.title} · ${subText(t)}`);
   }
 }
-
 function openBub(i) {
   const t = tasks[i], el = els[i]; t.busy = true;
   el.classList.add('crack');
   setTimeout(() => {
     el.classList.add('pop'); popSnd(); vib(12);
-    const p = i === 0 ? HERO : spacePos(i);
+    const p = SLOTS[i];
     shards(p.x, p.y, p.d);
     let rw = t.reward;
     if (t.mystery) {
@@ -470,6 +464,81 @@ function openBub(i) {
     setTimeout(() => refill(i), 1300 + n * 40);
   }, 330);
 }
+
+/* ---------- task list under the streak: collapsed bar, tap to open ---------- */
+const ORDER = { ready: 0, progress: 1, auto: 2, locked: 3 };
+function updList() {
+  if (!tcount) return;
+  const rn = tasks.filter(t => t.state === 'ready' && !t.busy).length;
+  tcount.textContent = rn ? `${rn} ready to claim` : `${tasks.length} tasks`;
+  if (listOpen) renderList();
+}
+function renderList() {
+  const idx = tasks.map((t, i) => i).sort((a, b) => ORDER[tasks[a].state] - ORDER[tasks[b].state] || a - b);
+  tbody.innerHTML = '';
+  for (const i of idx) {
+    const t = tasks[i], st = t.state;
+    const row = document.createElement('div');
+    row.className = 'tr';
+    const bar = st === 'progress' || st === 'auto' ? `<em class="bar"><i style="width:${((t.prog || 0) * 100).toFixed(1)}%"></i></em>` : '';
+    const sub = st === 'ready' ? (t.mystery ? 'Coins or a badge · Ready' : `<i class="mc"></i>+${t.reward.coins}${t.reward.badge ? ' <i class="mb"></i>Badge' : ''} · Ready`) : subText(t);
+    const btn = st === 'ready' ? '<button class="bt">Claim</button>' : st === 'progress' ? '<button class="bt">Go</button>' : `<button class="bt ghost">${st === 'auto' ? 'Auto' : 'Tomorrow'}</button>`;
+    row.innerHTML = `<div class="mo ${st}"><div class="orb">${preview(t, 44)}<i class="frost"></i><i class="shine"></i></div></div><div class="tx"><b>${t.title}</b><span>${sub}</span>${bar}</div>${btn}`;
+    row.querySelector('.bt').addEventListener('click', e => {
+      e.stopPropagation(); audio();
+      if (t.busy) return;
+      if (st === 'ready') { closeList(); setTimeout(() => openBub(tasks.indexOf(t)), 320); }
+      else if (st === 'progress') {
+        if (tasks[0].busy && tasks[0] !== t) return toast('Finish the current task first');
+        closeList();
+        setTimeout(() => {
+          const j = tasks.indexOf(t);
+          if (j > 0) { tasks[j] = tasks[0]; tasks[0] = t; render(0, true); render(j, true); }
+          setTimeout(playHero, 360);
+        }, 320);
+      } else tap(tasks.indexOf(t));
+    });
+    tbody.appendChild(row);
+  }
+}
+function openList() { listOpen = true; renderList(); tlist.classList.add('on'); tdim.classList.add('on'); }
+function closeList() { listOpen = false; tlist.classList.remove('on'); tdim.classList.remove('on'); }
+$('#thead').addEventListener('click', () => { audio(); listOpen ? closeList() : openList(); });
+tdim.addEventListener('click', closeList);
+
+tasks.forEach((t, i) => render(i));
+
+/* ---------- streak under the jar ---------- */
+const DAYS = [
+  { r: { coins: 0 }, st: 'done' }, { r: { coins: 45 }, st: 'ready' }, { r: { coins: 50 }, st: 'locked' },
+  { r: { coins: 55 }, st: 'locked' }, { r: { coins: 65 }, st: 'locked' }, { r: { coins: 80 }, st: 'locked' },
+  { r: { coins: 120, badge: 'mystery' }, st: 'locked' },
+];
+const streakEl = $('#streakA');
+function renderStreak() {
+  streakEl.innerHTML = '';
+  DAYS.forEach((dd, i) => {
+    const el = document.createElement('div');
+    el.className = 'day ' + dd.st;
+    const lab = dd.st === 'ready' ? 'Today' : dd.st === 'done' ? `Day ${i + 1}` : dd.tomorrow ? 'Tomorrow' : `+${dd.r.coins}`;
+    el.innerHTML = `<div class="dorb"><div class="orb">${dd.st === 'done' ? '' : preview({ reward: dd.r }, 36)}<i class="frost"></i><i class="shine"></i></div>${dd.st === 'done' ? `<i class="ck">${ICON.check}</i>` : ''}</div><i class="l">${lab}</i>`;
+    el.addEventListener('click', () => {
+      audio();
+      if (dd.st === 'ready') {
+        dd.st = 'busy'; el.classList.add('crack');
+        setTimeout(() => {
+          el.classList.add('pop'); popSnd(); vib(12);
+          const x = 48 + i * 51, y = 732;
+          shards(x, y, 36); pour(x, y, 36, { coins: dd.r.coins });
+          setTimeout(() => { dd.st = 'done'; if (DAYS[i + 1]) DAYS[i + 1].tomorrow = true; $('#sday').textContent = `Day ${i + 1} of 7`; renderStreak(); }, 700);
+        }, 330);
+      } else if (dd.st === 'locked') toast(dd.tomorrow ? `Come back tomorrow for +${dd.r.coins}` : `Day ${i + 1} · +${dd.r.coins}${dd.r.badge ? ' and a badge' : ''}`);
+    });
+    streakEl.appendChild(el);
+  });
+}
+renderStreak();
+
 function pour(x, y, d, rw) {
     if (rw.badge && owned.has(rw.badge)) rw = { coins: rw.coins };
     const n = Math.round(rw.coins / 10);
@@ -581,7 +650,7 @@ function exchange(cr) {
   const done = () => { if (++arrived === cr) { chime(); toast(`+${cr} credits · Use in Studio`); } };
   pile.forEach((b, k) => setTimeout(() => {
     const p = { x: b.position.x, y: b.position.y }; removeItem(b); coins -= 10; paint();
-    fly({ kind: 'coin', x0: p.x, y0: p.y, cx: (p.x + 201) / 2 + (Math.random() - .5) * 40, cy: Math.min(p.y, 640) - 50 - Math.random() * 30, x1: 201, y1: 636,
+    fly({ kind: 'coin', x0: p.x, y0: p.y, cx: (p.x + 201) / 2 + (Math.random() - .5) * 40, cy: Math.min(p.y, 540) - 50 - Math.random() * 30, x1: 201, y1: 533,
       dur: 520, ease: t => 1 - Math.pow(1 - t, 2), s0: 1, s1: .35, rot0: Math.random() * 6, vr: 4,
       end: () => { credits++; paint(); bump(); clink(.3); done(); } });
   }, k * 24));
@@ -621,7 +690,6 @@ function frame(now) {
     fx.save(); fx.translate(p.x, p.y); fx.rotate(p.rot); fx.fillStyle = `rgba(${p.c},${(p.life * .75).toFixed(3)})`;
     fx.beginPath(); fx.moveTo(-p.sz / 2, p.sz / 3); fx.lineTo(p.sz / 2, p.sz / 2); fx.lineTo(0, -p.sz / 2); fx.closePath(); fx.fill(); fx.restore();
   }
-  layoutSpace();
   tasks.forEach((t, i) => {
     if (t.state === 'auto' && !t.busy) {
       setProg(t, Math.min(1, t.prog + dt / 7000));
