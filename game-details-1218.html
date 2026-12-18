@@ -84,15 +84,12 @@ section .grab i{transform:translateY(.5px)}
 .returnNotice .smallAction{display:grid;place-items:center}
 @keyframes arrive{from{opacity:0;transform:translateY(-10px)}}
 .topScore{width:75px;min-height:44px;display:flex;flex-direction:column;align-items:end;justify-content:center}
-.topScore span{display:flex;align-items:center;gap:4px}
 .topScore b{font:600 22px/28px Poppins;color:#ffce66}
 .topScore small{font:400 10px/16px Poppins;color:#a79da0;white-space:nowrap}
 .ratingline{width:100%;height:44px;gap:10px;text-align:left;touch-action:none}
 .quoteClip,.quoteWords{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .quoteSlide{gap:10px}.quoteWords{font:400 15px/22px Poppins;color:#f6f6f8}
-.marks{display:flex;align-items:center;gap:4px}
-.marks i{width:4px;height:4px;border-radius:8px;background:#ffffff40}
-.marks i.active{background:#f6f6f8;width:12px}
+.reviewTotal{display:inline-flex;flex:none;align-items:center;gap:4px;white-space:nowrap;font:400 13px/18px Inter;color:#bcb5b8}
 .thread .meta b{font-weight:600}.thread .meta span{font:500 13px/18px Inter}
 
 /* Wanaka • Discover › card1stat • original 16 px esports symbol */
@@ -118,7 +115,7 @@ section .scroll{position:absolute;inset:24px 0 94px}
 .dragging section,.dragging footer,.dragging .veil{transition:none!important}
 .dragging section .grab i{width:44px;background:#d4cdd0}
 #phone.dragging section .extras{display:block}
-.grab i,.marks i{transition:width .26s,background .2s}
+.grab i{transition:width .26s,background .2s}
 section .grab{position:relative}
 section .grab:after{content:'';position:absolute;left:165px;top:0;width:84px;height:39px;z-index:3}
 .grab:active{cursor:grabbing}
@@ -355,21 +352,22 @@ function fit(){
 fit()
 addEventListener('resize',fit)
 function compactRating(){
- return btn('summary','<span>'+ratingGlyph()+'<b>'+avg()+'</b></span><small>/10 · '+(128+ +!!rated)+' ratings</small>','topScore','Ratings and reviews, '+avg()+' out of 10')
+ return btn('summary','<b>'+avg()+'</b><small>/10 · '+(128+ +!!rated)+' ratings</small>','topScore','Ratings and reviews, '+avg()+' out of 10')
 }
 const countQuotes=()=>Math.min(4,comments.length)
 const reviewQuote=()=>'<span class="quoteSlide row">'+avatarReview(comments[reviewAt],28)+'<span class="quoteWords flex">“'+esc(comments[reviewAt][3])+'”</span></span>'
+const reviewTotal=()=>fmt(comments.length)+(comments.length===1?' review':' reviews')
+const reviewLinkLabel=()=>reviewTotal()+', open review by '+comments[reviewAt][0]
 function ratingRow(){
  if(!comments.length)return btn('summary','Write the first review'+sign(),'ratingline row')
- return btn('reviews','<span class="quoteClip flex">'+reviewQuote()+'</span><span class="marks">'+comments.slice(0,4).map((r,i)=>'<i class="'+(i===reviewAt?'active':'')+'"></i>').join('')+'</span>'+sign(),'ratingline row','Open review by '+comments[reviewAt][0])
+ return btn('reviews','<span class="quoteClip flex">'+reviewQuote()+'</span><span class="reviewTotal">'+reviewTotal()+sign()+'</span>','ratingline row',reviewLinkLabel())
 }
 function changeReview(direction,manual=false){
  const box=$('.quoteClip'),n=countQuotes()
  if(!box||n<2)return
  reviewAt=(reviewAt+direction+n)%n
  box.innerHTML=reviewQuote()
- $('.ratingline').setAttribute('aria-label','Open review by '+comments[reviewAt][0])
- $$('.marks i').forEach((el,i)=>el.classList.toggle('active',i===reviewAt))
+ $('.ratingline').setAttribute('aria-label',reviewLinkLabel())
  if(!reduced.matches)box.firstElementChild.animate([{opacity:0,transform:'translateX('+direction*25+'px)'},{opacity:1,transform:'translateX(0)'}],{duration:240,easing:'ease-out'})
  if(manual)startReviews(6000)
 }
