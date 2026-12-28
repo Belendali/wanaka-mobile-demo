@@ -4653,6 +4653,8 @@ function render(keep=false){
 }
 let scrollTimer
 function onScroll(){
+ // Scrolling Home should neither re-dock the coin nor restart its idle cue.
+ if(screen==='home')return
  const coin=el('wpFloat')
  if(!coin||host.hidden)return
  coin.dataset.scrolling=''
@@ -4686,6 +4688,8 @@ window.mobile23={
  orb:()=>!normal()||forced?'':screen==='home'?'home':['following','recommend'].includes(activeHub)||screen==='foryou'?'feed':'',
  running:()=>runner, resultPanel:()=>runnerPanel,
  safe(x,y,t,b){
+  // Home is anchored to the viewport, independent of cards passing underneath.
+  if(screen==='home')return y
   const box=host.getBoundingClientRect(),k=414/box.width
   const obstacles=(['following','recommend'].includes(activeHub)?Q('#following .ffHead,#following .ffBtn,#following .ffCaption,#following .wpQuote,#following .ffBadgeArt strong',appEl):Q('.actbar,.by,.gameMeta,.band h2,.postText,.offbanner,.byline,.gameStats,.peek,.btnFollow,.wpPlay,.wpBy,.wpTile p,.wpSection,.wpRank em,.wpChoice,.wpHCopy',body)).map(o=>o.getBoundingClientRect()).filter(r=>r.width&&(r.right-box.left)*k>x-4&&(r.left-box.left)*k<x+58).map(r=>[(r.top-box.top)*k-58,(r.bottom-box.top)*k+4])
   if(!sessionStorageSafe()&&['following','recommend'].includes(activeHub)&&Math.abs(y-341)<1)y=activeHub==='recommend'?290:301
@@ -4708,8 +4712,6 @@ function restoreHost(){
 function classic(mode='me'){
  act(mode==='feed'?'hub:following':'hub:me')
 }
-
-
 
 
 const games={
