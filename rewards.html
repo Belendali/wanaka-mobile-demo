@@ -1,48 +1,66 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Wanaka · Rewards</title>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600&display=swap" rel="stylesheet">
 <style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bar:calc(56px + env(safe-area-inset-top,0px))}
 html,body{margin:0;height:100%;background:#0d0c0c;overflow:hidden}
-iframe{position:fixed;left:0;top:0;width:100%;height:100%;border:0;display:none;background:#0d0c0c}
-iframe.on{display:block}
-#sw{position:fixed;z-index:10;top:calc(8px + env(safe-area-inset-top,0px));right:calc(10px + env(safe-area-inset-right,0px));display:flex;gap:2px;background:rgba(43,39,40,.92);border-radius:17px;padding:3px;font:600 13px Poppins,system-ui,sans-serif;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 6px 18px rgba(0,0,0,.4)}
-#sw button{font:inherit;border:0;background:none;color:rgba(255,255,255,.6);padding:5px 16px;border-radius:14px;cursor:pointer;-webkit-tap-highlight-color:transparent}
-#sw button.on{background:#fff;color:#000}
-@media (min-width:560px){
-  #sw{left:50%;right:auto;transform:translateX(-50%);top:12px}
-  iframe{top:52px;height:calc(100% - 52px)}
+#switcher{position:fixed;z-index:2;left:50%;transform:translateX(-50%);top:calc(9px + env(safe-area-inset-top,0px));display:flex;align-items:center;gap:2px;background:#282627;border:1px solid #ffffff12;border-radius:24px;padding:3px;box-shadow:0 3px 10px #0002;font:600 14px/1.1 -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif}
+#switcher a{display:flex;align-items:center;justify-content:center;gap:7px;color:#c2bfc1;min-width:47px;height:31px;border-radius:20px;text-decoration:none;-webkit-tap-highlight-color:transparent;transition:background .16s,color .16s}
+#switcher a:hover{background:#ffffff12;color:white}
+#switcher a[aria-current=page]{background:#fff;color:#171719}
+#switcher a:focus-visible{outline:2px solid #ffc275;outline-offset:1px}
+#switcher .divider{height:15px;width:1px;margin:0 4px;background:#ffffff26}
+#switcher .cat{padding:0 15px 0 10px}
+.cat img{width:24px;height:24px}
+iframe{position:fixed;inset:var(--bar) 0 0;width:100%;height:calc(100% - var(--bar));border:0;display:block;background:#0d0c0c}
+iframe[hidden]{display:none}
+@media(min-width:940px){#fwana{top:0;height:100%}}
+@media(max-width:559px){
+ :root{--bar:calc(48px + env(safe-area-inset-top,0px))}
+ #switcher{top:calc(5px + env(safe-area-inset-top,0px));font-size:13px}
+ #switcher a{min-width:44px;height:30px}
 }
 </style>
 </head>
 <body>
-<div id="sw" role="tablist">
-  <button data-v="a" role="tab" aria-label="A, jar below">A</button>
-  <button data-v="b" role="tab" aria-label="B, jar on top">B</button>
-  <button data-v="c" role="tab" aria-label="C, capsule machine">C</button>
-</div>
-<iframe id="fa" title="Rewards A" data-src="rewards-1216.html"></iframe>
-<iframe id="fb" title="Rewards B" data-src="rewards-1216b.html"></iframe>
-<iframe id="fc" title="Rewards C" data-src="rewards-1216c.html"></iframe>
+<nav id="switcher" aria-label="Rewards 方案">
+ <a href="#a" aria-label="A · 金币罐在下方">A</a>
+ <a href="#b" aria-label="B · 金币罐在上方">B</a>
+ <a href="#c" aria-label="C · 扭蛋机">C</a>
+ <span class="divider" aria-hidden="true"></span>
+ <a href="#wana" class="cat" aria-label="Wana · 喂小猫"><img alt="" src="rewards-wana-icon.png">Wana</a>
+</nav>
+<iframe hidden id="fa" title="金币罐 A" data-src="rewards-1216.html?v=13"></iframe>
+<iframe hidden id="fb" title="金币罐 B" data-src="rewards-1216b.html?v=13"></iframe>
+<iframe hidden id="fc" title="扭蛋机 C" data-src="rewards-1216c.html?v=13"></iframe>
+<iframe hidden id="fwana" title="喂 Wana" data-src="rewards-wana.html?showcase=1#rewards"></iframe>
 <script>
-const V = '13';
-const frames = { a: document.getElementById('fa'), b: document.getElementById('fb'), c: document.getElementById('fc') };
-const btns = [...document.querySelectorAll('#sw button')];
-function show(v) {
-  if (!frames[v]) v = 'a';
-  for (const k in frames) {
-    const f = frames[k], on = k === v;
-    if (on && !f.src) f.src = f.dataset.src + '?v=' + V;
-    f.classList.toggle('on', on);
-  }
-  btns.forEach(b => b.classList.toggle('on', b.dataset.v === v));
+const links=[...document.querySelectorAll('#switcher a')]
+function show(hash){
+ const selected=links.find(link=>link.hash===hash)||links[0]
+ for(const link of links){
+  const pane=document.getElementById('f'+link.hash.slice(1))
+  const active=link===selected
+  if(active){
+   link.setAttribute('aria-current','page')
+   document.title='Wanaka · '+link.getAttribute('aria-label')
+  } else link.removeAttribute('aria-current')
+  pane.hidden=!active
+  if(active&&!pane.hasAttribute('src'))pane.src=pane.dataset.src
+ }
 }
-btns.forEach(b => b.addEventListener('click', () => { if (location.hash !== '#' + b.dataset.v) history.replaceState(null, '', '#' + b.dataset.v); show(b.dataset.v); }));
-addEventListener('hashchange', () => show(location.hash.slice(1)));
-show(location.hash.slice(1) || 'a');
+for(const link of links)link.addEventListener('click',event=>{
+ if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||event.button!==0)return
+ event.preventDefault()
+ if(link.hash!==location.hash)history.replaceState(null,'',link.hash)
+ show(link.hash)
+})
+addEventListener('hashchange',()=>show(location.hash))
+show(location.hash)
 </script>
 </body>
 </html>
