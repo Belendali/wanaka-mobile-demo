@@ -2,65 +2,197 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Wanaka · Rewards</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111113">
+<meta name="description" content="试玩 Wanaka 的四版喂猫互动、小猫扭蛋机、猫耳存钱罐和金币罐。">
+<title>Wanaka Rewards · 互动方案</title>
+<link rel="icon" href="rewards-wana-icon.png">
 <style>
+:root{color-scheme:dark;--dim:#a9a8af;--accent:#ffcf82;--top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
-:root{color-scheme:dark;--bar:calc(56px + env(safe-area-inset-top,0px))}
-html,body{margin:0;height:100%;background:#0d0c0c;overflow:hidden}
-#switcher{position:fixed;z-index:2;left:50%;transform:translateX(-50%);top:calc(9px + env(safe-area-inset-top,0px));display:flex;align-items:center;gap:2px;background:#282627;border:1px solid #ffffff12;border-radius:24px;padding:3px;box-shadow:0 3px 10px #0002;font:600 14px/1.1 -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif}
-#switcher a{display:flex;align-items:center;justify-content:center;gap:7px;color:#c2bfc1;min-width:47px;height:31px;border-radius:20px;text-decoration:none;-webkit-tap-highlight-color:transparent;transition:background .16s,color .16s}
-#switcher a:hover{background:#ffffff12;color:white}
-#switcher a[aria-current=page]{background:#fff;color:#171719}
-#switcher a:focus-visible{outline:2px solid #ffc275;outline-offset:1px}
-#switcher .divider{height:15px;width:1px;margin:0 4px;background:#ffffff26}
-#switcher .cat{padding:0 15px 0 10px}
-.cat img{width:24px;height:24px}
-iframe{position:fixed;inset:var(--bar) 0 0;width:100%;height:calc(100% - var(--bar));border:0;display:block;background:#0d0c0c}
-iframe[hidden]{display:none}
-@media(min-width:940px){#fwana{top:0;height:100%}}
-@media(max-width:559px){
- :root{--bar:calc(48px + env(safe-area-inset-top,0px))}
- #switcher{top:calc(5px + env(safe-area-inset-top,0px));font-size:13px}
- #switcher a{min-width:44px;height:30px}
+body{margin:0;background:#111113;color:#f8f8fa;font:15px/1.45 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+h1,h2,p{margin:0}
+main{width:min(1112px,92%);margin:auto;padding:calc(24px + var(--top)) 0 calc(36px + env(safe-area-inset-bottom))}
+.brand,.heading,.name,.more,nav,nav a,.arrows{display:flex;align-items:center}
+.brand{gap:12px;padding-bottom:21px;border-bottom:1px solid #ffffff14}
+.brand img{width:43px;height:43px;border-radius:13px}
+h1{font-size:25px;line-height:1.1;letter-spacing:-1px;font-weight:790}
+h1 span{color:var(--accent)}
+.heading{justify-content:space-between;margin:24px 0 14px;min-height:32px}
+h2{font-size:20px;letter-spacing:-.4px}
+.more{gap:6px;font-weight:550;font-size:13px;color:#dfdee3;background:#262628;border-radius:18px;padding:7px 12px}
+svg{display:block;flex:none;width:18px;height:18px;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.more svg{width:15px;height:15px}
+.grid{display:grid;gap:clamp(12px,1.6vw,22px);grid-template-columns:repeat(4,minmax(0,1fr))}
+.item{min-width:0;display:block;border-radius:18px;transition:transform .18s ease}
+.photo{isolation:isolate;position:relative;overflow:hidden;border-radius:18px;aspect-ratio:1.25;background:#1d1c20}
+.photo:after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 1px #ffffff15;border-radius:inherit}
+.photo img{width:100%;height:100%;display:block;object-fit:cover;transition:transform .3s ease}
+[href="#streak"] img{object-position:23% center}
+[href="#c"] img{object-position:50% 37%}
+.name{margin:11px 2px 3px;font-size:16px;font-weight:670;justify-content:space-between;gap:4px}
+.name svg{stroke:none;fill:#9b9b9f;width:16px;height:16px}
+p{margin:0 2px;font-size:13px;color:var(--dim)}
+@media(hover:hover){
+ .item:hover .photo img{transform:scale(1.04)}
+ .item:hover .name,.more:hover,nav a:hover{color:var(--accent)}
+ .item:hover .name svg{fill:var(--accent)}
 }
+.item:active{transform:scale(.98)}
+[hidden]{display:none!important}
+body.open{overflow:hidden}
+#player{position:fixed;inset:0;display:flex;flex-direction:column;background:#101012;height:100vh;height:100dvh}
+nav{justify-content:space-between;position:relative;flex-shrink:0;height:calc(50px + var(--top));padding:var(--top) max(15px,env(safe-area-inset-right)) 0 max(15px,env(safe-area-inset-left));border-bottom:1px solid #ffffff14;background:#161619}
+nav a{justify-content:center;min-width:40px;height:40px;gap:6px;border-radius:12px;font-size:13px;font-weight:550;color:#d7d7dc}
+nav .back{padding:0 6px}
+#current{font-size:15px;position:absolute;left:50%;transform:translateX(-50%);font-weight:650}
+#stage{position:relative;flex:1;min-height:0}
+iframe{position:absolute;inset:0;border:0;width:100%;height:100%;background:#101012;opacity:0;transition:opacity .2s}
+iframe.ready{opacity:1}
+#busy{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);color:var(--dim);font-size:14px}
+#busy img{display:block;width:56px;height:56px;margin:0 auto 10px;border-radius:16px}
+@media(min-width:780px) and (max-height:850px){
+ main{width:min(1040px,92%);padding-top:16px}.brand{padding-bottom:14px}.heading{margin:17px 0 11px}
+}
+@media(max-width:779px){
+ main{width:100%;padding:calc(17px + var(--top)) 16px calc(30px + env(safe-area-inset-bottom))}
+ .brand{padding-bottom:15px;gap:9px}.brand img{width:36px;height:36px;border-radius:10px}
+ h1{font-size:22px}h2{font-size:18px}
+ .heading{margin:16px 0 9px}.more{font-size:12px;padding:6px 9px;gap:4px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:17px 12px}
+ .photo,.item{border-radius:14px}.name{font-size:15px;margin:7px 1px 2px}.name svg{width:14px;height:14px}p{font-size:12px;margin:0 1px}
+ nav{height:calc(44px + var(--top));padding-left:max(6px,env(safe-area-inset-left));padding-right:max(6px,env(safe-area-inset-right))}
+ nav .back{gap:3px}#current{font-size:14px}
+}
+@media(max-width:370px){main{padding-inline:12px}p{font-size:11px}.grid{column-gap:10px}#current{font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<nav id="switcher" aria-label="Rewards 方案">
- <a href="#a" aria-label="A · 金币罐在下方">A</a>
- <a href="#b" aria-label="B · 金币罐在上方">B</a>
- <a href="#c" aria-label="C · 扭蛋机">C</a>
- <span class="divider" aria-hidden="true"></span>
- <a href="#wana" class="cat" aria-label="Wana · 喂小猫"><img alt="" src="rewards-wana-icon.png">Wana</a>
-</nav>
-<iframe hidden id="fa" title="金币罐 A" data-src="rewards-1216.html?v=13"></iframe>
-<iframe hidden id="fb" title="金币罐 B" data-src="rewards-1216b.html?v=13"></iframe>
-<iframe hidden id="fc" title="扭蛋机 C" data-src="rewards-1216c.html?v=13"></iframe>
-<iframe hidden id="fwana" title="喂 Wana" data-src="rewards-wana.html?showcase=1#rewards"></iframe>
+<svg style="position:absolute;width:0;height:0" aria-hidden="true">
+ <symbol id="play" viewBox="0 0 20 20"><path d="M5 4.5q0-2.3 2.2-1.1l9 5.3q2.1 1.3 0 2.6l-9 5.3Q5 17.8 5 15.5Z"/></symbol>
+ <symbol id="left" viewBox="0 0 20 20"><path d="M12.5 4 6.5 10l6 6"/></symbol>
+ <symbol id="right" viewBox="0 0 20 20"><path d="m7.5 4 6 6-6 6"/></symbol>
+</svg>
+<main id="gallery">
+ <header class="brand"><img alt="" src="rewards-wana-icon.png"><h1>Wanaka <span>Rewards</span></h1></header>
+ <section>
+  <div class="heading"><h2>喂 Wana</h2></div>
+  <div class="grid">
+   <a class="item" href="#feed"><div class="photo"><img src="rewards-cover-feed.jpg" alt=""></div><div class="name">拖鱼喂猫<svg aria-hidden="true"><use href="#play"/></svg></div><p>拖动鱼饼，看 Wana 追着咬</p></a>
+   <a class="item" href="#streak"><div class="photo"><img src="rewards-cover-streak.jpg" alt=""></div><div class="name">打卡领鱼<svg aria-hidden="true"><use href="#play"/></svg></div><p>每天签到，攒鱼饼慢慢喂</p></a>
+   <a class="item" href="#all"><div class="photo"><img src="rewards-cover-all.jpg" alt=""></div><div class="name">一口吃完<svg aria-hidden="true"><use href="#play"/></svg></div><p>拖一次，喂掉全部鱼饼</p></a>
+   <a class="item" href="#wana"><div class="photo"><img src="rewards-cover-wana.jpg" alt=""></div><div class="name">任务赚鱼<svg aria-hidden="true"><use href="#play"/></svg></div><p>去 Home 做任务，回来喂猫</p></a>
+  </div>
+ </section>
+ <section>
+  <div class="heading"><h2>扭蛋与存钱罐</h2><a class="more" href="#kitty" aria-label="对比经典玻璃罐、猫耳存钱罐、集章票和自选徽章"><svg viewBox="0 0 20 20"><rect x="2" y="3" width="6" height="14" rx="1.7"/><rect x="12" y="3" width="6" height="14" rx="1.7"/></svg>更多方案对比</a></div>
+  <div class="grid">
+   <a class="item" href="#c"><div class="photo"><img src="rewards-cover-c.jpg" alt=""></div><div class="name">小猫扭蛋机<svg aria-hidden="true"><use href="#play"/></svg></div><p>做任务攒次数，转动旋钮</p></a>
+   <a class="item" href="#bank"><div class="photo"><img src="rewards-cover-bank.jpg" alt=""></div><div class="name">猫耳存钱罐<svg aria-hidden="true"><use href="#play"/></svg></div><p>开礼盒，接金币和徽章</p></a>
+   <a class="item" href="#a"><div class="photo"><img src="rewards-cover-a.jpg" alt=""></div><div class="name">金币罐 A<svg aria-hidden="true"><use href="#play"/></svg></div><p>上面选任务，下面接金币</p></a>
+   <a class="item" href="#b"><div class="photo"><img src="rewards-cover-b.jpg" alt=""></div><div class="name">金币罐 B<svg aria-hidden="true"><use href="#play"/></svg></div><p>任务气泡挂在罐子上方</p></a>
+  </div>
+ </section>
+</main>
+<div id="player" hidden>
+ <nav aria-label="方案切换">
+  <a class="back" href="#gallery"><svg><use href="#left"/></svg>全部方案</a>
+  <strong id="current"></strong>
+  <div class="arrows">
+   <a id="prev" aria-label="上一个方案"><svg><use href="#left"/></svg></a>
+   <a id="next" aria-label="下一个方案"><svg><use href="#right"/></svg></a>
+  </div>
+ </nav>
+ <div id="stage"><div id="busy" role="status"><img src="rewards-wana-icon.png" alt="">加载中…</div></div>
+</div>
 <script>
-const links=[...document.querySelectorAll('#switcher a')]
-function show(hash){
- const selected=links.find(link=>link.hash===hash)||links[0]
- for(const link of links){
-  const pane=document.getElementById('f'+link.hash.slice(1))
-  const active=link===selected
-  if(active){
-   link.setAttribute('aria-current','page')
-   document.title='Wanaka · '+link.getAttribute('aria-label')
-  } else link.removeAttribute('aria-current')
-  pane.hidden=!active
-  if(active&&!pane.hasAttribute('src'))pane.src=pane.dataset.src
- }
+const $=s=>document.querySelector(s)
+const demos={
+  "wana": "rewards-wana.html#rewards",
+  "tasks": "rewards-wana.html?compact#rewards",
+  "feed": "rewards-wana-v6.html",
+  "streak": "rewards-wana-v7.html",
+  "all": "rewards-wana-v8.html",
+  "bank": "rewards-wana-v4.html",
+  "kitty": "rewards-wana-v5.html#b",
+  "c": "rewards-1216c.html?v=13",
+  "a": "rewards-1216.html?v=13",
+  "b": "rewards-1216b.html?v=13"
 }
-for(const link of links)link.addEventListener('click',event=>{
- if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||event.button!==0)return
- event.preventDefault()
- if(link.hash!==location.hash)history.replaceState(null,'',link.hash)
- show(link.hash)
+const names={
+  "feed": "拖鱼喂猫",
+  "streak": "打卡领鱼",
+  "all": "一口吃完",
+  "wana": "任务赚鱼",
+  "c": "小猫扭蛋机",
+  "bank": "猫耳存钱罐",
+  "a": "金币罐 A",
+  "b": "金币罐 B",
+  "kitty": "四款对比",
+  "tasks": "任务赚鱼 · 任务版"
+}
+const ids=Object.keys(names).filter(id=>id!=='tasks')
+const title=document.title
+let scrollYBefore=0,active=''
+function show(){
+ const id=location.hash.slice(1)
+ const selected=Object.hasOwn(names,id)
+ if(active===id)return
+ const was=active
+ if(!was&&selected)scrollYBefore=scrollY
+ active=selected?id:''
+ $('#gallery').hidden=selected
+ $('#player').hidden=!selected
+ document.body.classList.toggle('open',selected)
+ $('#stage iframe')?.remove()
+ document.title=selected?'Wanaka · '+names[id]:title
+ if(!selected){
+  if(was){
+   const origin=$('a[href="#'+(was==='tasks'?'wana':was)+'"]')
+   origin?.focus({preventScroll:true})
+   scrollTo(0,scrollYBefore)
+   if(origin&&(origin.getBoundingClientRect().bottom<0||origin.getBoundingClientRect().top>=innerHeight))origin.scrollIntoView({block:'center'})
+  }
+  return
+ }
+ $('#current').textContent=names[id]
+ const i=ids.indexOf(id==='tasks'?'wana':id)
+ for(const [key,step] of [['prev',-1],['next',1]]){
+  const target=ids[(i+step+ids.length)%ids.length]
+  $('#'+key).href='#'+target
+  $('#'+key).title=names[target]
+ }
+ $('#busy').hidden=false
+ const frame=document.createElement('iframe')
+ frame.id='f'+id
+ frame.title=names[id]
+ frame.allow='fullscreen'
+ frame.onload=()=>{
+  if(!frame.isConnected)return
+  $('#busy').hidden=true
+  frame.classList.add('ready')
+ }
+ frame.src=id==='kitty'&&innerWidth>=628?'rewards-wana-v5.html#'+(innerWidth>=1130?'all':'ab'):demos[id]
+ $('#stage').append(frame)
+}
+document.addEventListener('click',e=>{
+ const link=e.target.closest('a[href^="#"]')
+ if(!link||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return
+ e.preventDefault()
+ const target=link.hash==='#gallery'?location.pathname+location.search:link.hash
+ if(active)history.replaceState(null,'',target)
+ else history.pushState(null,'',target)
+ show()
 })
-addEventListener('hashchange',()=>show(location.hash))
-show(location.hash)
+addEventListener('hashchange',show)
+addEventListener('popstate',show)
+addEventListener('keydown',e=>{
+ if(active&&e.key==='Escape')$('.back').click()
+})
+show()
 </script>
 </body>
 </html>
